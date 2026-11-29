@@ -1,7 +1,7 @@
 name: partes_atencion_mobile
 description: Partes-Atención — cliente Flutter nativo (MONO). Scaffold v1 GEN-22 nativo.
 publish_to: none
-version: 0.1.0-scaffold
+version: 1.0.0+1
 
 environment:
   sdk: ">=3.5.0 <4.0.0"
@@ -20,6 +20,14 @@ dev_dependencies:
   integration_test:
     sdk: flutter
   flutter_lints: ^5.0.0
+  flutter_launcher_icons: ^0.14.4
+
+flutter_launcher_icons:
+  android: launcher_icon
+  ios: true
+  image_path: assets/icon/app_icon.png
+  min_sdk_android: 21
+  remove_alpha_ios: true
 
 flutter:
   uses-material-design: true

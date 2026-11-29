@@ -29,7 +29,16 @@ KardexRow mapConsultaDetalladaRow(Map<String, dynamic> row) {
 
 List<String> consultaDetalladaDetailLines(Map<String, dynamic> row) {
   final minutos = (row['duracionMinutos'] as num?)?.toInt() ?? 0;
+  final asistente = row['asistenteNombre'] ??
+      row['usuarioNombre'] ??
+      row['asistenteCode'] ??
+      row['usuarioCode'] ??
+      '';
+  final tipoTarea =
+      row['tipoTareaDescripcion'] ?? row['tipoTareaCode'] ?? '';
   return [
+    'Asistente: $asistente',
+    'Tipo de tarea: $tipoTarea',
     'Observación: ${row['observacion'] ?? ''}',
     'Duración: ${formatMinutosAsHhMm(minutos)}',
     'Sin cargo: ${row['sinCargo'] == true ? 'Sí' : 'No'}',

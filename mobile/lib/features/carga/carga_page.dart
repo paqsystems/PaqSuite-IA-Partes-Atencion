@@ -13,6 +13,7 @@ import '../partes/models/partes_user_profile.dart';
 import '../partes/partes_duration.dart';
 import '../partes/widgets/catalog_dropdown.dart';
 import '../partes/widgets/partes_api_loader.dart';
+import '../partes/widgets/partes_catalog_dropdown.dart';
 import '../partes/widgets/partes_date_field.dart';
 
 class CargaPage extends StatefulWidget {
@@ -457,18 +458,6 @@ class _CargaPageState extends State<CargaPage> {
 
   Widget _buildFormContent() {
     final editingTitle = editing != null ? 'Editar tarea' : 'Nueva tarea';
-    final asistenteItems = buildIntDropdownItems(
-      asistentes,
-      (a) => '${a['code'] ?? ''} — ${a['nombre'] ?? ''}',
-    );
-    final clienteItems = buildIntDropdownItems(
-      clientes,
-      (c) => '${c['code'] ?? ''} — ${c['nombre'] ?? ''}',
-    );
-    final tipoItems = buildIntDropdownItems(
-      tipos,
-      (t) => '${t['code'] ?? ''} — ${t['descripcion'] ?? ''}',
-    );
 
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
@@ -488,43 +477,39 @@ class _CargaPageState extends State<CargaPage> {
           ),
         if (esSupervisor) ...[
           const SizedBox(height: 12),
-          if (asistenteItems.isEmpty)
+          if (asistentes.isEmpty)
             Text(catalogError ?? 'No hay asistentes en catálogo.')
           else
-            DropdownButtonFormField<int>(
+            PartesCatalogDropdown(
               key: const Key('cargaAsistente'),
-              isExpanded: true,
+              label: 'Asistente',
+              items: asistentes,
               value: resolveDropdownIntValue(asistentes, usuarioId),
-              decoration: const InputDecoration(labelText: 'Asistente'),
-              items: asistenteItems,
-              onChanged: (v) {
-                usuarioId = v;
+              onChanged: (value) {
+                usuarioId = value;
                 _touchForm();
               },
             ),
         ],
-        DropdownButtonFormField<int>(
+        PartesCatalogDropdown(
           key: const Key('cargaCliente'),
-          isExpanded: true,
+          label: 'Cliente',
+          items: clientes,
           value: resolveDropdownIntValue(clientes, clienteId),
-          decoration: const InputDecoration(labelText: 'Cliente'),
-          items: clienteItems,
-          onChanged: widget.profile?.clienteId != null
-              ? null
-              : (v) => _onClienteChanged(v),
+          enabled: widget.profile?.clienteId == null,
+          onChanged: _onClienteChanged,
         ),
-        DropdownButtonFormField<int>(
+        PartesCatalogDropdown(
           key: const Key('cargaTipoTarea'),
-          isExpanded: true,
+          label: 'Tipo tarea',
+          items: tipos,
           value: resolveDropdownIntValue(tipos, tipoTareaId),
-          decoration: const InputDecoration(labelText: 'Tipo tarea'),
-          items: tipoItems,
-          onChanged: tipoItems.isEmpty
-              ? null
-              : (v) {
-                  tipoTareaId = v;
-                  _touchForm();
-                },
+          descriptionKey: 'descripcion',
+          enabled: tipos.isNotEmpty,
+          onChanged: (value) {
+            tipoTareaId = value;
+            _touchForm();
+          },
         ),
         DropdownButtonFormField<int>(
           key: const Key('cargaDuracion'),

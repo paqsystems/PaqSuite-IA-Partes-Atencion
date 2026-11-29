@@ -1,11 +1,6 @@
 import 'package:flutter/material.dart';
 
-int? catalogItemId(Map<String, dynamic> item) {
-  final id = item['id'];
-  if (id is int) return id;
-  if (id is num) return id.toInt();
-  return int.tryParse('$id');
-}
+import 'catalog_dropdown.dart';
 
 String catalogItemLabel(
   Map<String, dynamic> item, {
@@ -29,6 +24,7 @@ class PartesCatalogDropdown extends StatelessWidget {
     required this.onChanged,
     this.hint,
     this.enabled = true,
+    this.descriptionKey = 'nombre',
   });
 
   final String label;
@@ -37,26 +33,35 @@ class PartesCatalogDropdown extends StatelessWidget {
   final ValueChanged<int?> onChanged;
   final String? hint;
   final bool enabled;
+  final String descriptionKey;
 
   @override
   Widget build(BuildContext context) {
-    return DropdownButtonFormField<int>(
-      value: value,
-      decoration: InputDecoration(labelText: label),
-      isExpanded: true,
-      hint: hint != null ? Text(hint!) : null,
-      items: items
-          .map(
-            (item) => DropdownMenuItem<int>(
-              value: catalogItemId(item),
-              child: Text(
-                catalogItemLabel(item),
-                overflow: TextOverflow.ellipsis,
-              ),
-            ),
-          )
-          .toList(),
-      onChanged: enabled ? onChanged : null,
+    final entries = <DropdownMenuEntry<int>>[];
+    final seen = <int>{};
+    for (final item in items) {
+      final id = catalogItemId(item);
+      if (id == null || !seen.add(id)) continue;
+      entries.add(
+        DropdownMenuEntry<int>(
+          value: id,
+          label: catalogItemLabel(item, descriptionKey: descriptionKey),
+        ),
+      );
+    }
+
+    return DropdownMenu<int>(
+      key: ValueKey('$label-${entries.map((entry) => entry.value).join(',')}'),
+      initialSelection: value,
+      enabled: enabled,
+      expandedInsets: EdgeInsets.zero,
+      label: Text(label),
+      hintText: hint,
+      enableFilter: true,
+      enableSearch: true,
+      requestFocusOnTap: true,
+      dropdownMenuEntries: entries,
+      onSelected: enabled ? onChanged : null,
     );
   }
 }

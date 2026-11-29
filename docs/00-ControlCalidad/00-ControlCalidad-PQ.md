@@ -64,6 +64,86 @@ Este archivo **no sustituye** SPEC, HU ni TR: es la **entrada** del circuito de 
 | 16 | 07/11/2026 | Especificado · **F1/F Aprobado con observaciones** | ABM Usuarios — notificar acceso **por usuario** (no masivo): ícono junto al mail, alta sin contraseña manual + envío automático, reenvío en edición — [D-VERIFICACION](../04-tareas/updates/100-SistemaPartes/D-VERIFICACION-CC-PQ-16-2026-11-07.md) |
 | 17 | 14/11/2026 | Especificado · **F1/F Aprobado** · **Parte I** | **GEN-37** — catálogo semántico en `emission-designer-schemas` (labels; IA = description+synonyms) — [D-VERIFICACION](../04-tareas/updates/100-SistemaPartes/D-VERIFICACION-CC-PQ-17-2026-11-14-gen37.md) |
 | 18 | 15/11/2026 | **Pendiente** | Alineación GEN-13 (chrome `ProcessPageLayout` + i18n SDK) — auditoría cableado vs Partes referencia operativa · [CC #18](#control-de-calidad-18) |
+| 19 | 28/11/2026 | **Finalizado · F1/F/I** | **MOBILE FLUTTER** — filtros de escritura en listboxes de carga de partes + asistente/tipo de tarea en detalle de Consulta detallada · [PIAPARTES-87](https://paqsystems.atlassian.net/browse/PIAPARTES-87) · [D-VERIFICACION](../04-tareas/updates/100-SistemaPartes/D-VERIFICACION-CC-PQ-19-2026-11-28.md) |
+
+---
+
+## Control de Calidad #19
+
+### Referencia del control
+
+| Campo | Valor |
+|-------|--------|
+| **Fecha** | 28/11/2026 |
+| **Responsable** | Pablo Quarracino (PQ) |
+| **Estado** | **Finalizado** (F1/F/I 28/11/2026) |
+| **Origen** | Mejora solicitada para la versión **MOBILE FLUTTER** |
+| **Producto** | PaqSuite Partes de Atención — cliente mobile Flutter |
+| **Alcance** | Solo mobile Flutter; no modificar el comportamiento web salvo que sea necesario para exponer datos ya contratados por la API |
+| **SoT funcional** | Carga de partes y Consulta detallada |
+| **Comando G (futuro)** | `Corrige las mejoras del CC #19 MOBILE FLUTTER de PQ` |
+| **Jira** | Epic [PIAPARTES-87](https://paqsystems.atlassian.net/browse/PIAPARTES-87) |
+
+### Resumen del hito
+
+Resolver los siguientes puntos de usabilidad y contexto en la versión **MOBILE FLUTTER**:
+
+1. *Procesado* — En la **carga de partes**, permitir escribir en los listboxes de **Cliente** y **Tipo de tarea** para filtrar sus opciones.
+2. *Procesado* — En **Consulta detallada**, dentro del popup que muestra el detalle de la tarea marcada, mostrar también el **Asistente** y el **Tipo de tarea**.
+
+### Mejoras solicitadas
+
+#### 1) Carga de partes — búsqueda en listboxes
+
+*Procesado* → [SPEC-007-flutter-native-v1-update-cc-pq-19](../05-open-spec/updates/100-SistemaPartes/SPEC-007-flutter-native-v1-update-cc-pq-19.md) · [HU-007-flutter-native-v1-update-cc-pq-19](../03-historias-usuario/updates/100-SistemaPartes/HU-007-flutter-native-v1-update-cc-pq-19.md) · [TR-007-flutter-native-v1-update-cc-pq-19](../04-tareas/updates/100-SistemaPartes/TR-007-flutter-native-v1-update-cc-pq-19.md)
+
+Los listboxes de **Cliente** y **Tipo de tarea** deben admitir entrada de texto. Mientras el usuario escribe, la lista debe filtrar las opciones disponibles sin perder el valor seleccionado ni cerrar el formulario inesperadamente.
+
+Requisitos mínimos:
+
+- La búsqueda debe ser **case-insensitive** y tolerar coincidencias parciales en código y/o descripción, según los datos mostrados por el control.
+- Debe existir un estado claro para lista cargando, sin resultados y error.
+- La selección debe conservar el código/identificador contratado por la API; el texto visible es solo la presentación.
+- El comportamiento debe ser usable con teclado táctil y no depender de un DataGrid desktop.
+- Mantener i18n, accesibilidad y los `data-testid` definidos para los controles mobile.
+
+#### 2) Consulta detallada — contexto del popup
+
+*Procesado* → [SPEC-007-flutter-native-v1-update-cc-pq-19](../05-open-spec/updates/100-SistemaPartes/SPEC-007-flutter-native-v1-update-cc-pq-19.md) · [HU-007-flutter-native-v1-update-cc-pq-19](../03-historias-usuario/updates/100-SistemaPartes/HU-007-flutter-native-v1-update-cc-pq-19.md) · [TR-007-flutter-native-v1-update-cc-pq-19](../04-tareas/updates/100-SistemaPartes/TR-007-flutter-native-v1-update-cc-pq-19.md)
+
+Al marcar una tarea desde **Consulta detallada** y abrir el popup de detalle, mostrar los siguientes datos, además de los ya existentes:
+
+- **Asistente**: código y/o nombre visible, según el contrato de presentación de la pantalla.
+- **Tipo de tarea**: código y/o descripción visible, según el contrato de presentación de la pantalla.
+
+Los datos deben corresponder a la tarea seleccionada y mantenerse visibles al abrir el detalle desde cualquier fila válida. Si la API ya devuelve los identificadores pero no las descripciones, resolver la presentación mediante el catálogo/metadata vigente; no mostrar IDs técnicos aislados al usuario.
+
+### Criterios de aceptación preliminares
+
+- [ ] **CA-19-01** En carga de partes Flutter, el listbox Cliente permite escribir y filtra las opciones sincrónicamente con el texto ingresado.
+- [ ] **CA-19-02** En carga de partes Flutter, el listbox Tipo de tarea permite escribir y filtra las opciones sincrónicamente con el texto ingresado.
+- [ ] **CA-19-03** Los listboxes muestran estados de carga, sin resultados y error; la selección persiste el identificador correcto.
+- [ ] **CA-19-04** En Consulta detallada Flutter, el popup de una tarea marcada muestra Asistente y Tipo de tarea con valores correspondientes a esa tarea.
+- [ ] **CA-19-05** La solución respeta el patrón mobile Flutter, i18n, accesibilidad y tests unitarios/widget/E2E definidos para el cliente mobile.
+- [ ] **CA-19-06** No se altera el contrato backend ni se crea una segunda vía de acceso a datos; si faltan campos en la respuesta, documentar el ajuste de contrato y su vía SP correspondiente antes de implementarlo.
+
+### Restricciones y notas de implementación
+
+- La UI debe resolverse con componentes nativos Flutter equivalentes a un selector con búsqueda/type-ahead; no portar la grilla web ni implementar un DataGrid para estos casos.
+- Reutilizar la misma API y los catálogos de Partes siempre que ya contengan los datos requeridos.
+- El alcance no incluye pivots, importación Excel, ABM de seguridad ni otras exclusiones mobile.
+- La implementación requiere Parte D1 antes de ejecutar D.
+
+### Derivación SDD
+
+| Artefacto | Ruta / Jira |
+|-----------|-------------|
+| SPEC-update | [SPEC-007-flutter-native-v1-update-cc-pq-19](../05-open-spec/updates/100-SistemaPartes/SPEC-007-flutter-native-v1-update-cc-pq-19.md) · [PIAPARTES-87](https://paqsystems.atlassian.net/browse/PIAPARTES-87) |
+| HU-update | [HU-007-flutter-native-v1-update-cc-pq-19](../03-historias-usuario/updates/100-SistemaPartes/HU-007-flutter-native-v1-update-cc-pq-19.md) · [PIAPARTES-88](https://paqsystems.atlassian.net/browse/PIAPARTES-88) |
+| TR-update | [TR-007-flutter-native-v1-update-cc-pq-19](../04-tareas/updates/100-SistemaPartes/TR-007-flutter-native-v1-update-cc-pq-19.md) · [PIAPARTES-89](https://paqsystems.atlassian.net/browse/PIAPARTES-89) |
+
+**Parte G 28/11/2026:** volcado documental completo.
+**Parte F1/F/I 28/11/2026:** criterios verificados, sin pendientes funcionales bloqueantes; CC #19 **Finalizado** por autorización explícita del usuario. Evidencia: [D-VERIFICACION-CC-PQ-19-2026-11-28](../04-tareas/updates/100-SistemaPartes/D-VERIFICACION-CC-PQ-19-2026-11-28.md).
 
 ---
 
@@ -830,7 +910,7 @@ Envios de mails a clientes y asistentes antes dos eventos : 1) aviso desde ABM d
 
 *Cerrado* (Parte G 20/10/2026 · D/F CC #7 · refino **CC #16** · **Parte I** 07/11/2026) → [SPEC-002](../05-open-spec/100-SistemaPartes/SPEC-002-identidad-funcional-y-acceso.md) §9 · [HU-002](../03-historias-usuario/100-SistemaPartes/HU-002-identidad-funcional-y-acceso.md) · [TR-002](../04-tareas/100-SistemaPartes/TR-002-identidad-funcional-y-acceso.md) §13
 
-en el Abm de Usuarios, agregar un botón "Notificación", por el cual : 
+en el Abm de Usuarios, agregar un botón "Notificación", por el cual :
 - se envia un mail al usuario (en ALTA; se habilita después de haber ingresado un mail)
 - EL mismo notifica en Asunto : Codigo de la Empresa y algo así como " - ingreso a nuestro sistema de Partes de Atención".
 - En el cuerpo del mensaje, hacer mención que se ofrece al receptor el link para poder controlar los servicios que se prestaron a su empresa, aclarando el link de acceso (hipervínculo para eso), y las credenciales de acceso : usuario y contraseña

@@ -28,6 +28,26 @@ flutter run
 | `flutter analyze` | Análisis estático |
 | `flutter test` | Unit tests |
 | `flutter test integration_test` | Smoke integración |
+| `dart run flutter_launcher_icons` | Regenerar iconos Android/iOS desde `assets/icon/app_icon.png` |
+
+## Logo de la aplicación
+
+El launcher usa `assets/icon/app_icon.png` como logo de la aplicación. Este
+host conserva la carpeta histórica `mobile/`; los scaffolds nuevos deben usar
+`Mobile/assets/icon/app_icon.png`.
+
+El archivo fue copiado desde el recurso común de BASE:
+
+```text
+PaqSuite-IA-BASE/.cursor/assets/mobile/app_icon.png
+```
+
+Después de cambiar el archivo, ejecutar:
+
+```powershell
+flutter pub get
+dart run flutter_launcher_icons
+```
 
 ## Alcance scaffold
 
