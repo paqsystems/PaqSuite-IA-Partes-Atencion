@@ -11,7 +11,17 @@ import 'ace-builds/css/ace.css'
 import 'ace-builds/css/theme/dreamweaver.css'
 import 'ace-builds/css/theme/ambiance.css'
 import type { PartesDxReportSavedEvent } from './DxReportDesignerPanel'
-import { isUnknownEmissionReportCode } from './emissionReportCatalog'
+import {
+  codesReferToSameEmissionReport,
+  isUnknownEmissionReportCode,
+  normalizeEmissionReportCode,
+} from './emissionReportCatalog'
+import {
+  type DxDesignerSender,
+  designerReportContextMatchesTarget,
+  readDesignerTabContextUrl,
+  syncDesignerReportUrl,
+} from './dxDesignerReportUrlSync'
 import { enableReportDesignerAiServices } from './enableReportDesignerAi'
 import { parseDxReportSavedArgs } from './parseDxReportSavedArgs'
 
@@ -23,35 +33,8 @@ export type DxReportDesignerAppProps = {
   onDxReportSaved?: (event: PartesDxReportSavedEvent) => void | Promise<void>
 }
 
-type DxDesignerSender = {
-  OpenReport: (url: string) => void
-  GetDesignerModel?: () => {
-    navigateByReports?: {
-      currentTab?: () => { context?: () => { url?: () => string } } | null
-    }
-  }
-}
-
 type DxDesignerHandle = {
   instance: () => DxDesignerSender | null | undefined
-}
-
-/**
- * DX solo llama a SetData (Save sin diálogo) si la pestaña tiene `context().url()`.
- * El wrapper React puede montar antes de `OpenReport`; re-sincronizamos al cambiar variante.
- */
-function syncDesignerReportUrl(sender: DxDesignerSender | null | undefined, url: string): void {
-  const trimmed = url.trim()
-  if (!sender || trimmed === '') {
-    return
-  }
-
-  const currentUrl = sender.GetDesignerModel?.()?.navigateByReports?.currentTab?.()?.context?.()?.url?.()
-  if (currentUrl === trimmed) {
-    return
-  }
-
-  sender.OpenReport(trimmed)
 }
 
 /** Chunk aislado: CSS + widget DX Reporting (carga lazy desde el host Partes). */
@@ -64,10 +47,15 @@ export default function DxReportDesignerApp({
 }: DxReportDesignerAppProps) {
   const pendingLayoutRef = useRef<string | undefined>(undefined)
   const designerRef = useRef<DxDesignerHandle | null>(null)
+  const lastDispatchedUrlRef = useRef<string | null>(null)
+  /** El wrapper DX abre pestaña al cambiar `reportUrl`; la navegación va solo por `OpenReport`. */
+  const pinnedBootstrapReportUrlRef = useRef(normalizeEmissionReportCode(reportUrl))
+  const targetReportUrl = normalizeEmissionReportCode(reportUrl)
 
   const useDevMode = import.meta.env.DEV
 
   useEffect(() => {
+    lastDispatchedUrlRef.current = null
     let cancelled = false
     let attempts = 0
     const maxAttempts = 60
@@ -79,7 +67,21 @@ export default function DxReportDesignerApp({
       attempts += 1
       const sender = designerRef.current?.instance?.() ?? undefined
       if (sender) {
-        syncDesignerReportUrl(sender, reportUrl)
+        const current = readDesignerTabContextUrl(sender)
+        if (designerReportContextMatchesTarget(current, targetReportUrl)) {
+          return
+        }
+        lastDispatchedUrlRef.current = syncDesignerReportUrl(
+          sender,
+          targetReportUrl,
+          lastDispatchedUrlRef.current,
+        )
+        if (
+          attempts < maxAttempts &&
+          !designerReportContextMatchesTarget(readDesignerTabContextUrl(sender), targetReportUrl)
+        ) {
+          window.setTimeout(trySync, 150)
+        }
         return
       }
       if (attempts < maxAttempts) {
@@ -92,12 +94,12 @@ export default function DxReportDesignerApp({
     return () => {
       cancelled = true
     }
-  }, [reportUrl])
+  }, [targetReportUrl])
 
   return (
     <ReportDesigner
       ref={designerRef}
-      reportUrl={reportUrl}
+      reportUrl={pinnedBootstrapReportUrlRef.current}
       height="100%"
       width="100%"
       {...(useDevMode ? { developmentMode: true } : {})}
@@ -106,10 +108,17 @@ export default function DxReportDesignerApp({
       <Callbacks
         BeforeRender={() => {
           enableReportDesignerAiServices()
-          syncDesignerReportUrl(designerRef.current?.instance?.() ?? undefined, reportUrl)
         }}
         ReportOpened={() => {
-          syncDesignerReportUrl(designerRef.current?.instance?.() ?? undefined, reportUrl)
+          const sender = designerRef.current?.instance?.() ?? undefined
+          const current = readDesignerTabContextUrl(sender)
+          if (!current || !codesReferToSameEmissionReport(current, targetReportUrl)) {
+            lastDispatchedUrlRef.current = syncDesignerReportUrl(
+              sender,
+              targetReportUrl,
+              lastDispatchedUrlRef.current,
+            )
+          }
         }}
         ReportSaving={(...callbackArgs: unknown[]) => {
           const parsed = parseDxReportSavedArgs(callbackArgs)

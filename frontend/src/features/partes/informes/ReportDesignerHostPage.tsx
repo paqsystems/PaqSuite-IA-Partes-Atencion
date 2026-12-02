@@ -8,6 +8,7 @@ import { useProcessMenuTitle } from '../../auth/useProcessMenuTitle'
 import { DxReportDesignerPanel } from './DxReportDesignerPanel'
 import { EmissionDesignSmartCaptureSlot } from './EmissionDesignSmartCaptureSlot'
 import { ReportDesignerPageErrorBoundary } from './ReportDesignerPageErrorBoundary'
+import { normalizeEmissionReportCode } from './emissionReportCatalog'
 import { readInitialProcessCodeFromSearch } from './reportDesignerInitialProcess'
 import {
   ackLayoutBackup,
@@ -56,7 +57,9 @@ export function ReportDesignerHostPage() {
             t={(key) => t(key)}
             renderDesigner={(context) => {
               const showSc = !native && context.processCode === DESIGN_SC_PROCESS
-              const reportUrl = context.reportCode ?? null
+              const reportUrl = context.reportCode
+                ? normalizeEmissionReportCode(context.reportCode)
+                : null
 
               const commitPending = async () => {
                 if (!reportUrl) {
@@ -104,7 +107,6 @@ export function ReportDesignerHostPage() {
                   <EmissionDesignHydrateGate
                     processCode={context.processCode}
                     reportCode={context.reportCode}
-                    onHydrateDone={onAppliedRefresh}
                   >
                     <DxReportDesignerPanel
                       key={`dx-${designerRemountKey}-${context.reportCode ?? 'none'}`}

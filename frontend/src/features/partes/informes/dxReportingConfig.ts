@@ -1,5 +1,7 @@
 /** Config del host ASP.NET DevExpress Reporting (diseñador GEN-15). */
 
+import { normalizeEmissionReportCode } from './emissionReportCatalog'
+
 export const DEFAULT_DX_REPORTING_HOST = 'http://127.0.0.1:5055'
 export const DEFAULT_DX_GET_DESIGNER_MODEL_ACTION = 'DXXRD/GetDesignerModel'
 export const DEFAULT_DX_REPORT_URL = 'partes_consultaDetallada_principal'
@@ -95,8 +97,7 @@ export function buildDxGetDesignerModelAction(
 }
 
 /**
- * URL que consume DXXRD. El sidecar indexa layouts/schemas por código
- * (`partes.consultaDetallada.principal`), no por id numérico del catálogo GEN.
+ * URL canónica del sidecar (SafeUrl) a partir del `report_code` del catálogo GEN.
  */
 export function resolveDxDesignerReportUrl(input: {
   reportCode?: string | null
@@ -105,7 +106,8 @@ export function resolveDxDesignerReportUrl(input: {
 }): string {
   const code = input.reportCode?.trim() ?? ''
   if (code !== '' && !/^\d+$/.test(code)) {
-    return code
+    return normalizeEmissionReportCode(code)
   }
-  return input.reportUrlDefault.trim() || input.processCode
+  const fallback = input.reportUrlDefault.trim() || input.processCode
+  return normalizeEmissionReportCode(fallback)
 }
