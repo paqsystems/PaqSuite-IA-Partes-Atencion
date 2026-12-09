@@ -382,6 +382,34 @@ export function CargaPaquetesPage() {
           visible={formOpen}
           onHiding={() => closeForm()}
           title={editingId ? t('partes.paquete.editar') : t('partes.paquete.nuevo')}
+          titleRender={() => (
+            <div className="pqSmartCaptureFormTitle">
+              <span className="pqSmartCaptureFormTitleText">
+                {editingId ? t('partes.paquete.editar') : t('partes.paquete.nuevo')}
+              </span>
+              <div data-testid="partesCargaPaquetesSmartCapture">
+                <SmartCapturePanel
+                  presentation="dock"
+                  t={(key) => t(key)}
+                  hintText={t('partes.paquete.smartCapture.hint')}
+                  enabled={formOpen}
+                  credentials={llmSelection.credentials.map((item) => ({
+                    id: item.id,
+                    nombre: item.nombre,
+                    enabled: item.enabled,
+                    supportsVision: item.supportsVision,
+                  }))}
+                  activeCredentialId={llmSelection.activeCredentialId}
+                  onActiveCredentialChange={(id) => {
+                    void llmSelection.setActiveCredentialId(id)
+                  }}
+                  onOpenPreferences={() => setPrefsOpen(true)}
+                  onSend={(payload) => handlePartesPaqueteSmartCaptureSend(payload, scHandlers)}
+                  pendingChoice={pendingChoice}
+                />
+              </div>
+            </div>
+          )}
           width={640}
           height="auto"
           maxHeight="90vh"
@@ -451,26 +479,6 @@ export function CargaPaquetesPage() {
                 disabled={isSaving}
                 elementAttr={{ 'data-testid': 'partesCargaPaquetesSave' }}
                 onClick={() => void persist()}
-              />
-            </div>
-            <div data-testid="partesCargaPaquetesSmartCapture">
-              <SmartCapturePanel
-                t={(key) => t(key)}
-                hintText={t('partes.paquete.smartCapture.hint')}
-                enabled={formOpen && llmSelection.activeCredentialId !== null}
-                credentials={llmSelection.credentials.map((item) => ({
-                  id: item.id,
-                  nombre: item.nombre,
-                  enabled: item.enabled,
-                  supportsVision: item.supportsVision,
-                }))}
-                activeCredentialId={llmSelection.activeCredentialId}
-                onActiveCredentialChange={(id) => {
-                  void llmSelection.setActiveCredentialId(id)
-                }}
-                onOpenPreferences={() => setPrefsOpen(true)}
-                onSend={(payload) => handlePartesPaqueteSmartCaptureSend(payload, scHandlers)}
-                pendingChoice={pendingChoice}
               />
             </div>
           </div>

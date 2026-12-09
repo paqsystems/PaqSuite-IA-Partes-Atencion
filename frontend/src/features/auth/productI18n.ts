@@ -3,6 +3,7 @@ import type { LocaleCode } from '@paqsuite/react-core'
 /** Menú (`menu.*`) + branding producto (`product.*`) — 5 locales. */
 const es: Record<string, string> = {
   'product.title': 'Partes de Atención',
+  'product.headline': 'El parte se carga una vez y sigue su recorrido.',
   'product.tagline': 'Gestión de partes y seguimiento operativo.',
   'menu.inicio': 'Inicio',
   'menu.partes_dashboard': 'Dashboard',
@@ -35,6 +36,7 @@ const es: Record<string, string> = {
 
 const en: Record<string, string> = {
   'product.title': 'Service Parts',
+  'product.headline': 'A work entry is captured once and continues on its way.',
   'product.tagline': 'Work order tracking and operational follow-up.',
   'menu.inicio': 'Home',
   'menu.partes_dashboard': 'Dashboard',
@@ -67,6 +69,7 @@ const en: Record<string, string> = {
 
 const pt: Record<string, string> = {
   'product.title': 'Partes de Atendimento',
+  'product.headline': 'O parte é lançado uma vez e segue o seu percurso.',
   'product.tagline': 'Gestão de partes e acompanhamento operacional.',
   'menu.inicio': 'Início',
   'menu.partes_dashboard': 'Dashboard',
@@ -99,6 +102,7 @@ const pt: Record<string, string> = {
 
 const fr: Record<string, string> = {
   'product.title': 'Fiches d’intervention',
+  'product.headline': 'L’intervention est saisie une fois et poursuit son parcours.',
   'product.tagline': 'Suivi des interventions et de l’activité opérationnelle.',
   'menu.inicio': 'Accueil',
   'menu.partes_dashboard': 'Tableau de bord',
@@ -131,6 +135,7 @@ const fr: Record<string, string> = {
 
 const it: Record<string, string> = {
   'product.title': 'Rapporti di intervento',
+  'product.headline': 'L’intervento si carica una volta e prosegue il suo percorso.',
   'product.tagline': 'Gestione interventi e monitoraggio operativo.',
   'menu.inicio': 'Home',
   'menu.partes_dashboard': 'Dashboard',

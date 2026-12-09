@@ -10,7 +10,7 @@ import {
 } from './authSessionStore'
 import { resolvePlatformCliente } from './platformContext'
 import { startIdleSession, stopIdleSession } from './idleSessionService'
-import { applyDevExtremeTheme } from '../../theme/devExtremeThemeSwitcher'
+import { applyPartesAppearance } from '../../theme/devExtremeThemeSwitcher'
 import { EMPRESA_THEME_DEFAULT } from '../admin/security/empresaThemeCatalog'
 
 type NavigateFn = (path: string) => void
@@ -29,7 +29,7 @@ export function expireSession(reason: 'idle' | 'unauthorized' = 'idle'): void {
   const cliente = resolvePlatformCliente()
   stopIdleSession()
   clearAuthSession()
-  void applyDevExtremeTheme(EMPRESA_THEME_DEFAULT)
+  void applyPartesAppearance(EMPRESA_THEME_DEFAULT)
   const params = new URLSearchParams({ expired: '1', reason })
   if (cliente) {
     params.set('cliente', cliente)
@@ -102,7 +102,7 @@ export async function logoutAndRedirect(): Promise<void> {
   const cliente = resolvePlatformCliente()
   stopIdleSession()
   clearAuthSession()
-  void applyDevExtremeTheme(EMPRESA_THEME_DEFAULT)
+  void applyPartesAppearance(EMPRESA_THEME_DEFAULT)
   const params = new URLSearchParams()
   if (cliente) {
     params.set('cliente', cliente)

@@ -32,7 +32,7 @@ import { mapNativeMenuRoute } from '../partes/mobile/mapNativeMenuRoute'
 import { LlmPreferencesModalHost } from '../llmCredentials/LlmPreferencesModalHost'
 import { resolveAuthMessage } from './authMessages'
 import {
-  applyDevExtremeTheme,
+  applyPartesAppearance,
   getActiveEmpresaThemeFromSession,
 } from '../../theme/devExtremeThemeSwitcher'
 import { resolveAppProductTitle } from './appProductBranding'
@@ -160,7 +160,7 @@ export function AuthenticatedShell() {
     if (!committedThemeKey) {
       return
     }
-    void applyDevExtremeTheme(committedThemeKey, { reloadOnGroupChange: false })
+    void applyPartesAppearance(committedThemeKey)
   }, [committedThemeKey])
 
   async function handleLocaleChange(next: LocaleCode) {
@@ -381,12 +381,11 @@ export function SelectEmpresaPage() {
               const companyId = Number(id)
               patchAuthSession({ activeCompanyId: companyId })
               const nextSession = getAuthSession()
-              void applyDevExtremeTheme(
+              void applyPartesAppearance(
                 getActiveEmpresaThemeFromSession({
                   activeCompanyId: companyId,
                   empresas: nextSession?.empresas ?? session?.empresas ?? [],
                 }),
-                { reloadOnGroupChange: false },
               )
               navigate(path)
             },
