@@ -280,9 +280,10 @@ export function AuthenticatedShell() {
         }
         footer={{
           brandLabel: t('shell.footer.brand'),
-          cliente,
-          user: `${t('shell.session')}: ${session?.user.usuario ?? '—'}`,
-          empresa: empresaNombre,
+          empresa: cliente,
+          cliente: empresaNombre,
+          user: session?.user.usuario ?? '—',
+          sessionLabel: `${t('shell.session')}:`,
           version: t('shell.footer.version', { version: appVersion }),
         }}
       >

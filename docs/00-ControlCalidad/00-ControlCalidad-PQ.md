@@ -65,6 +65,96 @@ Este archivo **no sustituye** SPEC, HU ni TR: es la **entrada** del circuito de 
 | 17 | 14/11/2026 | Especificado · **F1/F Aprobado** · **Parte I** | **GEN-37** — catálogo semántico en `emission-designer-schemas` (labels; IA = description+synonyms) — [D-VERIFICACION](../04-tareas/updates/100-SistemaPartes/D-VERIFICACION-CC-PQ-17-2026-11-14-gen37.md) |
 | 18 | 15/11/2026 | **Pendiente** | Alineación GEN-13 (chrome `ProcessPageLayout` + i18n SDK) — auditoría cableado vs Partes referencia operativa · [CC #18](#control-de-calidad-18) |
 | 19 | 28/11/2026 | **Finalizado · F1/F/I** | **MOBILE FLUTTER** — filtros de escritura en listboxes de carga de partes + asistente/tipo de tarea en detalle de Consulta detallada · [PIAPARTES-87](https://paqsystems.atlassian.net/browse/PIAPARTES-87) · [D-VERIFICACION](../04-tareas/updates/100-SistemaPartes/D-VERIFICACION-CC-PQ-19-2026-11-28.md) |
+| 20 | 10/12/2026 | **Pendiente** | UI profesional — «Cargando…» colgado (LoadPanel) + booleanos de grilla en tilde DX (Asistentes/maestros Partes) · hito **Framework SDK** + smoke host · [CC #20](#control-de-calidad-20) |
+
+---
+
+## Control de Calidad #20
+
+### Referencia del control
+
+| Campo | Valor |
+|-------|--------|
+| **Fecha** | 10/12/2026 |
+| **Responsable** | Pablo Quarracino (PQ) |
+| **Estado** | **Pendiente** |
+| **Origen** | Humo UI profesional en Partes (lab `PAQ_REPO_LAB=1`, `http://127.0.0.1:3102`, tenant **DEV**): ABM **Asistentes** y resto de grillas de maestros |
+| **Producto** | PaqSuite Partes de Atención (host) — defectos visibles; causa raíz en **SDK Framework** |
+| **Competencia** | **Framework** (`@paqsuite/react-core`: `LoadingOverlay` / `ProcessDataGrid` / booleanos UI prof. §7) + **Partes** (smoke host, `dataType="boolean"` en columnas, sin forks) |
+| **GEN / SoT** | GEN-01 (LoadPanel / layouts) · GEN-11 (`ProcessDataGrid`) · UI profesional §7 booleanos · [normas](https://github.com/paqsystems/PaqSuite-IA-FRAMEWORK/blob/develop/docs/02-producto/ui-professional/00-normas-confeccion-ui-profesional.md) · [INSTRUCCIONES §5.1](https://github.com/paqsystems/PaqSuite-IA-FRAMEWORK/blob/develop/docs/02-producto/ui-professional/INSTRUCCIONES_CURSOR_FRAMEWORK.md) · TR Framework [TR-UI-PROF-sdk-3](https://github.com/paqsystems/PaqSuite-IA-FRAMEWORK/blob/develop/docs/04-tareas/updates/001-Generalidades/TR-UI-PROF-sdk-3-shell-login-grilla-boolean.md) |
+| **Evidencia** | Capturas 10/12/2026: grilla Asistentes con datos visibles y **varios** paneles «Cargando…» apilados (contenido + menú); columnas **Supervisor** / **Activo** con **tilde/CheckBox DX**, no `.ps-bool-tag` |
+| **Lab previo (no cerrado)** | Intentos en Framework lab (anclar `LoadingOverlay`, `applyPsBoolColumnDefaults` / `cellRender` / `onCellPrepared`, reinicio BE/FE): **humo Partes sigue fallando** en ambos puntos → formalizar por SDD |
+| **Comando G** | `Corrige los errores del CC #20 Cargando colgado y booleanos grilla UI profesional de PQ` |
+
+### Resumen del hito
+
+Cerrar en circuito SDD (G → A1/C1 → D → E → F) estos dos defectos de UI profesional observados en Partes, corrigiendo **una vez en el SDK** y verificando en el host:
+
+1. Overlay(s) **«Cargando…»** que quedan visibles / apilados aunque la grilla ya tenga datos (y a veces también en el menú lateral).
+2. Columnas booleanas de solo lectura que siguen mostrando el **CheckBox/tilde nativo de DevExtreme** en lugar de la etiqueta `.ps-bool-tag` + tono (caption de columna).
+
+### Defectos
+
+#### 1) «Cargando…» colgado / apilado (LoadPanel)
+
+**Síntoma:** En Asistentes (y otras pantallas con `ProcessDataGrid` / shell), tras navegar o refrescar aparecen uno o más `LoadPanel` con «Cargando…» sobre el contenido y a veces sobre el sidebar, **bloqueando interacción**, mientras la grilla detrás ya muestra filas.
+
+**Hipótesis técnicas a cerrar en SPEC/TR (sin inventar alcance fuera de evidencia):**
+
+- `LoadingOverlay` / `LoadPanel` montado sin ancla estable (`position.of` / `container`) → DX ancla a `window` y deja paneles huérfanos.
+- `visible=true` que no vuelve a `false` (race de `loading` en CustomStore / menú / API lenta o BE `artisan serve` single-thread saturado).
+- Varios orígenes concurrentes (grilla + `MenuSidebar` + dashboard) sin liberar overlay.
+
+**MUST de producto:**
+
+- El overlay cubre solo la **zona afectada** (proceso / menú), no tapa shell entero de forma permanente.
+- Al completar carga OK o error, **no** queda «Cargando…» visible ni capas apiladas.
+- Tras CTRL+F5 / reinicio limpio BE+FE, el humo en Asistentes no muestra LoadPanel residual con datos ya cargados.
+
+#### 2) Booleanos de grilla — tilde DX en lugar de tag profesional
+
+**Síntoma:** En Asistentes (columnas **Supervisor**, **Activo**) y en el resto de grillas Partes con campos check/booleanos de solo lectura, se ve el **tilde/CheckBox** de DevExtreme, no la etiqueta con el **título de la columna** (`.ps-bool-tag` + `.ps-t-*`: Activo → ok/verde; Supervisor → info, según normas §7).
+
+**Contexto técnico ya observado (para el SPEC-update Framework):**
+
+- En React, templates asignados solo vía `customizeColumns` **no** aplican; `dataType: 'boolean'` con `showEditorAlways` por defecto fuerza CheckBox.
+- El camino feliz documentado en GEN-06 (`cellRender` + `renderPsBoolReadonlyGridCell`) sí funciona cuando el host/SDK lo cablea así.
+- Partes declara `dataType="boolean"` / `type: 'check'` en maestros; no debe copiar templates locales (reglas **19** / **47**).
+
+**MUST de producto:**
+
+- `true` → tag con caption de columna y tono según §7 (o `boolTone` si se define).
+- `false` / vacío → celda vacía (sin tilde gris).
+- Filtro booleano «(Todos) / Sí / No» y exportación sin cambio de semántica de dato.
+- Opt-out: `psBoolCaption: false` o `cellRender`/`cellTemplate` propio ya existente.
+- Humo Partes: Asistentes + al menos otro maestro (p. ej. Clientes o Tipos de tarea) sin tilde nativo.
+
+### Alcance por repo
+
+| Repo | Qué hace |
+|------|----------|
+| **PaqSuite-IA-FRAMEWORK** | SPEC/HU/TR-update (UI profesional / GEN-01+11): fix `LoadingOverlay` + booleanos en `ProcessDataGrid`; tests; bump pin `react-core` cuando corresponda |
+| **PaqSuite-IA-Partes-Atencion** | Parte G enlaza updates; smoke/E2E host; asegurar columnas booleanas con `dataType="boolean"` y `allowEditing` coherente; **sin** fork CSS/`cellTemplate` local de tags |
+
+### Criterios de aceptación (humo)
+
+- [ ] **CA-PQ-20-01** Asistentes: tras carga, **cero** «Cargando…» residual; menú usable; grilla interactiva.
+- [ ] **CA-PQ-20-02** Asistentes: **Activo** / **Supervisor** en true muestran `.ps-bool-tag` (no CheckBox DX); false vacío.
+- [ ] **CA-PQ-20-03** Al menos otra grilla Partes con booleano readonly cumple el mismo criterio de tags.
+- [ ] **CA-PQ-20-04** Pin/lab Framework documentado en cierre F1; Partes no reintroduce overlay ni template booleano propio.
+
+### Fuera de alcance
+
+- Rediseño de paginación/API de maestros (salvo si el SPEC demuestra que el hang es solo timeout de API — entonces documentar y acotar).
+- Cambiar semántica de negocio de `supervisor` / `activo`.
+- Copiar `pedidosWebShellMenuFix.css` u hojas del piloto a Partes.
+- Mobile Flutter / Capacitor (salvo regresión no buscada).
+
+### Próximo paso SDD
+
+1. **Parte G** en Partes: `Corrige los errores del CC #20 Cargando colgado y booleanos grilla UI profesional de PQ` → volcado SPEC/HU/TR-update (y épica Framework si el SoT de código vive allá).
+2. Circuito Framework del update UI profesional / sdk-3 booleanos + LoadingOverlay hasta F1.
+3. Smoke Partes con pin o `PAQ_REPO_LAB=1` alineado; cierre F1/F de este CC.
 
 ---
 

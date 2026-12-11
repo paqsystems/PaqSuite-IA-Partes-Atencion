@@ -8,7 +8,6 @@ import {
   ConsultaKardexList,
   DashboardContainer,
   isNativeApp,
-  LoadingOverlay,
   ProcessDataGrid,
   ProcessPageLayout,
 } from '@paqsuite/react-core'
@@ -210,8 +209,6 @@ export function PartesDashboardPage() {
       }
     >
     <div className="pqProcessPage" data-testid="partesDashboardRoot">
-      <LoadingOverlay visible={loading} />
-
       {error ? (
         <div role="alert" className="error">
           {error}

@@ -48,7 +48,7 @@ type MaestroCrudPageProps = {
   title: string
   resourcePath: string
   testIdPrefix: string
-  columns: Array<{ dataField: string; caption: string }>
+  columns: Array<{ dataField: string; caption: string; dataType?: 'string' | 'number' | 'boolean' | 'date' | 'datetime' }>
   fields: MaestroField[]
   initialForm: Record<string, unknown>
 }
@@ -246,9 +246,20 @@ export function MaestroCrudPage({
           />
           <Paging defaultPageSize={MAESTRO_PAGE_SIZE} />
           <Pager visible showPageSizeSelector />
-          {columns.map((column) => (
-            <Column key={column.dataField} dataField={column.dataField} caption={column.caption} />
-          ))}
+          {columns.map((column) => {
+            const field = fields.find((item) => item.key === column.dataField)
+            const dataType =
+              column.dataType ?? (field?.type === 'check' ? 'boolean' : undefined)
+            return (
+              <Column
+                key={column.dataField}
+                dataField={column.dataField}
+                caption={column.caption}
+                dataType={dataType}
+                allowEditing={dataType === 'boolean' ? false : undefined}
+              />
+            )
+          })}
           <Column
             type="buttons"
             buttons={[
