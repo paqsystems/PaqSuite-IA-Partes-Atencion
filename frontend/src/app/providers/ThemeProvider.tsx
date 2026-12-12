@@ -3,18 +3,12 @@ import { useLayoutEffect, useState } from 'react'
 import { getAuthSession } from '../../features/auth/authSessionStore'
 import { EMPRESA_THEME_DEFAULT } from '../../features/admin/security/empresaThemeCatalog'
 import {
-  applyDevExtremeTheme,
-  consumePendingEmpresaTheme,
+  applyPartesAppearance,
   getActiveEmpresaThemeFromSession,
 } from '../../theme/devExtremeThemeSwitcher'
 import '../../theme/dxIconsFix.css'
 
 function resolveInitialThemeKey(): string {
-  const pendingTheme = consumePendingEmpresaTheme()
-  if (pendingTheme) {
-    return pendingTheme
-  }
-
   const session = getAuthSession()
   if (!session) {
     return EMPRESA_THEME_DEFAULT
@@ -28,7 +22,7 @@ function resolveInitialThemeKey(): string {
 
 async function applyThemeWithFallback(themeKey: string): Promise<void> {
   try {
-    await applyDevExtremeTheme(themeKey, { reloadOnGroupChange: false })
+    await applyPartesAppearance(themeKey)
     return
   } catch (error) {
     console.error('[ThemeProvider] No se pudo aplicar el tema de empresa:', themeKey, error)
@@ -39,7 +33,7 @@ async function applyThemeWithFallback(themeKey: string): Promise<void> {
   }
 
   try {
-    await applyDevExtremeTheme(EMPRESA_THEME_DEFAULT, { reloadOnGroupChange: false })
+    await applyPartesAppearance(EMPRESA_THEME_DEFAULT)
   } catch (fallbackError) {
     console.error(
       '[ThemeProvider] Fallback de tema también falló; la app montará sin tema DX aplicado.',
@@ -51,9 +45,9 @@ async function applyThemeWithFallback(themeKey: string): Promise<void> {
 /**
  * Tema inicial DevExtreme (layout effect: antes del paint de hijos).
  * Licencia: `src/init-devextreme-license.ts` (importado primero en `main.tsx`).
- * Prioridad: preview pendiente (reload de grupo) → sesión empresa → default SDK (`paqsuite.light.generic`).
+ * Prioridad: sesión empresa → default SDK (`paqsuite.light.generic`).
  */
-/** Si `themes.init` / `themesReady` no responde (red, CSP, 404 en `/dx-themes`), sin esto la SPA queda en blanco para siempre. */
+/** Si la apariencia del SDK no responde, sin esto la SPA queda en blanco para siempre. */
 const THEME_BOOTSTRAP_TIMEOUT_MS = 10_000
 
 export function ThemeProvider({ children }: { children: ReactNode }) {
@@ -67,7 +61,7 @@ export function ThemeProvider({ children }: { children: ReactNode }) {
         return
       }
       console.warn(
-        '[ThemeProvider] Tiempo de espera del tema DevExtreme agotado; se monta la UI igual. Revisá red / /dx-themes / consola.',
+        '[ThemeProvider] Tiempo de espera de la apariencia agotado; se monta la UI igual.',
       )
       setThemeReady(true)
     }, THEME_BOOTSTRAP_TIMEOUT_MS)

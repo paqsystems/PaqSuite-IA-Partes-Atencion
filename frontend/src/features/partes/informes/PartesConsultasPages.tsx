@@ -8,9 +8,10 @@ import {
   EmissionDialog,
   getEmissionProcess,
   isNativeApp,
-  ProcessDataGrid,
   ProcessPageLayout,
 } from '@paqsuite/react-core'
+import { PartesProcessDataGrid } from '../../../shared/grid/PartesProcessDataGrid'
+import { useRemoteGridLoading } from '../../../shared/grid/useRemoteGridLoading'
 import { getAuthSession, getAuthToken } from '../../auth/authSessionStore'
 import { buildAuthPlatformHeaders } from '../../auth/platformContext'
 import { resolveAuthMessage } from '../../auth/authMessages'
@@ -27,6 +28,7 @@ import { usePartesDuracionHorasSummaryItems, usePartesMinutosColumnSummaryItems 
 import { listCatalogo, listPartesResource } from '../maestros/partesMaestrosApi'
 import { fetchInformeAgrupado, fetchInformeTareas } from './partesInformeApi'
 import { enrichRowsWithDiaSemana } from './partesInformeDiaSemana'
+import { ConsultaDetalladaMobileView } from '../mobile/ConsultaDetalladaMobileView'
 import { PartesInformeGrillaPivotSection } from './PartesInformeGrillaPivotSection'
 import {
   buildPartesConsultaDetalladaPivotCatalog,
@@ -57,13 +59,20 @@ function catalogDisplay(item: Record<string, unknown> | null, descriptionKey: 'n
 }
 
 export function ConsultaDetalladaPage() {
+  if (isNativeApp()) {
+    return <ConsultaDetalladaMobileView />
+  }
+  return <ConsultaDetalladaWebPage />
+}
+
+function ConsultaDetalladaWebPage() {
   const { t, i18n } = useTranslation()
   const dateFormat = resolvePartesDateDisplayFormat(i18n.language)
   const pageTitle = useProcessMenuTitle(
     t('partes.informe.page.consultaDetallada'),
     '/partes/informes/consulta-detallada',
   )
-  const native = isNativeApp()
+  const native = false as boolean
   const session = getAuthSession()
   const esSupervisor = Boolean(session?.partes?.esSupervisor)
   const isCliente = session?.partes?.tipoFuncional === 'cliente'
@@ -78,7 +87,7 @@ export function ConsultaDetalladaPage() {
   const [estadoCerrado, setEstadoCerrado] = useState<ConsultaDetalladaEstadoCerrado>('todas')
   const [rawRows, setRawRows] = useState<Record<string, unknown>[]>([])
   const [total, setTotal] = useState(0)
-  const [loading, setLoading] = useState(true)
+  const { loading, beginLoad, endLoad } = useRemoteGridLoading(true)
   const [error, setError] = useState<string | null>(null)
   const [emissionEnabled, setEmissionEnabled] = useState(false)
   const [emitDialogVisible, setEmitDialogVisible] = useState(false)
@@ -174,7 +183,7 @@ export function ConsultaDetalladaPage() {
   }, [syncHostContext])
 
   const load = useCallback(async () => {
-    setLoading(true)
+    beginLoad()
     setError(null)
     setSelectedTareaIds([])
     try {
@@ -182,9 +191,9 @@ export function ConsultaDetalladaPage() {
     } catch {
       // envelopeError ya setea error en fetchDetalladaRows
     } finally {
-      setLoading(false)
+      endLoad()
     }
-  }, [fetchDetalladaRows])
+  }, [beginLoad, endLoad, fetchDetalladaRows])
 
   useEffect(() => {
     void load()
@@ -275,7 +284,7 @@ export function ConsultaDetalladaPage() {
   const renderDetalladaGridView = useCallback(
     (toolbarLeading: ReactNode) => (
       <div data-testid="partesConsultaDetalladaGrid">
-        <ProcessDataGrid
+        <PartesProcessDataGrid
           dataSource={rows}
           keyExpr="id"
           showBorders
@@ -327,7 +336,7 @@ export function ConsultaDetalladaPage() {
             caption={t('partes.informe.field.cerrado')}
             dataType="boolean"
           />
-        </ProcessDataGrid>
+        </PartesProcessDataGrid>
       </div>
     ),
     [accessToken, duracionSummaryItems, load, loading, onConsultaDetalladaSelectionChanged, platform, rows, selectedTareaIds, t],
@@ -491,7 +500,7 @@ export function ConsultasAgrupadasPage() {
   const [eje, setEje] = useState('cliente')
   const [granularidadFecha, setGranularidadFecha] = useState('mes')
   const [rawRows, setRawRows] = useState<Record<string, unknown>[]>([])
-  const [loading, setLoading] = useState(true)
+  const { loading, beginLoad, endLoad } = useRemoteGridLoading(true)
   const [error, setError] = useState<string | null>(null)
 
   const rows = useMemo(
@@ -530,16 +539,16 @@ export function ConsultasAgrupadasPage() {
   const loadPivotDataset = useCallback(async () => fetchAgrupadaRows(), [fetchAgrupadaRows])
 
   const load = useCallback(async () => {
-    setLoading(true)
+    beginLoad()
     setError(null)
     try {
       await fetchAgrupadaRows()
     } catch {
       // envelopeError ya setea error
     } finally {
-      setLoading(false)
+      endLoad()
     }
-  }, [fetchAgrupadaRows])
+  }, [beginLoad, endLoad, fetchAgrupadaRows])
 
   useEffect(() => {
     void load()
@@ -578,7 +587,7 @@ export function ConsultasAgrupadasPage() {
   const renderAgrupadaGridView = useCallback(
     (toolbarLeading: ReactNode) => (
       <div data-testid="partesConsultaAgrupadaGrid">
-        <ProcessDataGrid
+        <PartesProcessDataGrid
           dataSource={rows}
           keyExpr="ejeKey"
           showBorders
@@ -622,7 +631,7 @@ export function ConsultasAgrupadasPage() {
             caption={t('partes.informe.field.presencial')}
             dataType="number"
           />
-        </ProcessDataGrid>
+        </PartesProcessDataGrid>
       </div>
     ),
     [accessToken, duracionSummaryItems, durationSummaryFormatter, load, loading, platform, rows, t],

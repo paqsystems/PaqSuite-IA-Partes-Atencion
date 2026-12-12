@@ -11,9 +11,10 @@ import {
   EmissionDialog,
   getEmissionProcess,
   isNativeApp,
-  ProcessDataGrid,
   ProcessPageLayout,
 } from '@paqsuite/react-core'
+import { PartesProcessDataGrid } from '../../../shared/grid/PartesProcessDataGrid'
+import { useRemoteGridLoading } from '../../../shared/grid/useRemoteGridLoading'
 import { getAuthSession, getAuthToken } from '../../auth/authSessionStore'
 import { buildAuthPlatformHeaders } from '../../auth/platformContext'
 import { resolveAuthMessage } from '../../auth/authMessages'
@@ -101,7 +102,7 @@ export function PaqueteHorasPage() {
   const [tiposClienteLoading, setTiposClienteLoading] = useState(true)
   const [rawRows, setRawRows] = useState<Record<string, unknown>[]>([])
   const [saldoInicial, setSaldoInicial] = useState(0)
-  const [loading, setLoading] = useState(false)
+  const { loading, beginLoad, endLoad } = useRemoteGridLoading(true)
   const [error, setError] = useState<string | null>(null)
   /** Remonta la grilla tras búsqueda OK (plantilla DX / filter row no debe dejar filas ocultas). */
   const [gridResetKey, setGridResetKey] = useState(0)
@@ -233,7 +234,7 @@ export function PaqueteHorasPage() {
       setSelectedTareaIds([])
       return
     }
-    setLoading(true)
+    beginLoad()
     setError(null)
     setSelectedTareaIds([])
     try {
@@ -242,9 +243,9 @@ export function PaqueteHorasPage() {
     } catch {
       // envelopeError ya setea error
     } finally {
-      setLoading(false)
+      endLoad()
     }
-  }, [clienteId, esCliente, fetchPaqueteHorasRows])
+  }, [beginLoad, clienteId, endLoad, esCliente, fetchPaqueteHorasRows])
 
   useEffect(() => {
     if (esCliente) {
@@ -308,7 +309,7 @@ export function PaqueteHorasPage() {
   const renderPaqueteGridView = useCallback(
     (toolbarLeading: ReactNode) => (
       <div data-testid="partesPaqueteHorasGrid">
-        <ProcessDataGrid
+        <PartesProcessDataGrid
           key={`paqueteHorasGrid-${clienteId ?? 'none'}-${fechaDesde}-${fechaHasta}-${tipoClienteId ?? 'all'}-${gridResetKey}`}
           dataSource={rows}
           keyExpr="id"
@@ -373,7 +374,7 @@ export function PaqueteHorasPage() {
           <Column dataField="sinCargo" caption={t('partes.informe.field.sinCargo')} dataType="boolean" />
           <Column dataField="presencial" caption={t('partes.informe.field.presencial')} dataType="boolean" />
           <Column dataField="cerrado" caption={t('partes.informe.field.cerrado')} dataType="boolean" />
-        </ProcessDataGrid>
+        </PartesProcessDataGrid>
       </div>
     ),
     [

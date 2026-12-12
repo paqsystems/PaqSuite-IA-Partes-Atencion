@@ -1,3 +1,4 @@
+import fs from 'node:fs'
 import path from 'node:path'
 import react from '@vitejs/plugin-react'
 import { loadEnv } from 'vite'
@@ -6,6 +7,11 @@ import { reportingCjsDefaultExportPlugin } from './vite-plugins/reportingCjsInte
 
 export default defineConfig(({ mode }) => {
   const env = loadEnv(mode, process.cwd(), '')
+  const versionFilePath = path.resolve(__dirname, '..', 'VERSION')
+  const productVersion = fs.existsSync(versionFilePath)
+    ? fs.readFileSync(versionFilePath, 'utf8').trim()
+    : ''
+  const appVersion = (productVersion || env.VITE_APP_VERSION || '0.1.0').trim()
   const apiProxyTarget =
     env.VITE_API_PROXY_TARGET ||
     process.env.VITE_API_PROXY_TARGET ||
@@ -47,6 +53,10 @@ export default defineConfig(({ mode }) => {
   }
 
   if (useRepoLabSdk) {
+    resolveAlias['@paqsuite/react-core/paq.css'] = path.join(
+      frameworkReactCoreRoot,
+      'src/ui/professional/paq.css',
+    )
     resolveAlias['@paqsuite/react-core/auth.css'] = path.join(
       frameworkReactCoreRoot,
       'src/ui/auth/authLayout.css',
@@ -59,6 +69,9 @@ export default defineConfig(({ mode }) => {
   }
 
   return {
+    define: {
+      'import.meta.env.VITE_APP_VERSION': JSON.stringify(appVersion),
+    },
     plugins: [react(), reportingCjsDefaultExportPlugin()],
     // Vite 8: CJS de Reporting/ace/prop-types rompe `import X from` sin este flag.
     legacy: { inconsistentCjsInterop: true },
@@ -67,6 +80,9 @@ export default defineConfig(({ mode }) => {
       alias: resolveAlias,
     },
     server: {
+      fs: useRepoLabSdk
+        ? { allow: [path.resolve(__dirname), frameworkReactCoreRoot] }
+        : undefined,
       port: 3102,
       /** Lab Partes: URL canónica `http://127.0.0.1:3102` (evitar 3000 si hay cookie/tenant viejo). */
       host: '127.0.0.1',

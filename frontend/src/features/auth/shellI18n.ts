@@ -37,6 +37,11 @@ const menuSidebarLabelKeys: Record<keyof MenuSidebarLabels, string> = {
   empty: 'menu.empty',
   loadError: 'menu.loadError',
   retry: 'menu.retry',
+  title: 'menu.sidebarBrandTitle',
+  tag: 'menu.sidebarBrandTag',
+  brand: 'menu.sidebarFootBrand',
+  tagline: 'menu.sidebarFootTagline',
+  expandSidebarFromRail: 'menu.expandSidebarFromRail',
 }
 
 /**
@@ -57,6 +62,11 @@ export function menuSidebarLabelsFromT(t: (key: string) => string): MenuSidebarL
     empty: t(menuSidebarLabelKeys.empty),
     loadError: t(menuSidebarLabelKeys.loadError),
     retry: t(menuSidebarLabelKeys.retry),
+    title: t(menuSidebarLabelKeys.title),
+    tag: t(menuSidebarLabelKeys.tag),
+    brand: t(menuSidebarLabelKeys.brand),
+    tagline: t(menuSidebarLabelKeys.tagline),
+    expandSidebarFromRail: t(menuSidebarLabelKeys.expandSidebarFromRail),
   }
 }
 

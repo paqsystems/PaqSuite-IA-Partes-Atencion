@@ -10,6 +10,8 @@ describe('PA-07 menuSidebarLabelsFromT', () => {
     expect(labels.controls).toBe('T:menu.controls')
     expect(labels.searchPlaceholder).toBe('T:menu.searchPlaceholder')
     expect(labels.retry).toBe('T:menu.retry')
+    expect(labels.title).toBe('T:menu.sidebarBrandTitle')
+    expect(labels.expandSidebarFromRail).toBe('T:menu.expandSidebarFromRail')
   })
 
   it('shellI18n no incrusta captions ES de chrome GEN', () => {
