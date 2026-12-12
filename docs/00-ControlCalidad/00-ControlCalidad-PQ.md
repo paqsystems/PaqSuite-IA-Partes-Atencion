@@ -65,7 +65,7 @@ Este archivo **no sustituye** SPEC, HU ni TR: es la **entrada** del circuito de 
 | 17 | 14/11/2026 | Especificado · **F1/F Aprobado** · **Parte I** | **GEN-37** — catálogo semántico en `emission-designer-schemas` (labels; IA = description+synonyms) — [D-VERIFICACION](../04-tareas/updates/100-SistemaPartes/D-VERIFICACION-CC-PQ-17-2026-11-14-gen37.md) |
 | 18 | 15/11/2026 | **Pendiente** | Alineación GEN-13 (chrome `ProcessPageLayout` + i18n SDK) — auditoría cableado vs Partes referencia operativa · [CC #18](#control-de-calidad-18) |
 | 19 | 28/11/2026 | **Finalizado · F1/F/I** | **MOBILE FLUTTER** — filtros de escritura en listboxes de carga de partes + asistente/tipo de tarea en detalle de Consulta detallada · [PIAPARTES-87](https://paqsystems.atlassian.net/browse/PIAPARTES-87) · [D-VERIFICACION](../04-tareas/updates/100-SistemaPartes/D-VERIFICACION-CC-PQ-19-2026-11-28.md) |
-| 20 | 10/12/2026 | **Pendiente** | UI profesional — «Cargando…» colgado (LoadPanel) + booleanos de grilla en tilde DX (Asistentes/maestros Partes) · hito **Framework SDK** + smoke host · [CC #20](#control-de-calidad-20) |
+| 20 | 10/12/2026 | **Finalizado · F1/F** | UI profesional — «Cargando…» colgado (LoadPanel) + booleanos de grilla en tilde DX (Asistentes/maestros Partes) · pin `@paqsuite/react-core` **2.4.30-beta.37** · [D-VERIFICACION](../04-tareas/updates/100-SistemaPartes/D-VERIFICACION-CC-PQ-20-2026-12-12-ui-profesional-grilla-loading-boolean.md) · [CC #20](#control-de-calidad-20) |
 
 ---
 
@@ -77,7 +77,7 @@ Este archivo **no sustituye** SPEC, HU ni TR: es la **entrada** del circuito de 
 |-------|--------|
 | **Fecha** | 10/12/2026 |
 | **Responsable** | Pablo Quarracino (PQ) |
-| **Estado** | **Pendiente** |
+| **Estado** | **Finalizado** (F1/F 12/12/2026) |
 | **Origen** | Humo UI profesional en Partes (lab `PAQ_REPO_LAB=1`, `http://127.0.0.1:3102`, tenant **DEV**): ABM **Asistentes** y resto de grillas de maestros |
 | **Producto** | PaqSuite Partes de Atención (host) — defectos visibles; causa raíz en **SDK Framework** |
 | **Competencia** | **Framework** (`@paqsuite/react-core`: `LoadingOverlay` / `ProcessDataGrid` / booleanos UI prof. §7) + **Partes** (smoke host, `dataType="boolean"` en columnas, sin forks) |
@@ -138,10 +138,10 @@ Cerrar en circuito SDD (G → A1/C1 → D → E → F) estos dos defectos de UI 
 
 ### Criterios de aceptación (humo)
 
-- [ ] **CA-PQ-20-01** Asistentes: tras carga, **cero** «Cargando…» residual; menú usable; grilla interactiva.
-- [ ] **CA-PQ-20-02** Asistentes: **Activo** / **Supervisor** en true muestran `.ps-bool-tag` (no CheckBox DX); false vacío.
-- [ ] **CA-PQ-20-03** Al menos otra grilla Partes con booleano readonly cumple el mismo criterio de tags.
-- [ ] **CA-PQ-20-04** Pin/lab Framework documentado en cierre F1; Partes no reintroduce overlay ni template booleano propio.
+- [x] **CA-PQ-20-01** Asistentes: tras carga, **cero** «Cargando…» residual; menú usable; grilla interactiva.
+- [x] **CA-PQ-20-02** Asistentes: **Activo** / **Supervisor** en true muestran `.ps-bool-tag` (no CheckBox DX); false vacío.
+- [x] **CA-PQ-20-03** Al menos otra grilla Partes con booleano readonly cumple el mismo criterio de tags.
+- [x] **CA-PQ-20-04** Pin/lab Framework documentado en cierre F1; Partes no reintroduce overlay ni template booleano propio.
 
 ### Fuera de alcance
 
@@ -150,11 +150,11 @@ Cerrar en circuito SDD (G → A1/C1 → D → E → F) estos dos defectos de UI 
 - Copiar `pedidosWebShellMenuFix.css` u hojas del piloto a Partes.
 - Mobile Flutter / Capacitor (salvo regresión no buscada).
 
-### Próximo paso SDD
+### Cierre SDD (12/12/2026)
 
-1. **Parte G** en Partes: `Corrige los errores del CC #20 Cargando colgado y booleanos grilla UI profesional de PQ` → volcado SPEC/HU/TR-update (y épica Framework si el SoT de código vive allá).
-2. Circuito Framework del update UI profesional / sdk-3 booleanos + LoadingOverlay hasta F1.
-3. Smoke Partes con pin o `PAQ_REPO_LAB=1` alineado; cierre F1/F de este CC.
+- **Parte G:** [SPEC-update](../05-open-spec/updates/100-SistemaPartes/SPEC-002-update-cc-pq-20-2026-12-10-ui-profesional-grilla-loading-boolean.md) · [HU-update](../03-historias-usuario/updates/100-SistemaPartes/HU-002-update-cc-pq-20-2026-12-10-ui-profesional-grilla-loading-boolean.md) · [TR-update](../04-tareas/updates/100-SistemaPartes/TR-002-update-cc-pq-20-2026-12-10-ui-profesional-grilla-loading-boolean.md)
+- **Fix SDK:** `@paqsuite/react-core` **2.4.30-beta.37** (Framework TR-UI-PROF-sdk-3 — ya publicado en Cloudsmith)
+- **F1/F:** [D-VERIFICACION-CC-PQ-20-2026-12-12](../04-tareas/updates/100-SistemaPartes/D-VERIFICACION-CC-PQ-20-2026-12-12-ui-profesional-grilla-loading-boolean.md)
 
 ---
 
