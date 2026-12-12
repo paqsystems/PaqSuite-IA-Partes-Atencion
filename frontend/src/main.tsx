@@ -6,6 +6,7 @@ import {
   bootstrapApiBaseUrl,
   isNativeApp,
 } from '@paqsuite/react-core'
+import '@paqsuite/react-core/paq.css'
 import '@paqsuite/react-core/auth.css'
 import '@paqsuite/react-core/shell.css'
 import { AppRouter } from './app/AppRouter.tsx'

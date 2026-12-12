@@ -1,6 +1,7 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react'
+import { PartesProcessDataGrid } from '../../../shared/grid/PartesProcessDataGrid'
+import { useRemoteGridLoading } from '../../../shared/grid/useRemoteGridLoading'
 import {
-  ProcessDataGrid,
   ProcessPageLayout,
   ExcelImportToolbar,
   isNativeApp,
@@ -95,7 +96,7 @@ export function CargaDiariaPage() {
   const [filtroUsuarioId, setFiltroUsuarioId] = useState<number | null>(null)
   const [estadoCerrado, setEstadoCerrado] = useState<'todas' | 'abiertas' | 'cerradas'>('todas')
   const [rows, setRows] = useState<CargaDiariaGridRow[]>([])
-  const [loading, setLoading] = useState(true)
+  const { loading, beginLoad, endLoad } = useRemoteGridLoading(true)
   const [total, setTotal] = useState(0)
   const [listError, setListError] = useState<string | null>(null)
   const [formError, setFormError] = useState<string | null>(null)
@@ -195,10 +196,9 @@ export function CargaDiariaPage() {
     if (!fechaDesde || !fechaHasta) {
       setListError(resolveAuthMessage('partes.tarea.fechasRequeridas'))
       setRows([])
-      setLoading(false)
       return
     }
-    setLoading(true)
+    beginLoad()
     setListError(null)
     try {
       const result = await listTareas({
@@ -215,9 +215,18 @@ export function CargaDiariaPage() {
         setListError(resolveAuthMessage(result.envelope.respuesta))
       }
     } finally {
-      setLoading(false)
+      endLoad()
     }
-  }, [fechaDesde, fechaHasta, filtroClienteId, filtroUsuarioId, estadoCerrado, esSupervisor])
+  }, [
+    beginLoad,
+    endLoad,
+    fechaDesde,
+    fechaHasta,
+    filtroClienteId,
+    filtroUsuarioId,
+    estadoCerrado,
+    esSupervisor,
+  ])
 
   useEffect(() => {
     void fetchDuracionTramo().then((result) => {
@@ -508,7 +517,7 @@ export function CargaDiariaPage() {
         </div>
       ) : null}
       <div data-testid="partesCargaGrid">
-        <ProcessDataGrid
+        <PartesProcessDataGrid
           dataSource={rows}
           keyExpr="id"
           loading={loading}
@@ -566,7 +575,7 @@ export function CargaDiariaPage() {
               },
             ]}
           />
-        </ProcessDataGrid>
+        </PartesProcessDataGrid>
         <div style={{ marginTop: 8, opacity: 0.7 }}>{t('partes.common.total', { count: total })}</div>
       </div>
 
@@ -574,6 +583,56 @@ export function CargaDiariaPage() {
         visible={formOpen}
         onHiding={() => closeForm()}
         title={editingId ? t('partes.mobile.editarTarea') : t('partes.mobile.nuevaTarea')}
+        titleRender={() => (
+          <div className="pqSmartCaptureFormTitle">
+            <span className="pqSmartCaptureFormTitleText">
+              {editingId ? t('partes.mobile.editarTarea') : t('partes.mobile.nuevaTarea')}
+            </span>
+            {!isNativeApp() && !isCliente ? (
+              <div data-testid="partesCargaSmartCapture">
+                <SmartCapturePanel
+                  presentation="dock"
+                  enabled={!formCerrado}
+                  hintText={t('partes.smartCapture.hint')}
+                  credentials={llmSelection.credentials.map((item) => ({
+                    id: item.id,
+                    nombre: item.nombre,
+                    enabled: item.enabled,
+                    supportsVision: item.supportsVision,
+                  }))}
+                  activeCredentialId={llmSelection.activeCredentialId}
+                  onActiveCredentialChange={(id) => {
+                    void llmSelection.setActiveCredentialId(id)
+                  }}
+                  onOpenPreferences={() => setLlmPreferencesVisible(true)}
+                  threadMessages={scThread}
+                  onThreadChange={setScThread}
+                  t={(key) => t(key)}
+                  pendingChoice={pendingChoice}
+                  onSelectPendingOption={(oneBasedIndex) => {
+                    const choiceText = String(oneBasedIndex)
+                    setScThread((prev) => [...prev, { role: 'user', text: choiceText }])
+                    void handlePartesSmartCaptureSend(
+                      {
+                        message: choiceText,
+                        modality: 'texto',
+                        images: [],
+                        credentialId: llmSelection.activeCredentialId,
+                      },
+                      buildSmartCaptureHandlers()
+                    )
+                  }}
+                  onDiscardThread={() => {
+                    clearPendingChoice()
+                  }}
+                  onSend={async (payload) => {
+                    await handlePartesSmartCaptureSend(payload, buildSmartCaptureHandlers())
+                  }}
+                />
+              </div>
+            ) : null}
+          </div>
+        )}
         width={640}
         height="auto"
         maxHeight="90vh"
@@ -708,48 +767,6 @@ export function CargaDiariaPage() {
             />
           </div>
 
-          {!isNativeApp() && !isCliente ? (
-            <div data-testid="partesCargaSmartCapture" style={{ marginTop: 8 }}>
-              <SmartCapturePanel
-                enabled={!formCerrado}
-                hintText={t('partes.smartCapture.hint')}
-                credentials={llmSelection.credentials.map((item) => ({
-                  id: item.id,
-                  nombre: item.nombre,
-                  enabled: item.enabled,
-                  supportsVision: item.supportsVision,
-                }))}
-                activeCredentialId={llmSelection.activeCredentialId}
-                onActiveCredentialChange={(id) => {
-                  void llmSelection.setActiveCredentialId(id)
-                }}
-                onOpenPreferences={() => setLlmPreferencesVisible(true)}
-                threadMessages={scThread}
-                onThreadChange={setScThread}
-                t={(key) => t(key)}
-                pendingChoice={pendingChoice}
-                onSelectPendingOption={(oneBasedIndex) => {
-                  const choiceText = String(oneBasedIndex)
-                  setScThread((prev) => [...prev, { role: 'user', text: choiceText }])
-                  void handlePartesSmartCaptureSend(
-                    {
-                      message: choiceText,
-                      modality: 'texto',
-                      images: [],
-                      credentialId: llmSelection.activeCredentialId,
-                    },
-                    buildSmartCaptureHandlers()
-                  )
-                }}
-                onDiscardThread={() => {
-                  clearPendingChoice()
-                }}
-                onSend={async (payload) => {
-                  await handlePartesSmartCaptureSend(payload, buildSmartCaptureHandlers())
-                }}
-              />
-            </div>
-          ) : null}
         </div>
       </Popup>
 

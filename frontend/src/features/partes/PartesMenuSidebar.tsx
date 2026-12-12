@@ -8,6 +8,7 @@ import {
   type MenuSidebarLabels,
 } from '@paqsuite/react-core'
 import { getAuthSession, getAuthToken } from '../auth/authSessionStore'
+import { mapNativeMenuRoute } from './mobile/mapNativeMenuRoute'
 import { partesMobilePolicy } from './mobile/partesMobilePolicy'
 
 /** Exportado para tests unitarios. */
@@ -47,6 +48,14 @@ export function filterMenuForNonSupervisor(nodes: MenuNode[]): MenuNode[] {
   )
 }
 
+function mapMenuNodeRoutesForNative(nodes: MenuNode[]): MenuNode[] {
+  return nodes.map((node) => ({
+    ...node,
+    routeName: node.routeName ? mapNativeMenuRoute(node.routeName) : node.routeName,
+    children: mapMenuNodeRoutesForNative(node.children ?? []),
+  }))
+}
+
 function filterMenuNodes(
   nodes: MenuNode[],
   shouldHideProcess: (node: MenuNode) => boolean,
@@ -76,6 +85,8 @@ type PartesMenuSidebarProps = {
   /** GEN-08: misma preferencia que `UserAvatarMenu` (web). */
   openInNewTab?: boolean
   onItemsLoaded?: (items: MenuNode[]) => void
+  activeRouteName?: string | null
+  userId?: number | null
 }
 
 export function transformPartesMenuItems(
@@ -89,6 +100,7 @@ export function transformPartesMenuItems(
     next = filterMenuForNonSupervisor(next)
   }
   if (input.native) {
+    next = mapMenuNodeRoutesForNative(next)
     next = partesMobilePolicy.filterItems(next)
   }
   return next
@@ -105,6 +117,8 @@ export function PartesMenuSidebar({
   onNavigate,
   openInNewTab = false,
   onItemsLoaded,
+  activeRouteName,
+  userId,
 }: PartesMenuSidebarProps) {
   const session = getAuthSession()
   const hideMaestros = session?.partes?.tipoFuncional === 'cliente'
@@ -125,10 +139,13 @@ export function PartesMenuSidebar({
       platform={platform}
       className={className}
       accessToken={getAuthToken()}
+      storageAppId="partes"
+      userId={userId}
       presentation={presentation}
       locale={locale}
       t={menuTranslate}
       transformItems={transformItems}
+      activeRouteName={activeRouteName}
       onItemsLoaded={onItemsLoaded}
       onNavigate={onNavigate}
       openInNewTab={openInNewTab}

@@ -2,8 +2,9 @@ import { useCallback, useEffect, useMemo, useRef, useState } from 'react'
 import CustomStore from 'devextreme/data/custom_store'
 import DataSource from 'devextreme/data/data_source'
 import type { LoadOptions } from 'devextreme/data'
-import { ProcessDataGrid, ProcessPageLayout } from '@paqsuite/react-core'
+import { ProcessPageLayout } from '@paqsuite/react-core'
 import { Column, Paging, Pager, RemoteOperations } from 'devextreme-react/data-grid'
+import { PartesProcessDataGrid } from '../../../shared/grid/PartesProcessDataGrid'
 import type dxDataGrid from 'devextreme/ui/data_grid'
 import Button from 'devextreme-react/button'
 import TextBox from 'devextreme-react/text-box'
@@ -28,6 +29,7 @@ import {
   savePartesResource,
 } from './partesMaestrosApi'
 import { maestroGridLoadOptionsToQuery } from './maestroListPaging'
+import { useRemoteGridLoading } from '../../../shared/grid/useRemoteGridLoading'
 
 const MAESTRO_PAGE_SIZE = 20
 
@@ -48,7 +50,7 @@ type MaestroCrudPageProps = {
   title: string
   resourcePath: string
   testIdPrefix: string
-  columns: Array<{ dataField: string; caption: string }>
+  columns: Array<{ dataField: string; caption: string; dataType?: 'string' | 'number' | 'boolean' | 'date' | 'datetime' }>
   fields: MaestroField[]
   initialForm: Record<string, unknown>
 }
@@ -65,7 +67,7 @@ export function MaestroCrudPage({
   const pageTitle = useProcessMenuTitle(title)
   const gridRef = useRef<dxDataGrid | null>(null)
   const editingRowRef = useRef<Record<string, unknown> | null>(null)
-  const [loading, setLoading] = useState(true)
+  const { loading, beginLoad, endLoad } = useRemoteGridLoading(true)
   const [formOpen, setFormOpen] = useState(false)
   const [editingId, setEditingId] = useState<number | null>(null)
   const [form, setForm] = useState<Record<string, unknown>>(initialForm)
@@ -82,8 +84,13 @@ export function MaestroCrudPage({
     gridRef.current?.instance()?.refresh()
   }, [])
 
+  const beginLoadRef = useRef(beginLoad)
+  beginLoadRef.current = beginLoad
+  const endLoadRef = useRef(endLoad)
+  endLoadRef.current = endLoad
+
   const loadMaestroStore = useRef(async (loadOptions: LoadOptions) => {
-    setLoading(true)
+    beginLoadRef.current()
     setListError(null)
     try {
       const query = maestroGridLoadOptionsToQuery({
@@ -101,8 +108,11 @@ export function MaestroCrudPage({
         setListError(resolveAuthMessage(result.envelope.respuesta))
       }
       return { data: [] as Record<string, unknown>[], totalCount: 0 }
+    } catch {
+      setListError(resolveAuthMessage('infra.transport'))
+      return { data: [] as Record<string, unknown>[], totalCount: 0 }
     } finally {
-      setLoading(false)
+      endLoadRef.current()
     }
   })
 
@@ -217,7 +227,7 @@ export function MaestroCrudPage({
         <FormContextErrorAlert message={listError} testId={`${testIdPrefix}ListError`} />
       ) : null}
       <div data-testid={`${testIdPrefix}Grid`}>
-        <ProcessDataGrid
+        <PartesProcessDataGrid
           ref={gridRef}
           dataSource={maestroDataSource}
           keyExpr="id"
@@ -246,9 +256,20 @@ export function MaestroCrudPage({
           />
           <Paging defaultPageSize={MAESTRO_PAGE_SIZE} />
           <Pager visible showPageSizeSelector />
-          {columns.map((column) => (
-            <Column key={column.dataField} dataField={column.dataField} caption={column.caption} />
-          ))}
+          {columns.map((column) => {
+            const field = fields.find((item) => item.key === column.dataField)
+            const dataType =
+              column.dataType ?? (field?.type === 'check' ? 'boolean' : undefined)
+            return (
+              <Column
+                key={column.dataField}
+                dataField={column.dataField}
+                caption={column.caption}
+                dataType={dataType}
+                allowEditing={dataType === 'boolean' ? false : undefined}
+              />
+            )
+          })}
           <Column
             type="buttons"
             buttons={[
@@ -264,7 +285,7 @@ export function MaestroCrudPage({
               },
             ]}
           />
-        </ProcessDataGrid>
+        </PartesProcessDataGrid>
       </div>
 
       <Popup

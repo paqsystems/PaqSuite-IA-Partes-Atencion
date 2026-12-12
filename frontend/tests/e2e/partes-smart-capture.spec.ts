@@ -220,6 +220,7 @@ test.describe('TR-010 Smart Capture E2E (mock turno)', () => {
     await page.getByTestId('partesCargaAdd').click()
     await expect(page.getByTestId('partesCargaForm')).toBeVisible({ timeout: 10_000 })
     await expect(page.getByTestId('partesCargaSmartCapture')).toBeVisible()
+    await page.getByTestId('smartCapture.expand').click()
     await expect(page.getByTestId('smartCapture.panel')).toBeVisible()
   })
 

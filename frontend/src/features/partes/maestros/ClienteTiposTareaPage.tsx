@@ -1,5 +1,7 @@
 import { useCallback, useEffect, useState } from 'react'
-import { ProcessDataGrid, ProcessPageLayout } from '@paqsuite/react-core'
+import { ProcessPageLayout } from '@paqsuite/react-core'
+import { PartesProcessDataGrid } from '../../../shared/grid/PartesProcessDataGrid'
+import { useRemoteGridLoading } from '../../../shared/grid/useRemoteGridLoading'
 import { Column, Paging, Pager } from 'devextreme-react/data-grid'
 import Button from 'devextreme-react/button'
 import SelectBox from 'devextreme-react/select-box'
@@ -28,7 +30,7 @@ export function ClienteTiposTareaPage() {
     '/archivos/partes/cliente-tipos-tarea',
   )
   const [rows, setRows] = useState<Record<string, unknown>[]>([])
-  const [loading, setLoading] = useState(true)
+  const { loading, beginLoad, endLoad } = useRemoteGridLoading(true)
   const [clientes, setClientes] = useState<Record<string, unknown>[]>([])
   const [tipos, setTipos] = useState<Record<string, unknown>[]>([])
   const [formOpen, setFormOpen] = useState(false)
@@ -38,7 +40,7 @@ export function ClienteTiposTareaPage() {
   const [formError, setFormError] = useState<string | null>(null)
 
   const load = useCallback(async () => {
-    setLoading(true)
+    beginLoad()
     setListError(null)
     try {
       const result = await listPartesResource('cliente-tipos-tarea')
@@ -48,9 +50,9 @@ export function ClienteTiposTareaPage() {
         setListError(resolveAuthMessage(result.envelope.respuesta))
       }
     } finally {
-      setLoading(false)
+      endLoad()
     }
-  }, [])
+  }, [beginLoad, endLoad])
 
   useEffect(() => {
     void load()
@@ -123,7 +125,7 @@ export function ClienteTiposTareaPage() {
         />
       ) : null}
       <div data-testid="partesMaestrosAsignacionesGrid">
-        <ProcessDataGrid
+        <PartesProcessDataGrid
           dataSource={rows}
           keyExpr="id"
           loading={loading}
@@ -155,7 +157,7 @@ export function ClienteTiposTareaPage() {
               },
             ]}
           />
-        </ProcessDataGrid>
+        </PartesProcessDataGrid>
       </div>
       <Popup
         visible={formOpen}

@@ -62,7 +62,374 @@ Este archivo **no sustituye** SPEC, HU ni TR: es la **entrada** del circuito de 
 | 14 | 03/11/2026 | Especificado | ABM Clientes — columnas usuario/mail + FilterRow usuario — **F1/F Aprobado** · **Parte I** · manual DEV OK — [D-VERIFICACION](../04-tareas/updates/100-SistemaPartes/D-VERIFICACION-CC-PQ-14-2026-11-03.md) |
 | 15 | 04/11/2026 | Especificado · **F1/F Aprobado** · **Parte I** cerrada | Informar por mail a clientes desde Proceso masivo (asistencias / revisar / observaciones) — refino CC #7 (URL tenant, i18n destinatario, guard salida, plantilla v1 hardcode) |
 | 16 | 07/11/2026 | Especificado · **F1/F Aprobado con observaciones** | ABM Usuarios — notificar acceso **por usuario** (no masivo): ícono junto al mail, alta sin contraseña manual + envío automático, reenvío en edición — [D-VERIFICACION](../04-tareas/updates/100-SistemaPartes/D-VERIFICACION-CC-PQ-16-2026-11-07.md) |
-| 17 | 14/11/2026 | Especificado | **GEN-37** — catálogo semántico en `emission-designer-schemas` (labels; IA = description+synonyms) |
+| 17 | 14/11/2026 | Especificado · **F1/F Aprobado** · **Parte I** | **GEN-37** — catálogo semántico en `emission-designer-schemas` (labels; IA = description+synonyms) — [D-VERIFICACION](../04-tareas/updates/100-SistemaPartes/D-VERIFICACION-CC-PQ-17-2026-11-14-gen37.md) |
+| 18 | 15/11/2026 | **Pendiente** | Alineación GEN-13 (chrome `ProcessPageLayout` + i18n SDK) — auditoría cableado vs Partes referencia operativa · [CC #18](#control-de-calidad-18) |
+| 19 | 28/11/2026 | **Finalizado · F1/F/I** | **MOBILE FLUTTER** — filtros de escritura en listboxes de carga de partes + asistente/tipo de tarea en detalle de Consulta detallada · [PIAPARTES-87](https://paqsystems.atlassian.net/browse/PIAPARTES-87) · [D-VERIFICACION](../04-tareas/updates/100-SistemaPartes/D-VERIFICACION-CC-PQ-19-2026-11-28.md) |
+| 20 | 10/12/2026 | **Finalizado · F1/F** | UI profesional — «Cargando…» colgado (LoadPanel) + booleanos de grilla en tilde DX (Asistentes/maestros Partes) · pin `@paqsuite/react-core` **2.4.30-beta.37** · [D-VERIFICACION](../04-tareas/updates/100-SistemaPartes/D-VERIFICACION-CC-PQ-20-2026-12-12-ui-profesional-grilla-loading-boolean.md) · [CC #20](#control-de-calidad-20) |
+| 21 | 12/12/2026 | **A Programar** | UI principal — cableado SDK shell (`ShellEmpresaChip`, menú `activeRouteName`, i18n marca/pie sidebar); humo manual pendiente · [CC #21](#control-de-calidad-21) |
+
+---
+
+## Control de Calidad #21
+
+### Referencia del control
+
+| Campo | Valor |
+|-------|--------|
+| **Fecha** | 12/12/2026 |
+| **Responsable** | Pablo Quarracino (PQ) |
+| **Estado** | **A Programar** (implementación host D 12/12/2026; pendiente G → F1 humo) |
+| **Origen** | Continuación adopción **UI profesional** en Partes tras CC #20: el **chrome principal** (panel superior, menú lateral, pie, transiciones/estados del árbol) debe obedecer al SDK (`ShellLayout` + `MenuSidebar` + `shell.css` / `paq.css`), no a markup/CSS host ni al piloto PedidosWeb copiado |
+| **Producto** | PaqSuite Partes de Atención (host MONO) |
+| **Competencia** | **Partes (host)** — props de `ShellLayout`, wrapper `PartesMenuSidebar`, footer, slots de header, `applyPartesAppearance`; **Framework** solo si el pin vigente no expone markup/clases UI prof. en shell o menú (corregir una vez en `@paqsuite/react-core`) |
+| **GEN / SoT** | GEN-01 (`ShellLayout`, layouts) · GEN-07 (`MenuSidebar`, `useMenuPresentation`) · GEN-19 (shell A1, `applyPsAppearance`, tokens `--pq-shell-*` / `--ps-*`) · regla **46** (contrato footer) · regla **42** (menú `t` + `locale` + `labelKey`) · regla **47** (CSS SDK vs host) · [adopcion-ui-profesional-apariencias.md](../../prompts/adopcion-ui-profesional-apariencias.md) · Framework [adopcion-ui-profesional.md](https://github.com/paqsystems/PaqSuite-IA-FRAMEWORK/blob/develop/docs/06-operacion/adopcion-ui-profesional.md) · [normas UI prof.](https://github.com/paqsystems/PaqSuite-IA-FRAMEWORK/blob/develop/docs/02-producto/ui-professional/00-normas-confeccion-ui-profesional.md) §shell |
+| **Pin de referencia** | `@paqsuite/react-core` **2.4.30-beta.37** (misma oleada que CC #20); ritual bump regla **43** si el fix requiere SDK posterior |
+| **Host de comparación** | PedidosWeb — `ShellPage`, `main.tsx`, `apply*Appearance` (sin `*ShellMenuFix.css`) |
+| **Relación CC #20** | LoadPanel residual en menú/grilla es **ortogonal** pero el humo de shell debe repetirse aquí: menú usable, sin overlays fantasma, con estados visuales coherentes |
+| **Comando G (futuro)** | `Corrige los errores del CC #21 cableado shell UI principal SDK de PQ` |
+
+### Resumen del hito
+
+Auditar y cerrar por SDD el **cableado del UI principal autenticado** para que topbar, sidebar, área de proceso y footer se rendericen con el **markup y CSS del SDK** (clases `ps-app`, `ps-top`, `pqShell*`, `paqMenuSidebar`, tokens `--ps-*` / `--pq-menu-*`), con **una sola** función de apariencia (`applyPartesAppearance` → `applyPsAppearance`) y **sin** hojas «fix» ni forks de shell/menú en el host.
+
+El objetivo no es rediseñar producto: es **alinear slots y estilos** a GEN-19/GEN-07 y eliminar desvíos visibles (colores stock, tipografía Segoe, menú sin hover/selección profesional, footer desalineado, header apretado o sin chip de empresa cuando el prototipo lo prevé).
+
+### Alcance funcional (qué revisar)
+
+#### 1) Bootstrap CSS y apariencia (prerrequisito del shell)
+
+| Ítem | MUST | Evidencia / archivo host |
+|------|------|---------------------------|
+| Orden de imports | `paq.css` → `auth.css` → `shell.css` antes del CSS de dominio | `frontend/src/main.tsx` |
+| Apariencia única | `applyPartesAppearance` en boot, sesión, cambio de empresa y preview ABM empresas; `data-ps-theme` + `data-ps-density` en documento | `devExtremeThemeSwitcher.ts`, `ThemeProvider`, `ShellPage`, `EmpresasAdminPage` |
+| Sin camino paralelo | No `themes.current` / `<link dx-theme>` manual ni `applyShellTokens` desde el host | Misma carpeta `theme/` |
+| Tokens visibles | Humo: misma paleta en header, sidebar y fondo de página tras login sin recarga | Manual 2+ apariencias (`paqsuite.*` claro/oscuro) |
+
+#### 2) Panel superior (`ShellLayout` — header / topbar)
+
+| Ítem | MUST | Notas |
+|------|------|-------|
+| Layout SDK | Usar `ShellLayout` exportado; raíz con `ps-app` / `data-testid="shellLayout"` | `ShellPage.tsx` |
+| Marca | Título de producto vía i18n (`product.title` / branding), no literal ES fijo en `<strong>` sin traducción | `appProductBranding`, `productI18n` |
+| Toggle menú | `sidebarVisible` + `onToggleSidebarVisible` enlazados a `useMenuPresentation`; en móvil drawer `pqShellMenuOpen` | No segundo botón menú fuera del SDK |
+| Slots opcionales UI prof. | Evaluar adopción de `navigationCrumb`, `headerToolbarSlot`, `empresaSlot` según prototipo y PedidosWeb (chip empresa MONO: código + nombre visible) | Evitar `style={{ display:'flex'…}}` permanente si el SDK expone clases `ps-top-right` |
+| Idioma | `LanguageSelector` en `languageSlot`; al cambiar locale → `syncDevExtremeLocale` + menú con mismo `locale`/`t` | Regla **42** |
+| Avatar | `UserAvatarMenu` GEN-08; sin toggle `openInNewTab` en native | Ya cableado; verificar labels i18n |
+| Acciones host legítimas | Perfil Partes (`PartesProfilePanel`) y config mobile como hijos de slots SDK, sin romper alturas `--ps-row-h` / `--ps-ctrl-h` | Botón perfil: preferir patrón toolbar SDK si el pin lo documenta |
+
+#### 3) Panel lateral izquierdo (`MenuSidebar` vía `PartesMenuSidebar`)
+
+| Ítem | MUST | Notas |
+|------|------|-------|
+| Export GEN-07 | `MenuSidebar` con `accessToken`, `platform`, `presentation`, `locale`, `t`, `labels` (`menuSidebarLabelsFromT`), `onItemsLoaded`, `onNavigate` | `PartesMenuSidebar.tsx` — wrapper **solo** dominio (`transformItems`, filtros cliente/supervisor/mobile) |
+| Efectos de menú | Hover, foco, nodo seleccionado, expand/colapse de agrupadores y animación drawer móvil definidos por **`shell.css` + árbol DX del SDK** | **Prohibido** `pedidosWebShellMenuFix.css`, overrides `.dx-treeview-*` / `.paqMenuSidebar` en `index.css` o CSS nuevo multi-host |
+| Búsqueda y toolbar del árbol | Labels traducidos (`menu.search`, empty, retry, load error) desde `t('menu.*')` — no `defaultMenuSidebarBrandLabels` en ES | `shellI18n.ts` |
+| Marca en sidebar | Si el pin exporta `MenuSidebarBrand` / slots de marca, alinear texto y densidad al prototipo; no duplicar logo en host | Diff PedidosWeb |
+| Navegación web | `openInNewTab` coherente entre `UserAvatarMenu` y `openShellProcess` / `MenuSidebar.openInNewTab` | Hoy `openInNewTab={false}` en sidebar y lógica en `onNavigate` — documentar patrón acordado en TR |
+| Carga menú | Sin LoadPanel colgado sobre el aside (ver CA-PQ-21-06 y CC #20) | |
+
+#### 4) Panel inferior (footer — contrato regla **46**)
+
+| Ítem | MUST | Notas |
+|------|------|-------|
+| Render único | Footer solo vía `ShellLayout`; **no** `ShellFooter` ni markup paralelo en host | |
+| Semántica campos | `empresa` = **código tenant** (`X-Paq-Cliente` / `resolvePlatformCliente()`); `cliente` = **nombre visible** de instalación/empresa activa — **distintos** | `ShellPage` footer props |
+| Sesión y versión | `user`, `sessionLabel`, `version`, `brandLabel` vía i18n (`shell.*`) en **5 locales** | `common.json` |
+| Estilo | Tipografía cuerpo `--ps-font-body`, colores `--ps-muted` / tokens footer del SDK | Sin hex en reglas que alcancen `.pqShellFooter` |
+
+#### 5) Área de proceso (superficie detrás del chrome)
+
+| Ítem | MUST | Notas |
+|------|------|-------|
+| Contenedor | `main` con clase shell SDK (`pqShellMain`); hijos de ruta usan `ProcessPageLayout` donde aplique GEN-01 | Regla **44** — sin CSS host en fondo grilla |
+| Tipografía bloques host | Wrappers de dominio fuera de `.dx-widget` declaran `--ps-font-body` (regla **47**) | Dashboard kardex, paneles Partes |
+
+### Defectos / desvíos a cerrar (checklist de auditoría)
+
+Registrar en Parte G cuáles aplican tras humo; no asumir todos sin evidencia:
+
+1. **Header** con fondo/tipografía stock DevExtreme o Segoe UI en título/migas por falta de `paq.css` o `applyPsAppearance` post-login.
+2. **Sidebar** con colores de selección/hover del tema genérico DX en lugar de tokens `--pq-menu-*` / estilos `paqMenuSidebar`.
+3. **Footer** con instalación duplicada (`empresa` y `cliente` iguales) o orden visual distinto al prototipo (`empresa · cliente` + sesión + versión).
+4. **Colapso lateral** en desktop que no reduce el aside o deja hueco blanco (clase `pqShellSidebarCollapsed` no aplicada o CSS host interferente).
+5. **Drawer móvil** (≤767px): overlay/backdrop o cierre al navegar no coincide con SDK (`pqShellMenuOpen`).
+6. **Inline styles** en `languageSlot` / `avatarSlot` que impiden densidad `--ps-pad` / alineación vertical del prototipo.
+7. **Ausencia de `empresaSlot`** cuando el diseño UI prof. exige chip de empresa en topbar (comparar PedidosWeb y normas §shell).
+8. Cualquier **archivo CSS host** que toque `.pqShell`, `.paqMenuSidebar`, `.dx-treeview-item` para «arreglar» menú — migrar fix a Framework o eliminar.
+
+### Alcance por repo
+
+| Repo | Qué hace |
+|------|----------|
+| **PaqSuite-IA-Partes-Atencion** | SPEC/HU/TR-update CC #21; ajustar `ShellPage`, slots, footer, i18n shell, eliminar CSS/deuda menú; smoke + tests wiring (`ShellPage`, `PartesMenuSidebar`, theme); **sin** copiar CSS del Framework |
+| **PaqSuite-IA-FRAMEWORK** | Solo si auditoría demuestra bug o gap de export en `ShellLayout` / `MenuSidebar` / `shell.css` para UI prof.; bump pin documentado |
+
+### Criterios de aceptación (humo)
+
+- [ ] **CA-PQ-21-01** Tras login (sin recarga), topbar + sidebar + footer comparten la **misma paleta** en al menos dos apariencias `paqsuite.*` (una clara, una oscura).
+- [ ] **CA-PQ-21-02** El árbol de menú muestra **hover y selección** visibles acordes al prototipo; agrupadores expanden/colapsan sin perder estilo al cambiar idioma (ES → EN/FR).
+- [ ] **CA-PQ-21-03** Footer: `shellFooterEmpresa` = código tenant; `shellFooterCliente` = nombre de empresa activa; no duplicados; textos traducidos.
+- [ ] **CA-PQ-21-04** Toggle hamburger: en desktop colapsa sidebar; en viewport móvil abre/cierra drawer sin dejar scroll bloqueado permanentemente.
+- [ ] **CA-PQ-21-05** Cambio de empresa o tema desde ABM empresas actualiza shell **sin** reload y sin perder efectos de menú.
+- [ ] **CA-PQ-21-06** Ningún LoadPanel «Cargando…» residual sobre sidebar o topbar tras carga OK del menú (alineado a CC #20).
+- [ ] **CA-PQ-21-07** Inspección DOM: raíz shell con clases SDK (`ps-app`, `pqShell`…); **no** dependencia de hoja tipo `*ShellMenuFix*` en el host.
+- [x] **CA-PQ-21-08** Tests FE actualizados o añadidos para footer props y wiring mínimo de `ShellLayout` (empresa/cliente distintos). → `gen21ShellHostWiring.test.ts` + `shellI18n.test.ts`
+
+### Avance implementación (12/12/2026, sin Parte G formal aún)
+
+| Cambio | Archivo |
+|--------|---------|
+| `ShellEmpresaChip` en topbar; marca `pqShellBrandTitle`; slots sin `style` inline | `frontend/src/features/auth/ShellPage.tsx` |
+| `activeRouteName` + `storageAppId="partes"` + `userId` | `PartesMenuSidebar.tsx` |
+| Labels GEN-07 marca/pie sidebar + rail | `shellI18n.ts`, `locales/*/common.json` (5 idiomas) |
+| Tests wiring CC #21 | `gen21ShellHostWiring.test.ts` |
+
+Pendiente humo manual CA-PQ-21-01…07 y volcado **Parte G** (SPEC/HU/TR-update).
+
+### Fuera de alcance
+
+- Rediseño de ítems de menú, permisos o seed `pq_menus` (salvo claves `labelKey` faltantes detectadas en humo — derivar a regla **42** en otro ítem).
+- Mobile Flutter / Capacitor (salvo regresión no buscada en `html.pq-native-app`).
+- Superficie grilla/pivot (CC #20 y regla **44**).
+- GEN-13 chrome de tareas programadas (CC #18).
+- Copiar `pedidosWebShellMenuFix.css`, `shellLayout.css` o `paqsuite-framework.css` al repo Partes.
+
+### Derivación SDD (pendiente Parte G)
+
+| Artefacto | Ruta (a crear en G) |
+|-----------|---------------------|
+| SPEC-update | `docs/05-open-spec/updates/100-SistemaPartes/SPEC-002-update-cc-pq-21-…-shell-ui-profesional-sdk.md` |
+| HU-update | `docs/03-historias-usuario/updates/100-SistemaPartes/HU-002-update-cc-pq-21-…` |
+| TR-update | `docs/04-tareas/updates/100-SistemaPartes/TR-002-update-cc-pq-21-…` |
+
+---
+
+## Control de Calidad #20
+
+### Referencia del control
+
+| Campo | Valor |
+|-------|--------|
+| **Fecha** | 10/12/2026 |
+| **Responsable** | Pablo Quarracino (PQ) |
+| **Estado** | **Finalizado** (F1/F 12/12/2026) |
+| **Origen** | Humo UI profesional en Partes (lab `PAQ_REPO_LAB=1`, `http://127.0.0.1:3102`, tenant **DEV**): ABM **Asistentes** y resto de grillas de maestros |
+| **Producto** | PaqSuite Partes de Atención (host) — defectos visibles; causa raíz en **SDK Framework** |
+| **Competencia** | **Framework** (`@paqsuite/react-core`: `LoadingOverlay` / `ProcessDataGrid` / booleanos UI prof. §7) + **Partes** (smoke host, `dataType="boolean"` en columnas, sin forks) |
+| **GEN / SoT** | GEN-01 (LoadPanel / layouts) · GEN-11 (`ProcessDataGrid`) · UI profesional §7 booleanos · [normas](https://github.com/paqsystems/PaqSuite-IA-FRAMEWORK/blob/develop/docs/02-producto/ui-professional/00-normas-confeccion-ui-profesional.md) · [INSTRUCCIONES §5.1](https://github.com/paqsystems/PaqSuite-IA-FRAMEWORK/blob/develop/docs/02-producto/ui-professional/INSTRUCCIONES_CURSOR_FRAMEWORK.md) · TR Framework [TR-UI-PROF-sdk-3](https://github.com/paqsystems/PaqSuite-IA-FRAMEWORK/blob/develop/docs/04-tareas/updates/001-Generalidades/TR-UI-PROF-sdk-3-shell-login-grilla-boolean.md) |
+| **Evidencia** | Capturas 10/12/2026: grilla Asistentes con datos visibles y **varios** paneles «Cargando…» apilados (contenido + menú); columnas **Supervisor** / **Activo** con **tilde/CheckBox DX**, no `.ps-bool-tag` |
+| **Lab previo (no cerrado)** | Intentos en Framework lab (anclar `LoadingOverlay`, `applyPsBoolColumnDefaults` / `cellRender` / `onCellPrepared`, reinicio BE/FE): **humo Partes sigue fallando** en ambos puntos → formalizar por SDD |
+| **Comando G** | `Corrige los errores del CC #20 Cargando colgado y booleanos grilla UI profesional de PQ` |
+
+### Resumen del hito
+
+Cerrar en circuito SDD (G → A1/C1 → D → E → F) estos dos defectos de UI profesional observados en Partes, corrigiendo **una vez en el SDK** y verificando en el host:
+
+1. Overlay(s) **«Cargando…»** que quedan visibles / apilados aunque la grilla ya tenga datos (y a veces también en el menú lateral).
+2. Columnas booleanas de solo lectura que siguen mostrando el **CheckBox/tilde nativo de DevExtreme** en lugar de la etiqueta `.ps-bool-tag` + tono (caption de columna).
+
+### Defectos
+
+#### 1) «Cargando…» colgado / apilado (LoadPanel)
+
+**Síntoma:** En Asistentes (y otras pantallas con `ProcessDataGrid` / shell), tras navegar o refrescar aparecen uno o más `LoadPanel` con «Cargando…» sobre el contenido y a veces sobre el sidebar, **bloqueando interacción**, mientras la grilla detrás ya muestra filas.
+
+**Hipótesis técnicas a cerrar en SPEC/TR (sin inventar alcance fuera de evidencia):**
+
+- `LoadingOverlay` / `LoadPanel` montado sin ancla estable (`position.of` / `container`) → DX ancla a `window` y deja paneles huérfanos.
+- `visible=true` que no vuelve a `false` (race de `loading` en CustomStore / menú / API lenta o BE `artisan serve` single-thread saturado).
+- Varios orígenes concurrentes (grilla + `MenuSidebar` + dashboard) sin liberar overlay.
+
+**MUST de producto:**
+
+- El overlay cubre solo la **zona afectada** (proceso / menú), no tapa shell entero de forma permanente.
+- Al completar carga OK o error, **no** queda «Cargando…» visible ni capas apiladas.
+- Tras CTRL+F5 / reinicio limpio BE+FE, el humo en Asistentes no muestra LoadPanel residual con datos ya cargados.
+
+#### 2) Booleanos de grilla — tilde DX en lugar de tag profesional
+
+**Síntoma:** En Asistentes (columnas **Supervisor**, **Activo**) y en el resto de grillas Partes con campos check/booleanos de solo lectura, se ve el **tilde/CheckBox** de DevExtreme, no la etiqueta con el **título de la columna** (`.ps-bool-tag` + `.ps-t-*`: Activo → ok/verde; Supervisor → info, según normas §7).
+
+**Contexto técnico ya observado (para el SPEC-update Framework):**
+
+- En React, templates asignados solo vía `customizeColumns` **no** aplican; `dataType: 'boolean'` con `showEditorAlways` por defecto fuerza CheckBox.
+- El camino feliz documentado en GEN-06 (`cellRender` + `renderPsBoolReadonlyGridCell`) sí funciona cuando el host/SDK lo cablea así.
+- Partes declara `dataType="boolean"` / `type: 'check'` en maestros; no debe copiar templates locales (reglas **19** / **47**).
+
+**MUST de producto:**
+
+- `true` → tag con caption de columna y tono según §7 (o `boolTone` si se define).
+- `false` / vacío → celda vacía (sin tilde gris).
+- Filtro booleano «(Todos) / Sí / No» y exportación sin cambio de semántica de dato.
+- Opt-out: `psBoolCaption: false` o `cellRender`/`cellTemplate` propio ya existente.
+- Humo Partes: Asistentes + al menos otro maestro (p. ej. Clientes o Tipos de tarea) sin tilde nativo.
+
+### Alcance por repo
+
+| Repo | Qué hace |
+|------|----------|
+| **PaqSuite-IA-FRAMEWORK** | SPEC/HU/TR-update (UI profesional / GEN-01+11): fix `LoadingOverlay` + booleanos en `ProcessDataGrid`; tests; bump pin `react-core` cuando corresponda |
+| **PaqSuite-IA-Partes-Atencion** | Parte G enlaza updates; smoke/E2E host; asegurar columnas booleanas con `dataType="boolean"` y `allowEditing` coherente; **sin** fork CSS/`cellTemplate` local de tags |
+
+### Criterios de aceptación (humo)
+
+- [x] **CA-PQ-20-01** Asistentes: tras carga, **cero** «Cargando…» residual; menú usable; grilla interactiva.
+- [x] **CA-PQ-20-02** Asistentes: **Activo** / **Supervisor** en true muestran `.ps-bool-tag` (no CheckBox DX); false vacío.
+- [x] **CA-PQ-20-03** Al menos otra grilla Partes con booleano readonly cumple el mismo criterio de tags.
+- [x] **CA-PQ-20-04** Pin/lab Framework documentado en cierre F1; Partes no reintroduce overlay ni template booleano propio.
+
+### Fuera de alcance
+
+- Rediseño de paginación/API de maestros (salvo si el SPEC demuestra que el hang es solo timeout de API — entonces documentar y acotar).
+- Cambiar semántica de negocio de `supervisor` / `activo`.
+- Copiar `pedidosWebShellMenuFix.css` u hojas del piloto a Partes.
+- Mobile Flutter / Capacitor (salvo regresión no buscada).
+
+### Cierre SDD (12/12/2026)
+
+- **Parte G:** [SPEC-update](../05-open-spec/updates/100-SistemaPartes/SPEC-002-update-cc-pq-20-2026-12-10-ui-profesional-grilla-loading-boolean.md) · [HU-update](../03-historias-usuario/updates/100-SistemaPartes/HU-002-update-cc-pq-20-2026-12-10-ui-profesional-grilla-loading-boolean.md) · [TR-update](../04-tareas/updates/100-SistemaPartes/TR-002-update-cc-pq-20-2026-12-10-ui-profesional-grilla-loading-boolean.md)
+- **Fix SDK:** `@paqsuite/react-core` **2.4.30-beta.37** (Framework TR-UI-PROF-sdk-3 — ya publicado en Cloudsmith)
+- **F1/F:** [D-VERIFICACION-CC-PQ-20-2026-12-12](../04-tareas/updates/100-SistemaPartes/D-VERIFICACION-CC-PQ-20-2026-12-12-ui-profesional-grilla-loading-boolean.md)
+
+---
+
+## Control de Calidad #19
+
+### Referencia del control
+
+| Campo | Valor |
+|-------|--------|
+| **Fecha** | 28/11/2026 |
+| **Responsable** | Pablo Quarracino (PQ) |
+| **Estado** | **Finalizado** (F1/F/I 28/11/2026) |
+| **Origen** | Mejora solicitada para la versión **MOBILE FLUTTER** |
+| **Producto** | PaqSuite Partes de Atención — cliente mobile Flutter |
+| **Alcance** | Solo mobile Flutter; no modificar el comportamiento web salvo que sea necesario para exponer datos ya contratados por la API |
+| **SoT funcional** | Carga de partes y Consulta detallada |
+| **Comando G (futuro)** | `Corrige las mejoras del CC #19 MOBILE FLUTTER de PQ` |
+| **Jira** | Epic [PIAPARTES-87](https://paqsystems.atlassian.net/browse/PIAPARTES-87) |
+
+### Resumen del hito
+
+Resolver los siguientes puntos de usabilidad y contexto en la versión **MOBILE FLUTTER**:
+
+1. *Procesado* — En la **carga de partes**, permitir escribir en los listboxes de **Cliente** y **Tipo de tarea** para filtrar sus opciones.
+2. *Procesado* — En **Consulta detallada**, dentro del popup que muestra el detalle de la tarea marcada, mostrar también el **Asistente** y el **Tipo de tarea**.
+
+### Mejoras solicitadas
+
+#### 1) Carga de partes — búsqueda en listboxes
+
+*Procesado* → [SPEC-007-flutter-native-v1-update-cc-pq-19](../05-open-spec/updates/100-SistemaPartes/SPEC-007-flutter-native-v1-update-cc-pq-19.md) · [HU-007-flutter-native-v1-update-cc-pq-19](../03-historias-usuario/updates/100-SistemaPartes/HU-007-flutter-native-v1-update-cc-pq-19.md) · [TR-007-flutter-native-v1-update-cc-pq-19](../04-tareas/updates/100-SistemaPartes/TR-007-flutter-native-v1-update-cc-pq-19.md)
+
+Los listboxes de **Cliente** y **Tipo de tarea** deben admitir entrada de texto. Mientras el usuario escribe, la lista debe filtrar las opciones disponibles sin perder el valor seleccionado ni cerrar el formulario inesperadamente.
+
+Requisitos mínimos:
+
+- La búsqueda debe ser **case-insensitive** y tolerar coincidencias parciales en código y/o descripción, según los datos mostrados por el control.
+- Debe existir un estado claro para lista cargando, sin resultados y error.
+- La selección debe conservar el código/identificador contratado por la API; el texto visible es solo la presentación.
+- El comportamiento debe ser usable con teclado táctil y no depender de un DataGrid desktop.
+- Mantener i18n, accesibilidad y los `data-testid` definidos para los controles mobile.
+
+#### 2) Consulta detallada — contexto del popup
+
+*Procesado* → [SPEC-007-flutter-native-v1-update-cc-pq-19](../05-open-spec/updates/100-SistemaPartes/SPEC-007-flutter-native-v1-update-cc-pq-19.md) · [HU-007-flutter-native-v1-update-cc-pq-19](../03-historias-usuario/updates/100-SistemaPartes/HU-007-flutter-native-v1-update-cc-pq-19.md) · [TR-007-flutter-native-v1-update-cc-pq-19](../04-tareas/updates/100-SistemaPartes/TR-007-flutter-native-v1-update-cc-pq-19.md)
+
+Al marcar una tarea desde **Consulta detallada** y abrir el popup de detalle, mostrar los siguientes datos, además de los ya existentes:
+
+- **Asistente**: código y/o nombre visible, según el contrato de presentación de la pantalla.
+- **Tipo de tarea**: código y/o descripción visible, según el contrato de presentación de la pantalla.
+
+Los datos deben corresponder a la tarea seleccionada y mantenerse visibles al abrir el detalle desde cualquier fila válida. Si la API ya devuelve los identificadores pero no las descripciones, resolver la presentación mediante el catálogo/metadata vigente; no mostrar IDs técnicos aislados al usuario.
+
+### Criterios de aceptación preliminares
+
+- [ ] **CA-19-01** En carga de partes Flutter, el listbox Cliente permite escribir y filtra las opciones sincrónicamente con el texto ingresado.
+- [ ] **CA-19-02** En carga de partes Flutter, el listbox Tipo de tarea permite escribir y filtra las opciones sincrónicamente con el texto ingresado.
+- [ ] **CA-19-03** Los listboxes muestran estados de carga, sin resultados y error; la selección persiste el identificador correcto.
+- [ ] **CA-19-04** En Consulta detallada Flutter, el popup de una tarea marcada muestra Asistente y Tipo de tarea con valores correspondientes a esa tarea.
+- [ ] **CA-19-05** La solución respeta el patrón mobile Flutter, i18n, accesibilidad y tests unitarios/widget/E2E definidos para el cliente mobile.
+- [ ] **CA-19-06** No se altera el contrato backend ni se crea una segunda vía de acceso a datos; si faltan campos en la respuesta, documentar el ajuste de contrato y su vía SP correspondiente antes de implementarlo.
+
+### Restricciones y notas de implementación
+
+- La UI debe resolverse con componentes nativos Flutter equivalentes a un selector con búsqueda/type-ahead; no portar la grilla web ni implementar un DataGrid para estos casos.
+- Reutilizar la misma API y los catálogos de Partes siempre que ya contengan los datos requeridos.
+- El alcance no incluye pivots, importación Excel, ABM de seguridad ni otras exclusiones mobile.
+- La implementación requiere Parte D1 antes de ejecutar D.
+
+### Derivación SDD
+
+| Artefacto | Ruta / Jira |
+|-----------|-------------|
+| SPEC-update | [SPEC-007-flutter-native-v1-update-cc-pq-19](../05-open-spec/updates/100-SistemaPartes/SPEC-007-flutter-native-v1-update-cc-pq-19.md) · [PIAPARTES-87](https://paqsystems.atlassian.net/browse/PIAPARTES-87) |
+| HU-update | [HU-007-flutter-native-v1-update-cc-pq-19](../03-historias-usuario/updates/100-SistemaPartes/HU-007-flutter-native-v1-update-cc-pq-19.md) · [PIAPARTES-88](https://paqsystems.atlassian.net/browse/PIAPARTES-88) |
+| TR-update | [TR-007-flutter-native-v1-update-cc-pq-19](../04-tareas/updates/100-SistemaPartes/TR-007-flutter-native-v1-update-cc-pq-19.md) · [PIAPARTES-89](https://paqsystems.atlassian.net/browse/PIAPARTES-89) |
+
+**Parte G 28/11/2026:** volcado documental completo.
+**Parte F1/F/I 28/11/2026:** criterios verificados, sin pendientes funcionales bloqueantes; CC #19 **Finalizado** por autorización explícita del usuario. Evidencia: [D-VERIFICACION-CC-PQ-19-2026-11-28](../04-tareas/updates/100-SistemaPartes/D-VERIFICACION-CC-PQ-19-2026-11-28.md).
+
+---
+
+## Control de Calidad #18
+
+### Referencia del control
+
+| Campo | Valor |
+|-------|--------|
+| **Fecha** | 15/11/2026 |
+| **Responsable** | Pablo Quarracino (PQ) |
+| **Estado** | **Pendiente** |
+| **Origen** | Auditoría agente (15/11/2026) — cableado GEN-13 / backups vs SDK Framework y comparación con host PedidosWeb |
+| **Competencia** | **Partes (host)** — presentación e i18n FE; el motor RDS/scheduler **no** es el foco (referencia operativa vigente) |
+| **SoT** | Framework [`adopcion-gen-13-tareas-programadas-host.md`](https://github.com/paqsystems/PaqSuite-IA-FRAMEWORK/blob/develop/docs/06-operacion/adopcion-gen-13-tareas-programadas-host.md) · reglas **43** / **44** · host [`adopcion-gen-13-tareas-programadas.md`](../06-operacion/adopcion-gen-13-tareas-programadas.md) |
+| **Pin vigente (no bloqueante)** | `laravel-core` **1.3.18-beta.39** · `@paqsuite/react-core` **2.4.30-beta.21** |
+| **Comando G (futuro)** | `Corrige los errores del CC #18 alineación GEN-13 chrome/i18n Partes de PQ` |
+
+### Contexto
+
+El backend Partes (RDS, `partes:tasks-run-due`, poller, multi-tenant, `SchedulingTaskDefinitionRepository`, `TaskExecutionServiceFactory`) está **alineado** al contrato SDK y es **SoT operativo** para otros hosts. Este control recoge **deuda de alineación FE / anti-fork i18n** detectada en la auditoría, sin reabrir backup ni scheduler salvo regresión en smoke.
+
+### Mejoras solicitadas / seguimiento
+
+#### GEN-13 · Chrome de tareas (FE)
+
+a) Migrar `frontend/src/features/tareasProgramadas/TareasProgramadasSdkRoutes.tsx` al patrón **PedidosWeb**: `ProcessPageLayout` con toolbar de solapas (Procesos → Definiciones → Ejecuciones → Historial), `data-testid` `tareasProgramadas.tab.*`, título vía `menu.tareasProgramadas` o equivalente de producto — **sin** `<h1>` suelto ni CSS de solapas desalineado del shell.
+
+b) Mantener redirect legado `monitoreo` → `ejecuciones` si existe ruta o bookmark antiguo.
+
+c) Nota: `TaskScheduledLayout` **no** está exportado en el pin actual de `react-core`; no bloquear el CC por su ausencia; priorizar equivalencia con PedidosWeb.
+
+#### GEN-13 · i18n sin fork GEN (regla 43)
+
+a) Tras `i18n.init` en `frontend/src/i18n/i18n.ts`, registrar **`registerTareasProgramadasI18nResources(i18n, 'common')`** (mismo namespace que el resto del shell).
+
+b) Reducir `tareasProgramadasI18n.ts` / `createTaskTranslator` a **overrides mínimos de producto** (p. ej. mensajes de envelope backup Partes), no duplicar catálogo `tareasProgramadas.monitoreo.*` / `grid.*` / tabs que ya vive en el SDK.
+
+c) Eliminar progresivamente claves `tareasProgramadas.*` duplicadas en JSON host si quedan tras el register.
+
+d) Smoke: cambio FR/EN → solapas, monitor, formulario backup y pie de grilla coherentes sin mezcla ES/EN.
+
+#### GEN-13 · Smoke de regresión (post-cambio FE)
+
+1. E2E existentes `tareasProgramadasGen13E2e` / CC PQ #20 — deben seguir verdes.
+2. Una corrida manual backup RDS (defer polling) — **sin** tocar cableado BE; solo confirmar que el cambio FE no rompe headers/rutas.
+
+### Fuera de alcance
+
+- Reescribir `partes:tasks-run-due`, poller RDS, `SchedulingTaskDefinitionRepository` o gateways backup (ya conformes).
+- Bump de pin salvo que un fix del SDK lo exija para el chrome/i18n (documentar en TR si aplica).
+
+### Criterios de aceptación preliminares
+
+- [ ] **CA-18-01** Tareas programadas usan `ProcessPageLayout` + cuatro solapas con `data-testid` SDK.
+- [ ] **CA-18-02** `registerTareasProgramadasI18nResources` en bootstrap; sin catálogo masivo duplicado en host.
+- [ ] **CA-18-03** Vitest/E2E GEN-13 Partes verdes; smoke backup manual sin regresión.
+
+### Derivación SDD
+
+Pendiente **Parte G** → SPEC-update / HU-update / TR-update en `docs/.../updates/001-Generalidades/` (familia GEN-13 host) o TR puntual en `TR-GEN-13-adopcion-tareas-programadas.md`.
 
 ---
 
@@ -74,9 +441,9 @@ Este archivo **no sustituye** SPEC, HU ni TR: es la **entrada** del circuito de 
 |-------|--------|
 | **Fecha** | 14/11/2026 |
 | **Responsable** | Adopción producto (pedido GEN-37) |
-| **Estado** | **Especificado** · D/E en curso de verificación |
+| **Estado** | **Especificado** · **F1/F Aprobado** · **Parte I** **18/11/2026** |
 | **Parte G** | 14/11/2026 — SPEC/HU/TR-update CC #17 |
-| **Parte D/E** | 14/11/2026 — [D-VERIFICACION-CC-PQ-17](../04-tareas/updates/100-SistemaPartes/D-VERIFICACION-CC-PQ-17-2026-11-14-gen37.md) · installation:update DEV OK |
+| **Parte D/E/F/I** | [D-VERIFICACION-CC-PQ-17](../04-tareas/updates/100-SistemaPartes/D-VERIFICACION-CC-PQ-17-2026-11-14-gen37.md) — F **18/11/2026**; Parte I → [SPEC-011](../05-open-spec/100-SistemaPartes/SPEC-011-reportes-emisiones.md) §11 · [TR-011](../04-tareas/100-SistemaPartes/TR-011-reportes-emisiones.md) §20 · oleada 2 B / [TR-015-update-b](../04-tareas/100-SistemaPartes/TR-015-update-b-smart-capture-diseno-informes.md) |
 | **Origen** | Adoptar **GEN-37** (Framework SPEC-001-37 / `37-catalogo-semantico-campos-dataset.md`). Deuda: schemas host solo con `name`+`type`. |
 | **Proceso** | Emisiones GEN-15 — diseñador DX · Field List · IA diseño (SPEC-015 camino B) |
 | **Relación** | [SPEC-011](../05-open-spec/100-SistemaPartes/SPEC-011-reportes-emisiones.md) · [SPEC-015-update oleada 2 B](../05-open-spec/updates/100-SistemaPartes/SPEC-015-ia-diseno-informes-oleada-2-b-update.md) · Framework **GEN-37** |
@@ -94,22 +461,22 @@ Adoptar el **contrato GEN-37** sin inventar un catálogo semántico paralelo ni 
 
 ### Criterios de aceptación
 
-- [ ] **CA-37-01** `partes.informes.consultaDetallada.json` y `paqueteHoras.json`: todo `fields[]` con `label` no vacío y ≠ `name` (salvo excepción TR).
-- [ ] **CA-37-02** Consulta detallada: todo field con `description` y `synonyms` útiles; sin sinónimo ambiguo a dos `name`.
-- [ ] **CA-37-03** `captionKey` opcional presente; claves en es/en/pt/fr/it (o reuso `partes.informe.field.*`).
-- [ ] **CA-37-04** V-EM-04 / unit port-names: mismos `name` que antes (sin cambiar wire del dataset).
-- [ ] **CA-37-05** Manifiesto regenerado; paso `emissionDesignerSchema` listo para update.
-- [ ] **CA-37-06** Smoke: Field List captions humanas; pedido IA con sinónimo resuelve a `name` técnico.
-- [ ] **CA-37-07** Sin fork de schema canónico ni hardcode de labels Partes en sidecar C#.
+- [x] **CA-37-01** `partes.informes.consultaDetallada.json` y `paqueteHoras.json`: todo `fields[]` con `label` no vacío y ≠ `name` (salvo excepción TR).
+- [x] **CA-37-02** Consulta detallada: todo field con `description` y `synonyms` útiles; sin sinónimo ambiguo a dos `name`.
+- [x] **CA-37-03** `captionKey` opcional presente; claves en es/en/pt/fr/it (o reuso `partes.informe.field.*`).
+- [x] **CA-37-04** V-EM-04 / unit port-names: mismos `name` que antes (sin cambiar wire del dataset).
+- [x] **CA-37-05** Manifiesto regenerado; paso `emissionDesignerSchema` listo para update.
+- [x] **CA-37-06** Smoke: Field List captions humanas; pedido IA con sinónimo resuelve a `name` técnico (código OK; UI opcional post-deploy).
+- [x] **CA-37-07** Sin fork de schema canónico ni hardcode de labels Partes en sidecar C#.
 
 ### Derivación SDD
 
 | Ítem | Updates |
 |------|---------|
-| Catálogo semántico (ambos procesos) | [SPEC-011-update](../05-open-spec/updates/100-SistemaPartes/SPEC-011-update-cc-pq-17-2026-11-14-gen37-catalogo-semantico.md) · [HU-011-update](../03-historias-usuario/updates/100-SistemaPartes/HU-011-reportes-emisiones-update-cc-pq-17-2026-11-14-gen37.md) · [TR-011-update](../04-tareas/updates/100-SistemaPartes/TR-011-update-cc-pq-17-2026-11-14-gen37.md) |
-| Semántica IA (consulta detallada) | [SPEC-015-update GEN-37](../05-open-spec/updates/100-SistemaPartes/SPEC-015-update-cc-pq-17-2026-11-14-gen37-semantica-ia.md) · [HU-015-update GEN-37](../03-historias-usuario/updates/100-SistemaPartes/HU-015-update-cc-pq-17-2026-11-14-gen37.md) · [TR-015-update GEN-37](../04-tareas/updates/100-SistemaPartes/TR-015-update-cc-pq-17-2026-11-14-gen37.md) |
+| Catálogo semántico (ambos procesos) | *Procesado* · **Parte I 18/11/2026** → [SPEC-011](../05-open-spec/100-SistemaPartes/SPEC-011-reportes-emisiones.md) §11 · [HU-011](../03-historias-usuario/100-SistemaPartes/HU-011-reportes-emisiones.md) · [TR-011](../04-tareas/100-SistemaPartes/TR-011-reportes-emisiones.md) §20 |
+| Semántica IA (consulta detallada) | *Procesado* · **Parte I 18/11/2026** → [SPEC-015 oleada 2 B](../05-open-spec/updates/100-SistemaPartes/SPEC-015-ia-diseno-informes-oleada-2-b-update.md) §10 · [HU-015-update camino B](../03-historias-usuario/100-SistemaPartes/HU-015-update-ia-diseno-informes-camino-b.md) · [TR-015-update-b](../04-tareas/100-SistemaPartes/TR-015-update-b-smart-capture-diseno-informes.md) |
 
-*Procesado* (Parte G 14/11/2026)
+*Procesado* (Parte G 14/11/2026) · **Parte I 18/11/2026** — updates CC #17 eliminados
 
 ### Dependencia Framework
 
@@ -768,7 +1135,7 @@ Envios de mails a clientes y asistentes antes dos eventos : 1) aviso desde ABM d
 
 *Cerrado* (Parte G 20/10/2026 · D/F CC #7 · refino **CC #16** · **Parte I** 07/11/2026) → [SPEC-002](../05-open-spec/100-SistemaPartes/SPEC-002-identidad-funcional-y-acceso.md) §9 · [HU-002](../03-historias-usuario/100-SistemaPartes/HU-002-identidad-funcional-y-acceso.md) · [TR-002](../04-tareas/100-SistemaPartes/TR-002-identidad-funcional-y-acceso.md) §13
 
-en el Abm de Usuarios, agregar un botón "Notificación", por el cual : 
+en el Abm de Usuarios, agregar un botón "Notificación", por el cual :
 - se envia un mail al usuario (en ALTA; se habilita después de haber ingresado un mail)
 - EL mismo notifica en Asunto : Codigo de la Empresa y algo así como " - ingreso a nuestro sistema de Partes de Atención".
 - En el cuerpo del mensaje, hacer mención que se ofrece al receptor el link para poder controlar los servicios que se prestaron a su empresa, aclarando el link de acceso (hipervínculo para eso), y las credenciales de acceso : usuario y contraseña
