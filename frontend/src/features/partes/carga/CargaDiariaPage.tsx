@@ -1,6 +1,7 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react'
+import { PartesProcessDataGrid } from '../../../shared/grid/PartesProcessDataGrid'
+import { useRemoteGridLoading } from '../../../shared/grid/useRemoteGridLoading'
 import {
-  ProcessDataGrid,
   ProcessPageLayout,
   ExcelImportToolbar,
   isNativeApp,
@@ -95,7 +96,7 @@ export function CargaDiariaPage() {
   const [filtroUsuarioId, setFiltroUsuarioId] = useState<number | null>(null)
   const [estadoCerrado, setEstadoCerrado] = useState<'todas' | 'abiertas' | 'cerradas'>('todas')
   const [rows, setRows] = useState<CargaDiariaGridRow[]>([])
-  const [loading, setLoading] = useState(true)
+  const { loading, beginLoad, endLoad } = useRemoteGridLoading(true)
   const [total, setTotal] = useState(0)
   const [listError, setListError] = useState<string | null>(null)
   const [formError, setFormError] = useState<string | null>(null)
@@ -195,10 +196,9 @@ export function CargaDiariaPage() {
     if (!fechaDesde || !fechaHasta) {
       setListError(resolveAuthMessage('partes.tarea.fechasRequeridas'))
       setRows([])
-      setLoading(false)
       return
     }
-    setLoading(true)
+    beginLoad()
     setListError(null)
     try {
       const result = await listTareas({
@@ -215,9 +215,18 @@ export function CargaDiariaPage() {
         setListError(resolveAuthMessage(result.envelope.respuesta))
       }
     } finally {
-      setLoading(false)
+      endLoad()
     }
-  }, [fechaDesde, fechaHasta, filtroClienteId, filtroUsuarioId, estadoCerrado, esSupervisor])
+  }, [
+    beginLoad,
+    endLoad,
+    fechaDesde,
+    fechaHasta,
+    filtroClienteId,
+    filtroUsuarioId,
+    estadoCerrado,
+    esSupervisor,
+  ])
 
   useEffect(() => {
     void fetchDuracionTramo().then((result) => {
@@ -508,7 +517,7 @@ export function CargaDiariaPage() {
         </div>
       ) : null}
       <div data-testid="partesCargaGrid">
-        <ProcessDataGrid
+        <PartesProcessDataGrid
           dataSource={rows}
           keyExpr="id"
           loading={loading}
@@ -566,7 +575,7 @@ export function CargaDiariaPage() {
               },
             ]}
           />
-        </ProcessDataGrid>
+        </PartesProcessDataGrid>
         <div style={{ marginTop: 8, opacity: 0.7 }}>{t('partes.common.total', { count: total })}</div>
       </div>
 

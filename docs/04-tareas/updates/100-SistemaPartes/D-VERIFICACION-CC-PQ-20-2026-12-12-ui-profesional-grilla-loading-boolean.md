@@ -19,14 +19,20 @@
 ## Cambios host
 
 - Bump `@paqsuite/react-core` 2.4.30-beta.21 → **2.4.30-beta.37**
-- E2E `partes-cc-pq-20-ui-profesional-maestros.spec.ts`
+- E2E `partes-cc-pq-20-ui-profesional-maestros.spec.ts` (+ caso navegación Asistentes → Clientes)
 - SDD: SPEC/HU/TR-update CC #20
+- **Segunda pasada (12/12/2026, humo real aún con overlays):** mitigaciones en host sin fork de grilla SDK:
+  - `PartesProcessDataGrid` + `PartesLoadingOverlay` (desmonta LoadPanel al ocultar; `loading={false}` al SDK)
+  - `useRemoteGridLoading` en grillas remotas (contador in-flight + no bloquear tras primera carga OK)
+  - `pruneOrphanDxLoadPanels` al cambiar ruta (`ShellPage`) y al ocultar overlay
+  - Patch local en lab: `node_modules/@paqsuite/react-core` `LoadingOverlay` (misma regla desmontaje) hasta publicar Framework **≥ beta.40**
 
 ## Causa raíz (resumen)
 
-El pin **beta.21** montaba `LoadingOverlay` con `position.of: 'window'` y `ProcessDataGrid` sin `enhancePsBoolColumnChildren` / `applyPsBoolColumnDefaults`. La oleada **beta.37** (Framework TR-UI-PROF-sdk-3) corrige ambos en el SDK.
+Combinación de: (1) `LoadingOverlay` del SDK que mantenía `LoadPanel` montado con `visible=false` (wrappers DX huérfanos en `document`); (2) `LoadPanel` nativo del DataGrid remoto en paralelo; (3) `loading` del host que apagaba el overlay antes de terminar otra petición del CustomStore. El pin **beta.37** cubre booleanos en `ProcessDataGrid`; el overlay requiere SDK posterior **o** el wrapper host anterior.
 
 ## Pendientes
 
-- Smoke manual en lab `PAQ_REPO_LAB=1` opcional (mismo pin registry).
-- Deploy: Vercel requiere lock actualizado + `CLOUDSMITH_READ_TOKEN` en CI (sin migrate/seed).
+- Publicar en Cloudsmith `@paqsuite/react-core` con fix `LoadingOverlay` (Framework lab **beta.40+**) y quitar patch `node_modules` / depender solo del SDK en CI.
+- Smoke manual en lab `PAQ_REPO_LAB=1` (CTRL+F5 Asistentes + otra grilla + navegación menú).
+- Deploy: sin migrate/seed; Vercel requiere lock + `CLOUDSMITH_READ_TOKEN`.

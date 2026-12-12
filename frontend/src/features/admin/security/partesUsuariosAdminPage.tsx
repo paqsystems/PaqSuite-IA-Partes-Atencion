@@ -4,7 +4,6 @@ import { confirm } from 'devextreme/ui/dialog'
 import { useTranslation } from 'react-i18next'
 import type { BuildPlatformHeadersInput } from '@paqsuite/react-core'
 import {
-  ProcessDataGrid,
   deleteUsuario,
   listUsuarios,
   useMenuProcessPermissions,
@@ -12,6 +11,7 @@ import {
   type UsuarioListItem,
 } from '@paqsuite/react-core'
 import { PartesUsuariosFormPopup } from './partesUsuariosFormPopup'
+import { PartesProcessDataGrid } from '../../../shared/grid/PartesProcessDataGrid'
 
 /** Misma superficie que GEN-06 `ADMIN_ABM_GRID_DEFAULTS` (no exportado del SDK). */
 const ADMIN_ABM_GRID_DEFAULTS = {
@@ -160,7 +160,7 @@ export function PartesUsuariosAdminPage({
       {loadError && formMode === null ? <div role="alert">{translate(loadError)}</div> : null}
       {rows.length === 0 && !loadError ? <div>{translate('admin.usuarios.empty')}</div> : null}
 
-      <ProcessDataGrid
+      <PartesProcessDataGrid
         {...ADMIN_ABM_GRID_DEFAULTS}
         dataSource={rows}
         keyExpr="id"
@@ -193,7 +193,7 @@ export function PartesUsuariosAdminPage({
         {gridButtons.length > 0 ? (
           <Column type="buttons" width={100} buttons={gridButtons} />
         ) : null}
-      </ProcessDataGrid>
+      </PartesProcessDataGrid>
 
       {formMode ? (
         <PartesUsuariosFormPopup

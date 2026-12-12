@@ -1,6 +1,7 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react'
+import { PartesProcessDataGrid } from '../../../shared/grid/PartesProcessDataGrid'
+import { useRemoteGridLoading } from '../../../shared/grid/useRemoteGridLoading'
 import {
-  ProcessDataGrid,
   ProcessPageLayout,
   SmartCapturePanel,
   useLlmCredentialSelection,
@@ -75,7 +76,7 @@ export function CargaPaquetesPage() {
   const [fechaHasta, setFechaHasta] = useState(mesDefault.fechaHasta)
   const [filtroClienteId, setFiltroClienteId] = useState<number | null>(null)
   const [rows, setRows] = useState<PaqueteGridRow[]>([])
-  const [loading, setLoading] = useState(true)
+  const { loading, beginLoad, endLoad } = useRemoteGridLoading(true)
   const [total, setTotal] = useState(0)
   const [listError, setListError] = useState<string | null>(null)
   const [formError, setFormError] = useState<string | null>(null)
@@ -98,28 +99,31 @@ export function CargaPaquetesPage() {
   )
 
   const load = useCallback(async () => {
-    setLoading(true)
+    beginLoad()
     setListError(null)
-    const result = await listPaquetes({
-      fechaDesde,
-      fechaHasta,
-      clienteId: filtroClienteId,
-    })
-    if (result.kind === 'ok') {
-      const items = result.envelope.resultado.items ?? []
-      setRows(
-        items.map((row) => ({
-          ...row,
-          duracionHoras: minutosToHorasDecimal(row.duracionMinutos),
-          duracionHhMm: formatMinutosAsHhMm(row.duracionMinutos),
-        }))
-      )
-      setTotal(result.envelope.resultado.total ?? items.length)
-    } else if (result.kind === 'envelopeError') {
-      setListError(resolveAuthMessage(result.envelope.respuesta))
+    try {
+      const result = await listPaquetes({
+        fechaDesde,
+        fechaHasta,
+        clienteId: filtroClienteId,
+      })
+      if (result.kind === 'ok') {
+        const items = result.envelope.resultado.items ?? []
+        setRows(
+          items.map((row) => ({
+            ...row,
+            duracionHoras: minutosToHorasDecimal(row.duracionMinutos),
+            duracionHhMm: formatMinutosAsHhMm(row.duracionMinutos),
+          }))
+        )
+        setTotal(result.envelope.resultado.total ?? items.length)
+      } else if (result.kind === 'envelopeError') {
+        setListError(resolveAuthMessage(result.envelope.respuesta))
+      }
+    } finally {
+      endLoad()
     }
-    setLoading(false)
-  }, [fechaDesde, fechaHasta, filtroClienteId])
+  }, [beginLoad, endLoad, fechaDesde, fechaHasta, filtroClienteId])
 
   useEffect(() => {
     void (async () => {
@@ -332,7 +336,7 @@ export function CargaPaquetesPage() {
         ) : null}
 
         <div data-testid="partesCargaPaquetesGrid">
-          <ProcessDataGrid
+          <PartesProcessDataGrid
             dataSource={rows}
             keyExpr="id"
             loading={loading}
@@ -374,7 +378,7 @@ export function CargaPaquetesPage() {
                 },
               ]}
             />
-          </ProcessDataGrid>
+          </PartesProcessDataGrid>
           <div style={{ marginTop: 8, opacity: 0.7 }}>{t('partes.common.total', { count: total })}</div>
         </div>
 

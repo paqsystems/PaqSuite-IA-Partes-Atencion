@@ -8,9 +8,10 @@ import {
   ConsultaKardexList,
   DashboardContainer,
   isNativeApp,
-  ProcessDataGrid,
   ProcessPageLayout,
 } from '@paqsuite/react-core'
+import { PartesProcessDataGrid } from '../../../shared/grid/PartesProcessDataGrid'
+import { useRemoteGridLoading } from '../../../shared/grid/useRemoteGridLoading'
 import { getAuthToken } from '../../auth/authSessionStore'
 import { useProcessMenuTitle } from '../../auth/useProcessMenuTitle'
 import { buildAuthPlatformHeaders } from '../../auth/platformContext'
@@ -42,13 +43,13 @@ export function PartesDashboardPage() {
     Array<{ codigo: string; descripcion: string; totalMinutos: number; cantidadTareas: number }>
   >([])
   const [error, setError] = useState<string | null>(null)
-  const [loading, setLoading] = useState(true)
+  const { loading, beginLoad, endLoad } = useRemoteGridLoading(true)
   const seqRef = useRef(0)
 
   const load = useCallback(async (showOverlay = true) => {
     const seq = ++seqRef.current
     if (showOverlay) {
-      setLoading(true)
+      beginLoad()
     }
     setError(null)
     try {
@@ -67,10 +68,10 @@ export function PartesDashboardPage() {
       }
     } finally {
       if (seq === seqRef.current && showOverlay) {
-        setLoading(false)
+        endLoad()
       }
     }
-  }, [mes])
+  }, [beginLoad, endLoad, mes])
 
   useEffect(() => {
     void fetchDashboardParametros().then((result) => {
@@ -233,7 +234,7 @@ export function PartesDashboardPage() {
       <h3 className="pqProcessTitle" style={{ fontSize: '1.15rem' }}>
         {t('dashboard.topClientes')}
       </h3>
-      <ProcessDataGrid
+      <PartesProcessDataGrid
         dataSource={top}
         keyExpr="codigo"
         showBorders
@@ -255,7 +256,7 @@ export function PartesDashboardPage() {
           customizeText={(cell) => formatMinutosAsHhMm(Number(cell.value ?? 0))}
         />
         <Column dataField="cantidadTareas" caption={t('dashboard.colTareas')} dataType="number" />
-      </ProcessDataGrid>
+      </PartesProcessDataGrid>
     </div>
     </ProcessPageLayout>
   )

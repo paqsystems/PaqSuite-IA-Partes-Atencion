@@ -4,6 +4,7 @@ import {
   EmpresaSelectorPage,
   LanguageSelector,
   MenuAuthProvider,
+  ShellEmpresaChip,
   ShellLayout,
   UserAvatarMenu,
   apiRequest,
@@ -19,7 +20,7 @@ import {
 } from '@paqsuite/react-core'
 import Button from 'devextreme-react/button'
 import { useTranslation } from 'react-i18next'
-import { Outlet, useNavigate } from 'react-router-dom'
+import { Outlet, useLocation, useNavigate } from 'react-router-dom'
 import { applyGuestLocale } from '../../i18n/i18n'
 import { logoutAndRedirect } from './authBootstrap'
 import { getAuthSession, patchAuthSession } from './authSessionStore'
@@ -48,6 +49,7 @@ import {
   type AppTranslateFn,
   type ShellOutletContext,
 } from './shellI18n'
+import { pruneOrphanDxLoadPanels } from '../../shared/ui/pruneOrphanDxLoadPanels'
 
 type HealthResultado = {
   serviceName: string
@@ -70,6 +72,7 @@ export function AuthenticatedShell() {
   const { t } = useTranslation()
   const session = getAuthSession()
   const navigate = useNavigate()
+  const location = useLocation()
   const platform = useMemo(() => buildAuthPlatformHeaders(), [
     session?.activeCompanyId,
     session?.empresas[0]?.id,
@@ -106,6 +109,13 @@ export function AuthenticatedShell() {
   const handleMenuItemsLoaded = useCallback((items: MenuNode[]) => {
     setMenuItems(items)
   }, [])
+
+  useEffect(() => {
+    const id = window.requestAnimationFrame(() => {
+      pruneOrphanDxLoadPanels()
+    })
+    return () => window.cancelAnimationFrame(id)
+  }, [location.pathname])
 
   const empresaNombre = useMemo(() => {
     const activeId = session?.activeCompanyId
@@ -199,20 +209,29 @@ export function AuthenticatedShell() {
   return (
     <MenuAuthProvider value={menuAuthValue}>
       <ShellLayout
-        brand={<strong>{productTitle}</strong>}
+        brand={<span className="pqShellBrandTitle">{productTitle}</span>}
         sidebarVisible={menuPresentation.sidebarVisible}
         onToggleSidebarVisible={menuPresentation.toggleSidebarVisible}
+        empresaSlot={
+          <ShellEmpresaChip
+            label={empresaNombre}
+            hint={t('shell.empresaChipHint')}
+            onClick={
+              showChangeEmpresa ? () => navigate('/select-empresa') : undefined
+            }
+          />
+        }
         languageSlot={
-          <div style={{ display: 'flex', alignItems: 'center', gap: 8 }}>
+          <>
             <LanguageSelector
               locale={locale}
               onLocaleChange={(next) => void handleLocaleChange(next)}
             />
             <PartesMobileConfigHost getTenant={() => resolvePlatformCliente() || null} />
-          </div>
+          </>
         }
         avatarSlot={
-          <div style={{ display: 'flex', alignItems: 'center', gap: 8 }}>
+          <>
             <Button
               text={t('shell.profile')}
               stylingMode="text"
@@ -247,7 +266,7 @@ export function AuthenticatedShell() {
                 chat: t('avatar.chat'),
               }}
             />
-          </div>
+          </>
         }
         menuSlot={
           isNativeApp() ? (
@@ -267,6 +286,8 @@ export function AuthenticatedShell() {
               locale={locale}
               t={menuTranslate}
               labels={menuSidebarLabels}
+              activeRouteName={location.pathname}
+              userId={session?.user.id ?? null}
               onItemsLoaded={handleMenuItemsLoaded}
               openInNewTab={false}
               onNavigate={(routeName) => {

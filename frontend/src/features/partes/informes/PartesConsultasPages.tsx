@@ -8,9 +8,10 @@ import {
   EmissionDialog,
   getEmissionProcess,
   isNativeApp,
-  ProcessDataGrid,
   ProcessPageLayout,
 } from '@paqsuite/react-core'
+import { PartesProcessDataGrid } from '../../../shared/grid/PartesProcessDataGrid'
+import { useRemoteGridLoading } from '../../../shared/grid/useRemoteGridLoading'
 import { getAuthSession, getAuthToken } from '../../auth/authSessionStore'
 import { buildAuthPlatformHeaders } from '../../auth/platformContext'
 import { resolveAuthMessage } from '../../auth/authMessages'
@@ -86,7 +87,7 @@ function ConsultaDetalladaWebPage() {
   const [estadoCerrado, setEstadoCerrado] = useState<ConsultaDetalladaEstadoCerrado>('todas')
   const [rawRows, setRawRows] = useState<Record<string, unknown>[]>([])
   const [total, setTotal] = useState(0)
-  const [loading, setLoading] = useState(true)
+  const { loading, beginLoad, endLoad } = useRemoteGridLoading(true)
   const [error, setError] = useState<string | null>(null)
   const [emissionEnabled, setEmissionEnabled] = useState(false)
   const [emitDialogVisible, setEmitDialogVisible] = useState(false)
@@ -182,7 +183,7 @@ function ConsultaDetalladaWebPage() {
   }, [syncHostContext])
 
   const load = useCallback(async () => {
-    setLoading(true)
+    beginLoad()
     setError(null)
     setSelectedTareaIds([])
     try {
@@ -190,9 +191,9 @@ function ConsultaDetalladaWebPage() {
     } catch {
       // envelopeError ya setea error en fetchDetalladaRows
     } finally {
-      setLoading(false)
+      endLoad()
     }
-  }, [fetchDetalladaRows])
+  }, [beginLoad, endLoad, fetchDetalladaRows])
 
   useEffect(() => {
     void load()
@@ -283,7 +284,7 @@ function ConsultaDetalladaWebPage() {
   const renderDetalladaGridView = useCallback(
     (toolbarLeading: ReactNode) => (
       <div data-testid="partesConsultaDetalladaGrid">
-        <ProcessDataGrid
+        <PartesProcessDataGrid
           dataSource={rows}
           keyExpr="id"
           showBorders
@@ -335,7 +336,7 @@ function ConsultaDetalladaWebPage() {
             caption={t('partes.informe.field.cerrado')}
             dataType="boolean"
           />
-        </ProcessDataGrid>
+        </PartesProcessDataGrid>
       </div>
     ),
     [accessToken, duracionSummaryItems, load, loading, onConsultaDetalladaSelectionChanged, platform, rows, selectedTareaIds, t],
@@ -499,7 +500,7 @@ export function ConsultasAgrupadasPage() {
   const [eje, setEje] = useState('cliente')
   const [granularidadFecha, setGranularidadFecha] = useState('mes')
   const [rawRows, setRawRows] = useState<Record<string, unknown>[]>([])
-  const [loading, setLoading] = useState(true)
+  const { loading, beginLoad, endLoad } = useRemoteGridLoading(true)
   const [error, setError] = useState<string | null>(null)
 
   const rows = useMemo(
@@ -538,16 +539,16 @@ export function ConsultasAgrupadasPage() {
   const loadPivotDataset = useCallback(async () => fetchAgrupadaRows(), [fetchAgrupadaRows])
 
   const load = useCallback(async () => {
-    setLoading(true)
+    beginLoad()
     setError(null)
     try {
       await fetchAgrupadaRows()
     } catch {
       // envelopeError ya setea error
     } finally {
-      setLoading(false)
+      endLoad()
     }
-  }, [fetchAgrupadaRows])
+  }, [beginLoad, endLoad, fetchAgrupadaRows])
 
   useEffect(() => {
     void load()
@@ -586,7 +587,7 @@ export function ConsultasAgrupadasPage() {
   const renderAgrupadaGridView = useCallback(
     (toolbarLeading: ReactNode) => (
       <div data-testid="partesConsultaAgrupadaGrid">
-        <ProcessDataGrid
+        <PartesProcessDataGrid
           dataSource={rows}
           keyExpr="ejeKey"
           showBorders
@@ -630,7 +631,7 @@ export function ConsultasAgrupadasPage() {
             caption={t('partes.informe.field.presencial')}
             dataType="number"
           />
-        </ProcessDataGrid>
+        </PartesProcessDataGrid>
       </div>
     ),
     [accessToken, duracionSummaryItems, durationSummaryFormatter, load, loading, platform, rows, t],

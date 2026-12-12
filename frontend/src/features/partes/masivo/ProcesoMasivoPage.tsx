@@ -19,7 +19,9 @@ import { confirm } from 'devextreme/ui/dialog'
 import { Navigate } from 'react-router-dom'
 import { useTranslation } from 'react-i18next'
 import { useProcessMenuTitle } from '../../auth/useProcessMenuTitle'
-import { isNativeApp, ProcessDataGrid, ProcessPageLayout } from '@paqsuite/react-core'
+import { isNativeApp, ProcessPageLayout } from '@paqsuite/react-core'
+import { PartesProcessDataGrid } from '../../../shared/grid/PartesProcessDataGrid'
+import { useRemoteGridLoading } from '../../../shared/grid/useRemoteGridLoading'
 import { getAuthSession, getAuthToken } from '../../auth/authSessionStore'
 import { buildAuthPlatformHeaders } from '../../auth/platformContext'
 import { resolveAuthMessage } from '../../auth/authMessages'
@@ -115,6 +117,9 @@ function ProcesoMasivoView() {
     estadoCerrado,
   }
   const [error, setError] = useState<string | null>(null)
+  const { loading: masivoGridLoading, beginLoad, endLoad } = useRemoteGridLoading(true)
+  const gridLoadOpsRef = useRef({ beginLoad, endLoad })
+  gridLoadOpsRef.current = { beginLoad, endLoad }
   const [clientes, setClientes] = useState<Record<string, unknown>[]>([])
   const [asistentes, setAsistentes] = useState<Record<string, unknown>[]>([])
   const [tiposTarea, setTiposTarea] = useState<Record<string, unknown>[]>([])
@@ -201,6 +206,7 @@ function ProcesoMasivoView() {
       return { data: [] as MasivoGridRow[], totalCount: 0 }
     }
     setError(null)
+    gridLoadOpsRef.current.beginLoad()
     try {
       const pagingQuery = masivoGridLoadOptionsToQuery({
         skip: loadOptions.skip,
@@ -256,6 +262,8 @@ function ProcesoMasivoView() {
       setError(resolveAuthMessage('infra.unexpected'))
       currentPageIdsRef.current = []
       return { data: [] as MasivoGridRow[], totalCount: 0 }
+    } finally {
+      gridLoadOpsRef.current.endLoad()
     }
   })
 
@@ -1002,8 +1010,9 @@ function ProcesoMasivoView() {
       </Popup>
 
       <div data-testid="partesMasivoGrid" ref={gridHostRef}>
-        <ProcessDataGrid
+        <PartesProcessDataGrid
           ref={gridRef}
+          loading={masivoGridLoading}
           dataSource={masivoDataSource}
           keyExpr="id"
           remoteOperations
@@ -1056,7 +1065,7 @@ function ProcesoMasivoView() {
           <Column dataField="clienteCode" caption={gridCaptions.clienteCode} visible={false} />
           <Column dataField="tipoTareaCode" caption={gridCaptions.tipoTareaCode} visible={false} />
           <Column dataField="duracionMinutos" caption={gridCaptions.minutos} dataType="number" visible={false} />
-        </ProcessDataGrid>
+        </PartesProcessDataGrid>
         <div style={{ marginTop: 8, opacity: 0.7 }}>{t('partes.common.totalFiltro', { count: total })}</div>
       </div>
     </div>

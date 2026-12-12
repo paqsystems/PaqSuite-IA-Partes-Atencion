@@ -61,6 +61,58 @@ test.describe('CC PQ #20 — UI profesional maestros (loading + booleanos)', () 
     await expect(rowPlain.locator('.ps-bool-tag')).toHaveCount(0)
   })
 
+  test('navegación asistentes → clientes — sin LoadPanel residual en documento', async ({ page }) => {
+    test.setTimeout(90_000)
+    await mockMaestrosAdminApis(page, {
+      asistentes: [
+        {
+          id: 1,
+          code: 'A1',
+          usuarioCodigo: 'pq-asist',
+          nombre: 'Asist Nav',
+          supervisor: true,
+          activo: true,
+        },
+      ],
+      clientes: [
+        {
+          id: 1,
+          code: 'C1',
+          nombre: 'Cliente Nav',
+          tipoClienteCode: 'TC',
+          usuarioCodigo: 'cli-1',
+          email: 'nav@test.local',
+          activo: true,
+        },
+      ],
+    })
+    await loginAsSupervisor(page)
+    await page.goto('/archivos/partes/asistentes')
+    const asistentesGrid = page.getByTestId('partesMaestrosAsistentesGrid')
+    await expect(asistentesGrid).toBeVisible({ timeout: 20_000 })
+    await waitForDxReady(page)
+
+    await page.goto('/archivos/partes/clientes')
+    const clientesGrid = page.getByTestId('partesMaestrosClientesGrid')
+    await expect(clientesGrid).toBeVisible({ timeout: 20_000 })
+    await waitForDxReady(page)
+
+    const visibleLoadPanels = await page
+      .locator('.dx-loadpanel-wrapper, .dx-overlay-wrapper .dx-loadpanel')
+      .evaluateAll((nodes) => {
+        const isVisible = (el: Element) => {
+          const rect = el.getBoundingClientRect()
+          if (rect.width < 2 && rect.height < 2) return false
+          const style = window.getComputedStyle(el)
+          if (style.visibility === 'hidden' || style.display === 'none') return false
+          if (Number(style.opacity) < 0.05) return false
+          return true
+        }
+        return nodes.filter((el) => isVisible(el)).length
+      })
+    expect(visibleLoadPanels).toBe(0)
+  })
+
   test('clientes — columna Activo usa tag profesional cuando es true', async ({ page }) => {
     test.setTimeout(90_000)
     await mockMaestrosAdminApis(page, {

@@ -66,6 +66,141 @@ Este archivo **no sustituye** SPEC, HU ni TR: es la **entrada** del circuito de 
 | 18 | 15/11/2026 | **Pendiente** | Alineación GEN-13 (chrome `ProcessPageLayout` + i18n SDK) — auditoría cableado vs Partes referencia operativa · [CC #18](#control-de-calidad-18) |
 | 19 | 28/11/2026 | **Finalizado · F1/F/I** | **MOBILE FLUTTER** — filtros de escritura en listboxes de carga de partes + asistente/tipo de tarea en detalle de Consulta detallada · [PIAPARTES-87](https://paqsystems.atlassian.net/browse/PIAPARTES-87) · [D-VERIFICACION](../04-tareas/updates/100-SistemaPartes/D-VERIFICACION-CC-PQ-19-2026-11-28.md) |
 | 20 | 10/12/2026 | **Finalizado · F1/F** | UI profesional — «Cargando…» colgado (LoadPanel) + booleanos de grilla en tilde DX (Asistentes/maestros Partes) · pin `@paqsuite/react-core` **2.4.30-beta.37** · [D-VERIFICACION](../04-tareas/updates/100-SistemaPartes/D-VERIFICACION-CC-PQ-20-2026-12-12-ui-profesional-grilla-loading-boolean.md) · [CC #20](#control-de-calidad-20) |
+| 21 | 12/12/2026 | **A Programar** | UI principal — cableado SDK shell (`ShellEmpresaChip`, menú `activeRouteName`, i18n marca/pie sidebar); humo manual pendiente · [CC #21](#control-de-calidad-21) |
+
+---
+
+## Control de Calidad #21
+
+### Referencia del control
+
+| Campo | Valor |
+|-------|--------|
+| **Fecha** | 12/12/2026 |
+| **Responsable** | Pablo Quarracino (PQ) |
+| **Estado** | **A Programar** (implementación host D 12/12/2026; pendiente G → F1 humo) |
+| **Origen** | Continuación adopción **UI profesional** en Partes tras CC #20: el **chrome principal** (panel superior, menú lateral, pie, transiciones/estados del árbol) debe obedecer al SDK (`ShellLayout` + `MenuSidebar` + `shell.css` / `paq.css`), no a markup/CSS host ni al piloto PedidosWeb copiado |
+| **Producto** | PaqSuite Partes de Atención (host MONO) |
+| **Competencia** | **Partes (host)** — props de `ShellLayout`, wrapper `PartesMenuSidebar`, footer, slots de header, `applyPartesAppearance`; **Framework** solo si el pin vigente no expone markup/clases UI prof. en shell o menú (corregir una vez en `@paqsuite/react-core`) |
+| **GEN / SoT** | GEN-01 (`ShellLayout`, layouts) · GEN-07 (`MenuSidebar`, `useMenuPresentation`) · GEN-19 (shell A1, `applyPsAppearance`, tokens `--pq-shell-*` / `--ps-*`) · regla **46** (contrato footer) · regla **42** (menú `t` + `locale` + `labelKey`) · regla **47** (CSS SDK vs host) · [adopcion-ui-profesional-apariencias.md](../../prompts/adopcion-ui-profesional-apariencias.md) · Framework [adopcion-ui-profesional.md](https://github.com/paqsystems/PaqSuite-IA-FRAMEWORK/blob/develop/docs/06-operacion/adopcion-ui-profesional.md) · [normas UI prof.](https://github.com/paqsystems/PaqSuite-IA-FRAMEWORK/blob/develop/docs/02-producto/ui-professional/00-normas-confeccion-ui-profesional.md) §shell |
+| **Pin de referencia** | `@paqsuite/react-core` **2.4.30-beta.37** (misma oleada que CC #20); ritual bump regla **43** si el fix requiere SDK posterior |
+| **Host de comparación** | PedidosWeb — `ShellPage`, `main.tsx`, `apply*Appearance` (sin `*ShellMenuFix.css`) |
+| **Relación CC #20** | LoadPanel residual en menú/grilla es **ortogonal** pero el humo de shell debe repetirse aquí: menú usable, sin overlays fantasma, con estados visuales coherentes |
+| **Comando G (futuro)** | `Corrige los errores del CC #21 cableado shell UI principal SDK de PQ` |
+
+### Resumen del hito
+
+Auditar y cerrar por SDD el **cableado del UI principal autenticado** para que topbar, sidebar, área de proceso y footer se rendericen con el **markup y CSS del SDK** (clases `ps-app`, `ps-top`, `pqShell*`, `paqMenuSidebar`, tokens `--ps-*` / `--pq-menu-*`), con **una sola** función de apariencia (`applyPartesAppearance` → `applyPsAppearance`) y **sin** hojas «fix» ni forks de shell/menú en el host.
+
+El objetivo no es rediseñar producto: es **alinear slots y estilos** a GEN-19/GEN-07 y eliminar desvíos visibles (colores stock, tipografía Segoe, menú sin hover/selección profesional, footer desalineado, header apretado o sin chip de empresa cuando el prototipo lo prevé).
+
+### Alcance funcional (qué revisar)
+
+#### 1) Bootstrap CSS y apariencia (prerrequisito del shell)
+
+| Ítem | MUST | Evidencia / archivo host |
+|------|------|---------------------------|
+| Orden de imports | `paq.css` → `auth.css` → `shell.css` antes del CSS de dominio | `frontend/src/main.tsx` |
+| Apariencia única | `applyPartesAppearance` en boot, sesión, cambio de empresa y preview ABM empresas; `data-ps-theme` + `data-ps-density` en documento | `devExtremeThemeSwitcher.ts`, `ThemeProvider`, `ShellPage`, `EmpresasAdminPage` |
+| Sin camino paralelo | No `themes.current` / `<link dx-theme>` manual ni `applyShellTokens` desde el host | Misma carpeta `theme/` |
+| Tokens visibles | Humo: misma paleta en header, sidebar y fondo de página tras login sin recarga | Manual 2+ apariencias (`paqsuite.*` claro/oscuro) |
+
+#### 2) Panel superior (`ShellLayout` — header / topbar)
+
+| Ítem | MUST | Notas |
+|------|------|-------|
+| Layout SDK | Usar `ShellLayout` exportado; raíz con `ps-app` / `data-testid="shellLayout"` | `ShellPage.tsx` |
+| Marca | Título de producto vía i18n (`product.title` / branding), no literal ES fijo en `<strong>` sin traducción | `appProductBranding`, `productI18n` |
+| Toggle menú | `sidebarVisible` + `onToggleSidebarVisible` enlazados a `useMenuPresentation`; en móvil drawer `pqShellMenuOpen` | No segundo botón menú fuera del SDK |
+| Slots opcionales UI prof. | Evaluar adopción de `navigationCrumb`, `headerToolbarSlot`, `empresaSlot` según prototipo y PedidosWeb (chip empresa MONO: código + nombre visible) | Evitar `style={{ display:'flex'…}}` permanente si el SDK expone clases `ps-top-right` |
+| Idioma | `LanguageSelector` en `languageSlot`; al cambiar locale → `syncDevExtremeLocale` + menú con mismo `locale`/`t` | Regla **42** |
+| Avatar | `UserAvatarMenu` GEN-08; sin toggle `openInNewTab` en native | Ya cableado; verificar labels i18n |
+| Acciones host legítimas | Perfil Partes (`PartesProfilePanel`) y config mobile como hijos de slots SDK, sin romper alturas `--ps-row-h` / `--ps-ctrl-h` | Botón perfil: preferir patrón toolbar SDK si el pin lo documenta |
+
+#### 3) Panel lateral izquierdo (`MenuSidebar` vía `PartesMenuSidebar`)
+
+| Ítem | MUST | Notas |
+|------|------|-------|
+| Export GEN-07 | `MenuSidebar` con `accessToken`, `platform`, `presentation`, `locale`, `t`, `labels` (`menuSidebarLabelsFromT`), `onItemsLoaded`, `onNavigate` | `PartesMenuSidebar.tsx` — wrapper **solo** dominio (`transformItems`, filtros cliente/supervisor/mobile) |
+| Efectos de menú | Hover, foco, nodo seleccionado, expand/colapse de agrupadores y animación drawer móvil definidos por **`shell.css` + árbol DX del SDK** | **Prohibido** `pedidosWebShellMenuFix.css`, overrides `.dx-treeview-*` / `.paqMenuSidebar` en `index.css` o CSS nuevo multi-host |
+| Búsqueda y toolbar del árbol | Labels traducidos (`menu.search`, empty, retry, load error) desde `t('menu.*')` — no `defaultMenuSidebarBrandLabels` en ES | `shellI18n.ts` |
+| Marca en sidebar | Si el pin exporta `MenuSidebarBrand` / slots de marca, alinear texto y densidad al prototipo; no duplicar logo en host | Diff PedidosWeb |
+| Navegación web | `openInNewTab` coherente entre `UserAvatarMenu` y `openShellProcess` / `MenuSidebar.openInNewTab` | Hoy `openInNewTab={false}` en sidebar y lógica en `onNavigate` — documentar patrón acordado en TR |
+| Carga menú | Sin LoadPanel colgado sobre el aside (ver CA-PQ-21-06 y CC #20) | |
+
+#### 4) Panel inferior (footer — contrato regla **46**)
+
+| Ítem | MUST | Notas |
+|------|------|-------|
+| Render único | Footer solo vía `ShellLayout`; **no** `ShellFooter` ni markup paralelo en host | |
+| Semántica campos | `empresa` = **código tenant** (`X-Paq-Cliente` / `resolvePlatformCliente()`); `cliente` = **nombre visible** de instalación/empresa activa — **distintos** | `ShellPage` footer props |
+| Sesión y versión | `user`, `sessionLabel`, `version`, `brandLabel` vía i18n (`shell.*`) en **5 locales** | `common.json` |
+| Estilo | Tipografía cuerpo `--ps-font-body`, colores `--ps-muted` / tokens footer del SDK | Sin hex en reglas que alcancen `.pqShellFooter` |
+
+#### 5) Área de proceso (superficie detrás del chrome)
+
+| Ítem | MUST | Notas |
+|------|------|-------|
+| Contenedor | `main` con clase shell SDK (`pqShellMain`); hijos de ruta usan `ProcessPageLayout` donde aplique GEN-01 | Regla **44** — sin CSS host en fondo grilla |
+| Tipografía bloques host | Wrappers de dominio fuera de `.dx-widget` declaran `--ps-font-body` (regla **47**) | Dashboard kardex, paneles Partes |
+
+### Defectos / desvíos a cerrar (checklist de auditoría)
+
+Registrar en Parte G cuáles aplican tras humo; no asumir todos sin evidencia:
+
+1. **Header** con fondo/tipografía stock DevExtreme o Segoe UI en título/migas por falta de `paq.css` o `applyPsAppearance` post-login.
+2. **Sidebar** con colores de selección/hover del tema genérico DX en lugar de tokens `--pq-menu-*` / estilos `paqMenuSidebar`.
+3. **Footer** con instalación duplicada (`empresa` y `cliente` iguales) o orden visual distinto al prototipo (`empresa · cliente` + sesión + versión).
+4. **Colapso lateral** en desktop que no reduce el aside o deja hueco blanco (clase `pqShellSidebarCollapsed` no aplicada o CSS host interferente).
+5. **Drawer móvil** (≤767px): overlay/backdrop o cierre al navegar no coincide con SDK (`pqShellMenuOpen`).
+6. **Inline styles** en `languageSlot` / `avatarSlot` que impiden densidad `--ps-pad` / alineación vertical del prototipo.
+7. **Ausencia de `empresaSlot`** cuando el diseño UI prof. exige chip de empresa en topbar (comparar PedidosWeb y normas §shell).
+8. Cualquier **archivo CSS host** que toque `.pqShell`, `.paqMenuSidebar`, `.dx-treeview-item` para «arreglar» menú — migrar fix a Framework o eliminar.
+
+### Alcance por repo
+
+| Repo | Qué hace |
+|------|----------|
+| **PaqSuite-IA-Partes-Atencion** | SPEC/HU/TR-update CC #21; ajustar `ShellPage`, slots, footer, i18n shell, eliminar CSS/deuda menú; smoke + tests wiring (`ShellPage`, `PartesMenuSidebar`, theme); **sin** copiar CSS del Framework |
+| **PaqSuite-IA-FRAMEWORK** | Solo si auditoría demuestra bug o gap de export en `ShellLayout` / `MenuSidebar` / `shell.css` para UI prof.; bump pin documentado |
+
+### Criterios de aceptación (humo)
+
+- [ ] **CA-PQ-21-01** Tras login (sin recarga), topbar + sidebar + footer comparten la **misma paleta** en al menos dos apariencias `paqsuite.*` (una clara, una oscura).
+- [ ] **CA-PQ-21-02** El árbol de menú muestra **hover y selección** visibles acordes al prototipo; agrupadores expanden/colapsan sin perder estilo al cambiar idioma (ES → EN/FR).
+- [ ] **CA-PQ-21-03** Footer: `shellFooterEmpresa` = código tenant; `shellFooterCliente` = nombre de empresa activa; no duplicados; textos traducidos.
+- [ ] **CA-PQ-21-04** Toggle hamburger: en desktop colapsa sidebar; en viewport móvil abre/cierra drawer sin dejar scroll bloqueado permanentemente.
+- [ ] **CA-PQ-21-05** Cambio de empresa o tema desde ABM empresas actualiza shell **sin** reload y sin perder efectos de menú.
+- [ ] **CA-PQ-21-06** Ningún LoadPanel «Cargando…» residual sobre sidebar o topbar tras carga OK del menú (alineado a CC #20).
+- [ ] **CA-PQ-21-07** Inspección DOM: raíz shell con clases SDK (`ps-app`, `pqShell`…); **no** dependencia de hoja tipo `*ShellMenuFix*` en el host.
+- [x] **CA-PQ-21-08** Tests FE actualizados o añadidos para footer props y wiring mínimo de `ShellLayout` (empresa/cliente distintos). → `gen21ShellHostWiring.test.ts` + `shellI18n.test.ts`
+
+### Avance implementación (12/12/2026, sin Parte G formal aún)
+
+| Cambio | Archivo |
+|--------|---------|
+| `ShellEmpresaChip` en topbar; marca `pqShellBrandTitle`; slots sin `style` inline | `frontend/src/features/auth/ShellPage.tsx` |
+| `activeRouteName` + `storageAppId="partes"` + `userId` | `PartesMenuSidebar.tsx` |
+| Labels GEN-07 marca/pie sidebar + rail | `shellI18n.ts`, `locales/*/common.json` (5 idiomas) |
+| Tests wiring CC #21 | `gen21ShellHostWiring.test.ts` |
+
+Pendiente humo manual CA-PQ-21-01…07 y volcado **Parte G** (SPEC/HU/TR-update).
+
+### Fuera de alcance
+
+- Rediseño de ítems de menú, permisos o seed `pq_menus` (salvo claves `labelKey` faltantes detectadas en humo — derivar a regla **42** en otro ítem).
+- Mobile Flutter / Capacitor (salvo regresión no buscada en `html.pq-native-app`).
+- Superficie grilla/pivot (CC #20 y regla **44**).
+- GEN-13 chrome de tareas programadas (CC #18).
+- Copiar `pedidosWebShellMenuFix.css`, `shellLayout.css` o `paqsuite-framework.css` al repo Partes.
+
+### Derivación SDD (pendiente Parte G)
+
+| Artefacto | Ruta (a crear en G) |
+|-----------|---------------------|
+| SPEC-update | `docs/05-open-spec/updates/100-SistemaPartes/SPEC-002-update-cc-pq-21-…-shell-ui-profesional-sdk.md` |
+| HU-update | `docs/03-historias-usuario/updates/100-SistemaPartes/HU-002-update-cc-pq-21-…` |
+| TR-update | `docs/04-tareas/updates/100-SistemaPartes/TR-002-update-cc-pq-21-…` |
 
 ---
 

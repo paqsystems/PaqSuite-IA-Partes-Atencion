@@ -85,6 +85,8 @@ type PartesMenuSidebarProps = {
   /** GEN-08: misma preferencia que `UserAvatarMenu` (web). */
   openInNewTab?: boolean
   onItemsLoaded?: (items: MenuNode[]) => void
+  activeRouteName?: string | null
+  userId?: number | null
 }
 
 export function transformPartesMenuItems(
@@ -115,6 +117,8 @@ export function PartesMenuSidebar({
   onNavigate,
   openInNewTab = false,
   onItemsLoaded,
+  activeRouteName,
+  userId,
 }: PartesMenuSidebarProps) {
   const session = getAuthSession()
   const hideMaestros = session?.partes?.tipoFuncional === 'cliente'
@@ -135,10 +139,13 @@ export function PartesMenuSidebar({
       platform={platform}
       className={className}
       accessToken={getAuthToken()}
+      storageAppId="partes"
+      userId={userId}
       presentation={presentation}
       locale={locale}
       t={menuTranslate}
       transformItems={transformItems}
+      activeRouteName={activeRouteName}
       onItemsLoaded={onItemsLoaded}
       onNavigate={onNavigate}
       openInNewTab={openInNewTab}
