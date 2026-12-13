@@ -1,8 +1,9 @@
 import { useCallback, useEffect, useState } from 'react'
 import { ProcessPageLayout } from '@paqsuite/react-core'
 import { PartesProcessDataGrid } from '../../../shared/grid/PartesProcessDataGrid'
+import { partesDefaultPageSizes } from '../../../shared/grid/partesDefaultPageSizes'
 import { useRemoteGridLoading } from '../../../shared/grid/useRemoteGridLoading'
-import { Column, Paging, Pager } from 'devextreme-react/data-grid'
+import { Column } from 'devextreme-react/data-grid'
 import Button from 'devextreme-react/button'
 import SelectBox from 'devextreme-react/select-box'
 import { Popup } from 'devextreme-react/popup'
@@ -137,9 +138,8 @@ export function ClienteTiposTareaPage() {
           onCreate={openCreate}
           createHint={t('partes.common.agregar')}
           createTestId="partesMaestrosAsignacionesAdd"
+          pageSizes={partesDefaultPageSizes}
         >
-          <Paging defaultPageSize={20} />
-          <Pager visible showPageSizeSelector />
           <Column dataField="clienteCode" caption={t('partes.informe.filtro.cliente')} />
           <Column dataField="clienteNombre" caption={t('partes.maestros.field.nombreCliente')} />
           <Column dataField="tipoTareaCode" caption={t('partes.maestros.field.tipoTareaCorto')} />

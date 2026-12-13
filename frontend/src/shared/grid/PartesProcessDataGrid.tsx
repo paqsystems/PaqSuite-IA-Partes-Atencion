@@ -7,9 +7,10 @@ import { PartesLoadingOverlay } from '../ui/PartesLoadingOverlay'
 export type PartesProcessDataGridProps = ComponentProps<typeof ProcessDataGrid>
 
 /**
- * Grilla de proceso Partes (CC PQ #20):
+ * Grilla de proceso Partes (CC PQ #20 / CC PQ #22):
  * - Overlay propio que desmonta LoadPanel al terminar (no el del SDK con visible=false).
  * - LoadPanel nativo del DataGrid desactivado (remoto).
+ * - Paging/pager: solo vía props `pageSizes` del SDK; prohibido `<Paging>` / `<Pager>` como hijos.
  */
 export const PartesProcessDataGrid = forwardRef<DataGridRef, PartesProcessDataGridProps>(
   function PartesProcessDataGrid(
