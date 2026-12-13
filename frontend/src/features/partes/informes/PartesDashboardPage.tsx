@@ -1,7 +1,7 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react'
 import Button from 'devextreme-react/button'
 import DateBox from 'devextreme-react/date-box'
-import { Column, Paging, Pager } from 'devextreme-react/data-grid'
+import { Column } from 'devextreme-react/data-grid'
 import { useTranslation } from 'react-i18next'
 import { Link } from 'react-router-dom'
 import {
@@ -11,6 +11,7 @@ import {
   ProcessPageLayout,
 } from '@paqsuite/react-core'
 import { PartesProcessDataGrid } from '../../../shared/grid/PartesProcessDataGrid'
+import { partesDefaultPageSizes } from '../../../shared/grid/partesDefaultPageSizes'
 import { useRemoteGridLoading } from '../../../shared/grid/useRemoteGridLoading'
 import { getAuthToken } from '../../auth/authSessionStore'
 import { useProcessMenuTitle } from '../../auth/useProcessMenuTitle'
@@ -244,9 +245,8 @@ export function PartesDashboardPage() {
         gridId="dashboardTop"
         accessToken={getAuthToken()}
         platform={buildAuthPlatformHeaders()}
+        pageSizes={partesDefaultPageSizes}
       >
-        <Paging defaultPageSize={20} />
-        <Pager visible showPageSizeSelector />
         <Column dataField="codigo" caption={t('dashboard.colCodigo')} />
         <Column dataField="descripcion" caption={t('dashboard.colCliente')} />
         <Column

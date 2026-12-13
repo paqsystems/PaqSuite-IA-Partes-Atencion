@@ -16,6 +16,7 @@ const files = [
   'useGridLayouts.ts',
   'ProcessDataGrid.tsx',
   'GridLayoutsToolbarControls.tsx',
+  'gridLayoutsClient.ts',
 ]
 
 const frameworkGridDir = path.resolve(

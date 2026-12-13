@@ -75,6 +75,47 @@ function normalizeLayoutStateJson(state: unknown): unknown | null {
   return state;
 }
 
+function hasUsableLayoutState(state: unknown): boolean {
+  const normalized = normalizeLayoutStateJson(state);
+  if (normalized == null) {
+    return false;
+  }
+  if (typeof normalized !== 'object') {
+    return true;
+  }
+  return Object.keys(normalized as object).length > 0;
+}
+
+async function resolveActiveLayoutForApply(
+  proceso: string,
+  gridId: string,
+  layoutId: number | null,
+  putResult: { layoutId?: number | null; stateJson?: unknown },
+  requestOptions: ReturnType<typeof authOptions>
+): Promise<{ layoutId: number | null; stateJson: unknown | null } | null> {
+  if (layoutId === null) {
+    return { layoutId: null, stateJson: null };
+  }
+  if (hasUsableLayoutState(putResult.stateJson)) {
+    return {
+      layoutId: putResult.layoutId ?? layoutId,
+      stateJson: normalizeLayoutStateJson(putResult.stateJson),
+    };
+  }
+  const refetch = await getActiveGridLayout(proceso, gridId, requestOptions);
+  if (refetch.kind !== 'ok') {
+    return null;
+  }
+  const active = refetch.envelope.resultado;
+  if (!hasUsableLayoutState(active.stateJson)) {
+    return null;
+  }
+  return {
+    layoutId: active.layoutId ?? layoutId,
+    stateJson: normalizeLayoutStateJson(active.stateJson),
+  };
+}
+
 function toSelectItem(
   layout: GridLayoutListItem,
   ownerSuffix: string
@@ -175,8 +216,18 @@ export function useGridLayouts({
         const active = activeResult.envelope.resultado;
         if (active.layoutId != null) {
           setSelectedValue(String(active.layoutId));
-          const normalizedState = normalizeLayoutStateJson(active.stateJson);
-          applyStateRef.current(normalizedState ?? {});
+          const resolved = await resolveActiveLayoutForApply(
+            proceso,
+            gridId,
+            active.layoutId,
+            active,
+            requestOptions
+          );
+          if (resolved?.stateJson != null) {
+            applyStateRef.current(resolved.stateJson);
+          } else {
+            setErrorMessage('layouts.error');
+          }
         } else {
           setSelectedValue(GRID_LAYOUT_ORIGINAL_VALUE);
           applyStateRef.current(null);
@@ -213,15 +264,24 @@ export function useGridLayouts({
           setErrorMessage('layouts.error');
           return;
         }
-        const active = putResult.envelope.resultado;
+        const resolved = await resolveActiveLayoutForApply(
+          proceso,
+          gridId,
+          layoutId,
+          putResult.envelope.resultado,
+          requestOptions
+        );
         if (layoutId == null) {
           setSelectedValue(GRID_LAYOUT_ORIGINAL_VALUE);
           applyStateRef.current(null);
           return;
         }
-        setSelectedValue(String(active.layoutId ?? layoutId));
-        const normalizedState = normalizeLayoutStateJson(active.stateJson);
-        applyStateRef.current(normalizedState ?? {});
+        if (resolved?.stateJson == null) {
+          setErrorMessage('layouts.error');
+          return;
+        }
+        setSelectedValue(String(resolved.layoutId ?? layoutId));
+        applyStateRef.current(resolved.stateJson);
       } catch (error: unknown) {
         setErrorMessage(error instanceof Error ? error.message : 'layouts.error');
       } finally {

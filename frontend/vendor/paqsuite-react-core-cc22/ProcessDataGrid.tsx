@@ -454,6 +454,11 @@ export function ProcessDataGrid({
       }).catch((error: unknown) => {
         const message = error instanceof Error ? error.message : 'gridExportFailed';
         console.error('[gridExport]', message);
+        if (typeof window !== 'undefined') {
+          window.dispatchEvent(
+            new CustomEvent('paq-grid-export-error', { detail: { message } })
+          );
+        }
       });
     },
     [canExport, exportProceso]

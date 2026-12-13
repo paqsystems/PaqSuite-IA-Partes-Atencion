@@ -58,6 +58,8 @@ final class ApiV1GridLayoutsTest extends TestCase
             'gridId' => 'cargaDiaria',
             'layoutId' => $layoutId,
         ], $this->tenantHeaders());
-        $apply->assertOk()->assertJsonPath('resultado.layoutId', $layoutId);
+        $apply->assertOk()
+            ->assertJsonPath('resultado.layoutId', $layoutId)
+            ->assertJsonPath('resultado.stateJson.columns.0', 'fecha');
     }
 }

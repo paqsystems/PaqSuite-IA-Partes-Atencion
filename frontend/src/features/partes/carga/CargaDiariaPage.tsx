@@ -1,5 +1,6 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react'
 import { PartesProcessDataGrid } from '../../../shared/grid/PartesProcessDataGrid'
+import { partesDefaultPageSizes } from '../../../shared/grid/partesDefaultPageSizes'
 import { useRemoteGridLoading } from '../../../shared/grid/useRemoteGridLoading'
 import {
   ProcessPageLayout,
@@ -11,7 +12,7 @@ import {
   type SmartCaptureThreadMessage,
 } from '@paqsuite/react-core'
 import type { ExcelImportCompletePayload } from '@paqsuite/react-core'
-import { Column, Paging, Pager } from 'devextreme-react/data-grid'
+import { Column } from 'devextreme-react/data-grid'
 import Button from 'devextreme-react/button'
 import DateBox from 'devextreme-react/date-box'
 import SelectBox from 'devextreme-react/select-box'
@@ -531,9 +532,8 @@ export function CargaDiariaPage() {
           createHint={gridCaptions.nuevaTarea}
           createTestId="partesCargaAdd"
           defaultTotalItems={duracionSummaryItems}
+          pageSizes={partesDefaultPageSizes}
         >
-          <Paging defaultPageSize={20} />
-          <Pager visible showPageSizeSelector />
           <Column dataField="fecha" caption={gridCaptions.fecha} dataType="date" />
           {esSupervisor ? <Column dataField="usuarioCode" caption={gridCaptions.asistente} /> : null}
           <Column dataField="clienteNombre" caption={gridCaptions.cliente} />

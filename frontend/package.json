@@ -5,7 +5,7 @@
   "type": "module",
   "scripts": {
     "predev": "node scripts/gen-dx-theme-urls.mjs",
-    "prebuild": "node scripts/gen-dx-theme-urls.mjs",
+    "prebuild": "node scripts/gen-dx-theme-urls.mjs && node scripts/apply-react-core-cc22-patch.mjs",
     "dev": "vite",
     "dev:lab": "vite",
     "dev:e2e": "vite --port 3101 --strictPort",
