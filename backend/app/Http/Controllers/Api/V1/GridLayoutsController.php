@@ -8,6 +8,7 @@ use App\Models\PqGridLayoutLastUsed;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
+use Illuminate\Support\Facades\Schema;
 use Illuminate\Support\Facades\Validator;
 use PaqSuite\LaravelCore\Http\Responses\ApiResponse;
 use PaqSuite\LaravelCore\Http\Responses\PaqSuiteEnvelopeCatalog;
@@ -141,14 +142,13 @@ final class GridLayoutsController extends Controller
             );
         }
 
-        $layout = PqGridLayout::query()->create([
-            'user_id' => $userId,
-            'proceso' => $proceso,
-            'grid_id' => $gridId,
-            'layout_name' => $layoutName,
-            'state_json' => json_encode($request->input('stateJson')),
-            'is_system' => false,
-        ]);
+        $layout = PqGridLayout::query()->create($this->layoutCreateAttributes(
+            $userId,
+            $proceso,
+            $gridId,
+            $layoutName,
+            json_encode($request->input('stateJson'))
+        ));
 
         PqGridLayoutLastUsed::query()->updateOrCreate(
             ['user_id' => $userId, 'proceso' => $proceso, 'grid_id' => $gridId],
@@ -171,7 +171,7 @@ final class GridLayoutsController extends Controller
         }
 
         $userId = (int) Auth::id();
-        if ((int) $layout->user_id !== $userId) {
+        if ($layout->ownerUserId() !== $userId) {
             return ApiResponse::errorFromCatalog(PaqSuiteEnvelopeCatalog::AUTH_FORBIDDEN);
         }
 
@@ -210,7 +210,7 @@ final class GridLayoutsController extends Controller
         }
 
         $userId = (int) Auth::id();
-        if ((int) $layout->user_id !== $userId) {
+        if ($layout->ownerUserId() !== $userId) {
             return ApiResponse::errorFromCatalog(PaqSuiteEnvelopeCatalog::AUTH_FORBIDDEN);
         }
 
@@ -281,6 +281,32 @@ final class GridLayoutsController extends Controller
         return ApiResponse::success($this->mapItem($layout, true));
     }
 
+    /**
+     * @return array<string, mixed>
+     */
+    private function layoutCreateAttributes(
+        int $userId,
+        string $proceso,
+        string $gridId,
+        string $layoutName,
+        string $stateJsonEncoded
+    ): array {
+        $attributes = [
+            'user_id' => $userId,
+            'proceso' => $proceso,
+            'grid_id' => $gridId,
+            'layout_name' => $layoutName,
+            'state_json' => $stateJsonEncoded,
+            'is_system' => false,
+        ];
+
+        if (Schema::hasColumn('pq_grid_layouts', 'created_by_user_id')) {
+            $attributes['created_by_user_id'] = $userId;
+        }
+
+        return $attributes;
+    }
+
     private function disabledResponse(): ?JsonResponse
     {
         if (config('paqsuite.gridLayoutsEnabled') === false) {
@@ -313,7 +339,7 @@ final class GridLayoutsController extends Controller
             'id' => $layout->id,
             'layoutName' => (string) $layout->layout_name,
             'isSystem' => (bool) $layout->is_system,
-            'isOwner' => (int) $layout->user_id === $viewerUserId,
+            'isOwner' => $layout->ownerUserId() === $viewerUserId,
         ];
 
         if ($withState) {
