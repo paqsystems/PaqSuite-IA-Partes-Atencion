@@ -1,5 +1,5 @@
 import { useCallback, useEffect, useMemo, useState, type ReactNode } from 'react'
-import { Column, Paging, Pager, Selection } from 'devextreme-react/data-grid'
+import { Column, Selection } from 'devextreme-react/data-grid'
 import Button from 'devextreme-react/button'
 import DateBox from 'devextreme-react/date-box'
 import SelectBox from 'devextreme-react/select-box'
@@ -11,6 +11,7 @@ import {
   ProcessPageLayout,
 } from '@paqsuite/react-core'
 import { PartesProcessDataGrid } from '../../../shared/grid/PartesProcessDataGrid'
+import { partesDefaultPageSizes } from '../../../shared/grid/partesDefaultPageSizes'
 import { useRemoteGridLoading } from '../../../shared/grid/useRemoteGridLoading'
 import { getAuthSession, getAuthToken } from '../../auth/authSessionStore'
 import { buildAuthPlatformHeaders } from '../../auth/platformContext'
@@ -298,10 +299,9 @@ function ConsultaDetalladaWebPage() {
           toolbarLeading={toolbarLeading}
           selectedRowKeys={selectedTareaIds}
           onSelectionChanged={onConsultaDetalladaSelectionChanged}
+          pageSizes={partesDefaultPageSizes}
         >
           <Selection mode="multiple" showCheckBoxesMode="always" selectAllMode="allPages" />
-          <Paging defaultPageSize={20} />
-          <Pager visible showPageSizeSelector />
           <Column dataField="fecha" caption={t('partes.informe.field.fecha')} dataType="date" />
           <Column dataField="diaSemana" caption={t('partes.informe.field.diaSemana')} />
           <Column dataField="usuarioCode" caption={t('partes.informe.field.usuarioCode')} />
@@ -602,9 +602,8 @@ export function ConsultasAgrupadasPage() {
             totalMinutos: durationSummaryFormatter,
           }}
           toolbarLeading={toolbarLeading}
+          pageSizes={partesDefaultPageSizes}
         >
-          <Paging defaultPageSize={20} />
-          <Pager visible showPageSizeSelector />
           <Column dataField="ejeCodigo" caption={t('partes.informe.field.ejeCodigo')} />
           <Column dataField="ejeDescripcion" caption={t('partes.informe.field.ejeDescripcion')} />
           <Column dataField="erpCliente" caption={t('partes.informe.field.erpCliente')} />

@@ -1,5 +1,5 @@
 import { useCallback, useEffect, useMemo, useState, type ReactNode } from 'react'
-import { Column, Paging, Pager, Selection } from 'devextreme-react/data-grid'
+import { Column, Selection } from 'devextreme-react/data-grid'
 import Button from 'devextreme-react/button'
 import DateBox from 'devextreme-react/date-box'
 import SelectBox from 'devextreme-react/select-box'
@@ -14,6 +14,7 @@ import {
   ProcessPageLayout,
 } from '@paqsuite/react-core'
 import { PartesProcessDataGrid } from '../../../shared/grid/PartesProcessDataGrid'
+import { partesPaqueteHorasPageSizes } from '../../../shared/grid/partesDefaultPageSizes'
 import { useRemoteGridLoading } from '../../../shared/grid/useRemoteGridLoading'
 import { getAuthSession, getAuthToken } from '../../auth/authSessionStore'
 import { buildAuthPlatformHeaders } from '../../auth/platformContext'
@@ -324,6 +325,7 @@ export function PaqueteHorasPage() {
           toolbarLeading={toolbarLeading}
           selectedRowKeys={selectedTareaIds}
           onSelectionChanged={onPaqueteHorasSelectionChanged}
+          pageSizes={partesPaqueteHorasPageSizes}
         >
           <Selection
             mode="multiple"
@@ -331,8 +333,6 @@ export function PaqueteHorasPage() {
             selectAllMode="allPages"
             allowSelectAll
           />
-          <Paging defaultPageSize={50} />
-          <Pager visible showPageSizeSelector />
           <Column dataField="fecha" caption={t('partes.informe.field.fecha')} dataType="date" />
           <Column dataField="diaSemana" caption={t('partes.informe.field.diaSemana')} />
           <Column dataField="usuarioCode" caption={t('partes.informe.field.usuarioCode')} />

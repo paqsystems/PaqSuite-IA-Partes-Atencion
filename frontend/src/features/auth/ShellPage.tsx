@@ -14,6 +14,7 @@ import {
   normalizeLocale,
   syncDevExtremeLocale,
   useMenuPresentation,
+  useEmpresaAppearanceBridge,
   type LocaleCode,
   type MenuNode,
   type PaqSuiteEnvelope,
@@ -84,6 +85,7 @@ export function AuthenticatedShell() {
   const [llmPreferencesVisible, setLlmPreferencesVisible] = useState(false)
   const [menuItems, setMenuItems] = useState<MenuNode[]>([])
   const menuPresentation = useMenuPresentation(session?.user.id ?? null, 'partes')
+  const appearanceBridge = useEmpresaAppearanceBridge()
   const productCatalog = productI18nCatalogs[locale]
   const appT: AppTranslateFn = useMemo(
     () => createAppTranslator(locale, productCatalog),
@@ -123,6 +125,12 @@ export function AuthenticatedShell() {
     return match?.nombreEmpresa ?? session?.empresas[0]?.nombreEmpresa ?? '—'
   }, [session])
   const cliente = resolvePlatformCliente()
+  const empresaChipLabel = useMemo(() => {
+    if (cliente && empresaNombre !== '—') {
+      return `${cliente} · ${empresaNombre}`
+    }
+    return empresaNombre
+  }, [cliente, empresaNombre])
 
   const showChangeEmpresa =
     session?.tenancy === 'multi' && (session?.empresas?.length ?? 0) > 1
@@ -170,8 +178,8 @@ export function AuthenticatedShell() {
     if (!committedThemeKey) {
       return
     }
-    void applyPartesAppearance(committedThemeKey)
-  }, [committedThemeKey])
+    appearanceBridge.applyCommitted(committedThemeKey)
+  }, [appearanceBridge, committedThemeKey])
 
   async function handleLocaleChange(next: LocaleCode) {
     setLocale(next)
@@ -214,7 +222,7 @@ export function AuthenticatedShell() {
         onToggleSidebarVisible={menuPresentation.toggleSidebarVisible}
         empresaSlot={
           <ShellEmpresaChip
-            label={empresaNombre}
+            label={empresaChipLabel}
             hint={t('shell.empresaChipHint')}
             onClick={
               showChangeEmpresa ? () => navigate('/select-empresa') : undefined
@@ -403,7 +411,7 @@ export function SelectEmpresaPage() {
               const companyId = Number(id)
               patchAuthSession({ activeCompanyId: companyId })
               const nextSession = getAuthSession()
-              void applyPartesAppearance(
+              appearanceBridge.applyCommitted(
                 getActiveEmpresaThemeFromSession({
                   activeCompanyId: companyId,
                   empresas: nextSession?.empresas ?? session?.empresas ?? [],

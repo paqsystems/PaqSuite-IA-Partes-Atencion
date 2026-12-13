@@ -8,7 +8,7 @@ param(
     [switch]$All,
     [switch]$SkipSqlSync,
     [int]$BackendPort = 8010,
-    [int]$FrontendPort = 3000,
+    [int]$FrontendPort = 3102,
     [string]$TenantCliente = 'DEV'
 )
 

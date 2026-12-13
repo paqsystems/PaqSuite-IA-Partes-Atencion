@@ -24,7 +24,12 @@ Write-Host "refresh-react-core-lock: registry $registry"
 npm config set '@paqsuite:registry' $registry
 npm config set "//${registryHost}/:_authToken" $token
 
-$reactCoreVersion = if ($env:PAQSUITE_REACT_CORE_VERSION) { $env:PAQSUITE_REACT_CORE_VERSION } else { '2.4.30-beta.20' }
+$pkgJsonPath = Join-Path (Get-Location) 'package.json'
+$pkgPin = (Get-Content -Raw $pkgJsonPath | ConvertFrom-Json).dependencies.'@paqsuite/react-core'
+$reactCoreVersion = if ($env:PAQSUITE_REACT_CORE_VERSION) { $env:PAQSUITE_REACT_CORE_VERSION } else { $pkgPin }
+if (-not $reactCoreVersion) {
+  throw 'No se encontró pin @paqsuite/react-core en frontend/package.json'
+}
 Write-Host "refresh-react-core-lock: npm install @paqsuite/react-core@${reactCoreVersion} …"
 npm install "@paqsuite/react-core@${reactCoreVersion}" --save-exact
 npm list @paqsuite/react-core

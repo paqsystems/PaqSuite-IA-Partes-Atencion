@@ -3,7 +3,7 @@ import CustomStore from 'devextreme/data/custom_store'
 import DataSource from 'devextreme/data/data_source'
 import type { LoadOptions } from 'devextreme/data'
 import { ProcessPageLayout } from '@paqsuite/react-core'
-import { Column, Paging, Pager, RemoteOperations } from 'devextreme-react/data-grid'
+import { Column, RemoteOperations } from 'devextreme-react/data-grid'
 import { PartesProcessDataGrid } from '../../../shared/grid/PartesProcessDataGrid'
 import type dxDataGrid from 'devextreme/ui/data_grid'
 import Button from 'devextreme-react/button'
@@ -254,8 +254,6 @@ export function MaestroCrudPage({
             grouping={false}
             summary={false}
           />
-          <Paging defaultPageSize={MAESTRO_PAGE_SIZE} />
-          <Pager visible showPageSizeSelector />
           {columns.map((column) => {
             const field = fields.find((item) => item.key === column.dataField)
             const dataType =

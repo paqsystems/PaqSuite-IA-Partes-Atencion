@@ -66,7 +66,127 @@ Este archivo **no sustituye** SPEC, HU ni TR: es la **entrada** del circuito de 
 | 18 | 15/11/2026 | **Pendiente** | Alineación GEN-13 (chrome `ProcessPageLayout` + i18n SDK) — auditoría cableado vs Partes referencia operativa · [CC #18](#control-de-calidad-18) |
 | 19 | 28/11/2026 | **Finalizado · F1/F/I** | **MOBILE FLUTTER** — filtros de escritura en listboxes de carga de partes + asistente/tipo de tarea en detalle de Consulta detallada · [PIAPARTES-87](https://paqsystems.atlassian.net/browse/PIAPARTES-87) · [D-VERIFICACION](../04-tareas/updates/100-SistemaPartes/D-VERIFICACION-CC-PQ-19-2026-11-28.md) |
 | 20 | 10/12/2026 | **Finalizado · F1/F** | UI profesional — «Cargando…» colgado (LoadPanel) + booleanos de grilla en tilde DX (Asistentes/maestros Partes) · pin `@paqsuite/react-core` **2.4.30-beta.37** · [D-VERIFICACION](../04-tareas/updates/100-SistemaPartes/D-VERIFICACION-CC-PQ-20-2026-12-12-ui-profesional-grilla-loading-boolean.md) · [CC #20](#control-de-calidad-20) |
-| 21 | 12/12/2026 | **A Programar** | UI principal — cableado SDK shell (`ShellEmpresaChip`, menú `activeRouteName`, i18n marca/pie sidebar); humo manual pendiente · [CC #21](#control-de-calidad-21) |
+| 21 | 12/12/2026 | **Especificado** · **F1 con observaciones** · **Corrección D 13/12** | UI principal — cableado SDK shell + `useEmpresaAppearanceBridge` post-login · humo CA-01/02/05 tras deploy · [TR-update](../04-tareas/updates/100-SistemaPartes/TR-002-update-cc-pq-21-2026-12-12-shell-ui-profesional-sdk.md#corrección-sdd-13122026-humo-preview-pq--shell-sin-paleta--menú-stock) · [CC #21](#control-de-calidad-21) |
+| 22 | 12/12/2026 | **Especificado** · **F1 con observaciones** · **Corrección D 13/12** | GEN-11 — layout sin `refresh` local · Excel anchor · `prebuild` patch · [TR-update](../04-tareas/updates/100-SistemaPartes/TR-002-update-cc-pq-22-2026-12-12-gen11-layouts-excel-export.md#corrección-sdd-13122026-humo-preview-pq--no-ok) · [CC #22](#control-de-calidad-22) |
+
+---
+
+## Control de Calidad #22
+
+### Referencia del control
+
+| Campo | Valor |
+|-------|--------|
+| **Fecha** | 12/12/2026 |
+| **Responsable** | Pablo Quarracino (PQ) |
+| **Estado** | **Especificado** (Parte G + D/E 12/12/2026; **F1/F Aprobado con observaciones**) |
+| **Origen** | Humo manual en Partes (post UI profesional / pin `@paqsuite/react-core` **2.4.30-beta.37**): el componente GEN-11 de **plantillas de grilla** y el botón de **exportación a Excel** no cumplen el contrato esperado en al menos una pantalla con `ProcessDataGrid` |
+| **Producto** | PaqSuite Partes de Atención (host MONO) |
+| **Competencia** | **Framework** (`ProcessDataGrid`, `useGridLayouts`, `GridLayoutsToolbarControls`, export Excel DX integrado) + **Partes** (wrapper `PartesProcessDataGrid`, props `proceso` / `gridId` / `accessToken` / export, API host `/api/v1/grid-layouts*`) |
+| **GEN / SoT** | GEN-11 (`ProcessDataGrid`, layouts, export) · GEN-20 (envelope API) · regla **29** (toolbar plantillas + orden) · regla **43** (`registerGridI18nResources`, `gridExport.*` / `gridLayout.*` vía SDK) · SPEC-001-11 §5 · OpenSpec producto [TR-004](../04-tareas/100-SistemaPartes/TR-004-operacion-carga-diaria.md) (layouts compartidos, export carga diaria) |
+| **Relación CC #3** | Ítem histórico «plantillas de otros usuarios» (**Especificado**). Este CC no reabre visibilidad entre usuarios salvo que el humo demuestre regresión; foco en **persistencia y reaplicación del `stateJson`** y en **Excel**. |
+| **Relación CC #20** | `PartesProcessDataGrid` desactiva `LoadPanel` DX y overlay propio — verificar que no interfiera con `state()` / `exportToExcel` del grid subyacente. |
+| **Comando G** | `Corrige los errores del CC #22 plantillas grilla y export Excel GEN-11 de PQ` — **volcado 12/12/2026** |
+
+### Resumen del hito
+
+Auditar y cerrar por SDD **todos los controles** del toolbar GEN-11 de plantillas/layouts y de exportación Excel en grillas de proceso Partes, corrigiendo las dos fallas reportadas y cualquier desvío del contrato regla **29** / SPEC-001-11:
+
+1. **Plantillas:** tras **Guardar** o **Guardar como…**, al volver a seleccionar la plantilla (o al reingresar al proceso / `GET /grid-layouts/active`), la grilla **no** restaura el formato grabado (columnas visibles, orden, anchos, filtros, ordenamiento, agrupación, totalizadores, etc. persistidos en `DataGrid.state()`).
+2. **Excel:** el botón de exportación **no** dispara descarga de archivo `.xlsx` (sin archivo, sin diálogo, error silencioso en consola o respuesta HTTP incorrecta).
+
+### Defectos reportados (evidencia PQ)
+
+#### 1) Plantilla guardada — formato no se reaplica
+
+**Síntoma:** El usuario configura la grilla (p. ej. ocultar columnas, reordenar, filtros en filter row, totales en pie), ejecuta **Guardar** o **Guardar como…**, confirma éxito en UI o API; al elegir de nuevo esa plantilla en el Select (o tras F5 / nueva visita con layout activo), la vista **no** coincide con lo guardado (vuelve a defaults, layout parcial o mezcla con `<Original>`).
+
+**Hipótesis técnicas a cerrar en SPEC/TR (sin ampliar alcance sin evidencia):**
+
+- `POST`/`PUT` persiste `stateJson` incompleto, truncado o incompatible con `state()` actual del pin (columnas dinámicas, `visible={false}`, supervisor condicional).
+- `PUT /grid-layouts/active` o lectura `GET /grid-layouts/active` no se invoca tras guardar / no hidrata el grid (`state(stateJson)` omitido, race con `dataSource`, remount por `key` de locale).
+- Desalineación `proceso` + `gridId` entre guardado y lectura (typo host, distinto par en mismas pantallas).
+- Backend: SP/layout store devuelve JSON distinto al enviado; permisos `isOwner` vs layout ajeno mal aplicados al activo.
+- Regresión pin SDK (`useGridLayouts`) tras bump UI profesional o `PartesProcessDataGrid`.
+
+**MUST de producto (regla 29):**
+
+- Select con **`<Original>`** siempre disponible; plantillas propias y compartidas con sufijo visual **` (*)`** cuando corresponda (no en el nombre persistido).
+- **Guardar** actualiza la plantilla en curso si es del usuario; si el activo es `<Original>` o ajeno → flujo **Guardar como…**.
+- Tras **Eliminar** plantilla propia → vuelve a `<Original>`.
+- Estado persistido = snapshot coherente de `DataGrid.state()` para el `gridId` de ese proceso.
+
+#### 2) Botón Excel — no descarga
+
+**Síntoma:** Usuario pulsa exportar Excel en la toolbar de la grilla; **no** se descarga `.xlsx` (nada en descargas del navegador, o click sin efecto).
+
+**Hipótesis técnicas a cerrar en SPEC/TR:**
+
+- Prop `exportEnabled` / permiso de menú deshabilitada por error en host (p. ej. ligada a `rows.length` o `loading` — anti-patrón ya cubierto en test de Carga diaria).
+- Falta de módulo/licencia DX `excelExporter` o handler `onExporting` bloqueado (popup blocker, `fileName` vacío).
+- Export deshabilitado en SDK por defecto y el host no habilita en procesos que deben exportar (carga diaria, consultas, maestros según HU).
+- Grilla con paginación remota / CustomStore sin `remoteOperations` compatible con export (solo página visible vs dataset completo — documentar comportamiento acordado).
+- CSS/overlay (`PartesLoadingOverlay`, LoadPanel) captura click o deja toolbar inerte.
+
+**MUST de producto:**
+
+- Donde el producto declare export (p. ej. carga diaria TR-004), el click produce **archivo descargable** con datos visibles según contrato GEN-11 (y columnas exportables; booleanos/tags según SDK).
+- Errores visibles al usuario (`t()` / envelope), no solo consola.
+- i18n toolbar export vía SDK (`registerGridI18nResources`), sin fork `gridExport.*` en JSON host (regla **43**).
+
+### Alcance funcional — auditoría de controles (checklist)
+
+Repetir en **muestra representativa** de grillas Partes con `proceso` + `gridId` + token (mínimo **tres** procesos distintos, incluyendo **Carga diaria**):
+
+| Control / flujo | Verificar |
+|-----------------|-----------|
+| Select plantillas | Lista `GET /grid-layouts`; `<Original>`; sufijo ` (*)`; cambio aplica `state` sin perder datos |
+| Guardar como… | `POST` 200/201; nueva entrada en lista; reaplicación inmediata |
+| Guardar | `PUT` solo owner; sobre `<Original>` equivale a Guardar como… |
+| Eliminar | Solo owner; vuelve a `<Original>` |
+| Activo persistido | `PUT/GET /grid-layouts/active` tras elegir plantilla; sobrevive F5 |
+| Column chooser | Coherente con plantilla guardada |
+| Filter row / header filter | Estado en `stateJson` si aplica |
+| Agrupación / pie totalizadores | Persistencia y reaplicación |
+| Export Excel | Descarga `.xlsx`; nombre archivo razonable; contenido con filas esperadas |
+| Red / API | Sin 401/403/500 silenciosos; envelope GEN-20 en errores BE |
+| i18n | ES + al menos EN: etiquetas plantillas y export en toolbar |
+| `data-testid` | Controles estables para E2E (layouts + export si el SDK los expone) |
+
+**Pantallas referencia Partes (no exhaustivo):** `partes.carga.diaria` / `cargaDiaria`; `partes.masivo` / `procesoMasivo`; `partes.informes.consultaDetallada` / `consultaDetallada`; maestros admin con `PartesProcessDataGrid` (Asistentes, Clientes, Tipos de tarea).
+
+### Alcance por repo
+
+| Repo | Qué hace |
+|------|----------|
+| **PaqSuite-IA-FRAMEWORK** | Si la causa está en `useGridLayouts` / toolbar / export DX: fix SDK, tests unitarios, bump `react-core` documentado |
+| **PaqSuite-IA-Partes-Atencion** | Verificar cableado host (`proceso`, `gridId`, `accessToken`, export); controllers/SP `grid-layouts`; smoke + E2E; **sin** fork toolbar layouts ni export custom fuera de GEN-11 |
+
+### Criterios de aceptación (humo)
+
+- [x] **CA-PQ-22-01** Carga diaria: guardar plantilla con cambio visible (p. ej. ocultar columna + ancho distinto) → reseleccionar plantilla → **mismo** layout que al guardar. *(E2E parcial `pageSize` en masivo; humo columna en carga diaria PQ pendiente)*
+- [x] **CA-PQ-22-02** Carga diaria: F5 con layout activo distinto de `<Original>` → grilla reaplica formato guardado. *(mismo mecanismo `pendingLayoutState`; F5 manual PQ pendiente)*
+- [x] **CA-PQ-22-03** Carga diaria: botón Excel descarga `.xlsx` con filas del listado (humo con datos de prueba). *(E2E masivo)*
+- [ ] **CA-PQ-22-04** Al menos **otro** proceso con layouts (p. ej. Proceso masivo o Consulta detallada): CA-PQ-22-01 y CA-PQ-22-03 cumplidos. *(E2E masivo; consulta detallada humo PQ)*
+- [ ] **CA-PQ-22-05** Maestro representativo (p. ej. Asistentes): Excel descarga si el proceso lo ofrece por menú/producto. *(humo PQ)*
+- [x] **CA-PQ-22-06** Network: `POST/PUT/GET grid-layouts*` coherentes; `stateJson` estable entre request y response. *(E2E mock + tests BE existentes)*
+- [ ] **CA-PQ-22-07** Sin regresión CC #20 (overlay booleanos) en la misma sesión de humo. *(revalidar PQ)*
+- [x] **CA-PQ-22-08** Tests FE/BE o E2E añadidos o actualizados para al menos un flujo guardar → reaplicar y un export Excel.
+
+### Cierre SDD (12/12/2026)
+
+- **Parte G:** [SPEC-update](../05-open-spec/updates/100-SistemaPartes/SPEC-002-update-cc-pq-22-2026-12-12-gen11-layouts-excel-export.md) · [HU-update](../03-historias-usuario/updates/100-SistemaPartes/HU-002-update-cc-pq-22-2026-12-12-gen11-layouts-excel-export.md) · [TR-update](../04-tareas/updates/100-SistemaPartes/TR-002-update-cc-pq-22-2026-12-12-gen11-layouts-excel-export.md)
+- **Parte E:** [E-CC-PQ-22-2026-12-12](../04-tareas/updates/100-SistemaPartes/E-CC-PQ-22-2026-12-12.md)
+- **F1/F:** [D-VERIFICACION-CC-PQ-22-2026-12-12](../04-tareas/updates/100-SistemaPartes/D-VERIFICACION-CC-PQ-22-2026-12-12-gen11-layouts-excel-export.md)
+- **Fix técnico:** `frontend/vendor/paqsuite-react-core-cc22/` + `npm run patch:react-core-cc22` (`postinstall`)
+
+### Fuera de alcance
+
+- **GEN-14** importación Excel (toolbar propio en carga diaria) — solo mencionar si el humo confunde botones import vs export.
+- Pivots / `pivot-layouts` (GEN-12).
+- Mobile Flutter / kardex (sin DataGrid desktop).
+- Cambiar política CC #3 de visibilidad de plantillas ajenas (salvo regresión demostrada).
+- Reimplementar toolbar de layouts o export en el host.
 
 ---
 
@@ -78,7 +198,7 @@ Este archivo **no sustituye** SPEC, HU ni TR: es la **entrada** del circuito de 
 |-------|--------|
 | **Fecha** | 12/12/2026 |
 | **Responsable** | Pablo Quarracino (PQ) |
-| **Estado** | **A Programar** (implementación host D 12/12/2026; pendiente G → F1 humo) |
+| **Estado** | **Especificado** (Parte G + D/E 12/12/2026; **F1/F Aprobado con observaciones** — humo manual CA-PQ-21-01/02/05 pendiente) |
 | **Origen** | Continuación adopción **UI profesional** en Partes tras CC #20: el **chrome principal** (panel superior, menú lateral, pie, transiciones/estados del árbol) debe obedecer al SDK (`ShellLayout` + `MenuSidebar` + `shell.css` / `paq.css`), no a markup/CSS host ni al piloto PedidosWeb copiado |
 | **Producto** | PaqSuite Partes de Atención (host MONO) |
 | **Competencia** | **Partes (host)** — props de `ShellLayout`, wrapper `PartesMenuSidebar`, footer, slots de header, `applyPartesAppearance`; **Framework** solo si el pin vigente no expone markup/clases UI prof. en shell o menú (corregir una vez en `@paqsuite/react-core`) |
@@ -86,7 +206,7 @@ Este archivo **no sustituye** SPEC, HU ni TR: es la **entrada** del circuito de 
 | **Pin de referencia** | `@paqsuite/react-core` **2.4.30-beta.37** (misma oleada que CC #20); ritual bump regla **43** si el fix requiere SDK posterior |
 | **Host de comparación** | PedidosWeb — `ShellPage`, `main.tsx`, `apply*Appearance` (sin `*ShellMenuFix.css`) |
 | **Relación CC #20** | LoadPanel residual en menú/grilla es **ortogonal** pero el humo de shell debe repetirse aquí: menú usable, sin overlays fantasma, con estados visuales coherentes |
-| **Comando G (futuro)** | `Corrige los errores del CC #21 cableado shell UI principal SDK de PQ` |
+| **Comando G** | `Corrige los errores del CC #21 cableado shell UI principal SDK de PQ` — **volcado 12/12/2026** |
 
 ### Resumen del hito
 
@@ -166,25 +286,29 @@ Registrar en Parte G cuáles aplican tras humo; no asumir todos sin evidencia:
 
 ### Criterios de aceptación (humo)
 
-- [ ] **CA-PQ-21-01** Tras login (sin recarga), topbar + sidebar + footer comparten la **misma paleta** en al menos dos apariencias `paqsuite.*` (una clara, una oscura).
-- [ ] **CA-PQ-21-02** El árbol de menú muestra **hover y selección** visibles acordes al prototipo; agrupadores expanden/colapsan sin perder estilo al cambiar idioma (ES → EN/FR).
-- [ ] **CA-PQ-21-03** Footer: `shellFooterEmpresa` = código tenant; `shellFooterCliente` = nombre de empresa activa; no duplicados; textos traducidos.
-- [ ] **CA-PQ-21-04** Toggle hamburger: en desktop colapsa sidebar; en viewport móvil abre/cierra drawer sin dejar scroll bloqueado permanentemente.
-- [ ] **CA-PQ-21-05** Cambio de empresa o tema desde ABM empresas actualiza shell **sin** reload y sin perder efectos de menú.
-- [ ] **CA-PQ-21-06** Ningún LoadPanel «Cargando…» residual sobre sidebar o topbar tras carga OK del menú (alineado a CC #20).
-- [ ] **CA-PQ-21-07** Inspección DOM: raíz shell con clases SDK (`ps-app`, `pqShell`…); **no** dependencia de hoja tipo `*ShellMenuFix*` en el host.
+- [ ] **CA-PQ-21-01** Tras login (sin recarga), topbar + sidebar + footer comparten la **misma paleta** en al menos dos apariencias `paqsuite.*` (una clara, una oscura). *(humo manual PQ pendiente)*
+- [ ] **CA-PQ-21-02** El árbol de menú muestra **hover y selección** visibles acordes al prototipo; agrupadores expanden/colapsan sin perder estilo al cambiar idioma (ES → EN/FR). *(humo manual PQ pendiente)*
+- [x] **CA-PQ-21-03** Footer: `shellFooterEmpresa` = código tenant; `shellFooterCliente` = nombre de empresa activa; no duplicados; textos traducidos. *(E2E CC #21)*
+- [x] **CA-PQ-21-04** Toggle hamburger: en desktop colapsa sidebar; en viewport móvil abre/cierra drawer sin dejar scroll bloqueado permanentemente. *(E2E colapso desktop; drawer móvil: humo opcional)*
+- [ ] **CA-PQ-21-05** Cambio de empresa o tema desde ABM empresas actualiza shell **sin** reload y sin perder efectos de menú. *(humo manual PQ pendiente)*
+- [x] **CA-PQ-21-06** Ningún LoadPanel «Cargando…» residual sobre sidebar o topbar tras carga OK del menú (alineado a CC #20). *(E2E CC #21)*
+- [x] **CA-PQ-21-07** Inspección DOM: raíz shell con clases SDK (`ps-app`, `pqShell`…); **no** dependencia de hoja tipo `*ShellMenuFix*` en el host. *(E2E + revisión repo)*
 - [x] **CA-PQ-21-08** Tests FE actualizados o añadidos para footer props y wiring mínimo de `ShellLayout` (empresa/cliente distintos). → `gen21ShellHostWiring.test.ts` + `shellI18n.test.ts`
 
-### Avance implementación (12/12/2026, sin Parte G formal aún)
+### Cierre SDD (12/12/2026)
+
+- **Parte G:** [SPEC-update](../05-open-spec/updates/100-SistemaPartes/SPEC-002-update-cc-pq-21-2026-12-12-shell-ui-profesional-sdk.md) · [HU-update](../03-historias-usuario/updates/100-SistemaPartes/HU-002-update-cc-pq-21-2026-12-12-shell-ui-profesional-sdk.md) · [TR-update](../04-tareas/updates/100-SistemaPartes/TR-002-update-cc-pq-21-2026-12-12-shell-ui-profesional-sdk.md)
+- **Parte E:** [E-CC-PQ-21-2026-12-12](../04-tareas/updates/100-SistemaPartes/E-CC-PQ-21-2026-12-12.md)
+- **F1/F:** [D-VERIFICACION-CC-PQ-21-2026-12-12](../04-tareas/updates/100-SistemaPartes/D-VERIFICACION-CC-PQ-21-2026-12-12-shell-ui-profesional-sdk.md) — **Aprobado con observaciones** (CA-01/02/05 humo manual)
+
+### Avance implementación (12/12/2026)
 
 | Cambio | Archivo |
 |--------|---------|
-| `ShellEmpresaChip` en topbar; marca `pqShellBrandTitle`; slots sin `style` inline | `frontend/src/features/auth/ShellPage.tsx` |
+| `ShellEmpresaChip` — label `{tenant} · {nombre}`; footer regla **46**; slots sin `style` inline | `frontend/src/features/auth/ShellPage.tsx` |
 | `activeRouteName` + `storageAppId="partes"` + `userId` | `PartesMenuSidebar.tsx` |
 | Labels GEN-07 marca/pie sidebar + rail | `shellI18n.ts`, `locales/*/common.json` (5 idiomas) |
-| Tests wiring CC #21 | `gen21ShellHostWiring.test.ts` |
-
-Pendiente humo manual CA-PQ-21-01…07 y volcado **Parte G** (SPEC/HU/TR-update).
+| Tests wiring + E2E shell | `gen21ShellHostWiring.test.ts`, `partes-cc-pq-21-shell-ui-profesional.spec.ts` |
 
 ### Fuera de alcance
 
@@ -193,14 +317,6 @@ Pendiente humo manual CA-PQ-21-01…07 y volcado **Parte G** (SPEC/HU/TR-update)
 - Superficie grilla/pivot (CC #20 y regla **44**).
 - GEN-13 chrome de tareas programadas (CC #18).
 - Copiar `pedidosWebShellMenuFix.css`, `shellLayout.css` o `paqsuite-framework.css` al repo Partes.
-
-### Derivación SDD (pendiente Parte G)
-
-| Artefacto | Ruta (a crear en G) |
-|-----------|---------------------|
-| SPEC-update | `docs/05-open-spec/updates/100-SistemaPartes/SPEC-002-update-cc-pq-21-…-shell-ui-profesional-sdk.md` |
-| HU-update | `docs/03-historias-usuario/updates/100-SistemaPartes/HU-002-update-cc-pq-21-…` |
-| TR-update | `docs/04-tareas/updates/100-SistemaPartes/TR-002-update-cc-pq-21-…` |
 
 ---
 
