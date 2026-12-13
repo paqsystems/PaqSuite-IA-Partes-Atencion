@@ -10,6 +10,7 @@ describe('CC-PQ-21 shell UI profesional — cableado host', () => {
   it('ShellPage usa ShellEmpresaChip y footer con empresa (tenant) distinto de cliente', () => {
     const source = readFileSync(join(authDir, 'ShellPage.tsx'), 'utf8')
     expect(source).toContain('ShellEmpresaChip')
+    expect(source).toContain('empresaChipLabel')
     expect(source).toContain('empresaSlot=')
     expect(source).toContain('empresa: cliente')
     expect(source).toContain('cliente: empresaNombre')

@@ -123,6 +123,12 @@ export function AuthenticatedShell() {
     return match?.nombreEmpresa ?? session?.empresas[0]?.nombreEmpresa ?? '—'
   }, [session])
   const cliente = resolvePlatformCliente()
+  const empresaChipLabel = useMemo(() => {
+    if (cliente && empresaNombre !== '—') {
+      return `${cliente} · ${empresaNombre}`
+    }
+    return empresaNombre
+  }, [cliente, empresaNombre])
 
   const showChangeEmpresa =
     session?.tenancy === 'multi' && (session?.empresas?.length ?? 0) > 1
@@ -214,7 +220,7 @@ export function AuthenticatedShell() {
         onToggleSidebarVisible={menuPresentation.toggleSidebarVisible}
         empresaSlot={
           <ShellEmpresaChip
-            label={empresaNombre}
+            label={empresaChipLabel}
             hint={t('shell.empresaChipHint')}
             onClick={
               showChangeEmpresa ? () => navigate('/select-empresa') : undefined

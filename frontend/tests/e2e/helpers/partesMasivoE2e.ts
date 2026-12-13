@@ -30,9 +30,15 @@ export function envelope(resultado: unknown, extra?: { error?: number; respuesta
 
 export type MasivoTareasListHandler = (url: URL) => { items: Record<string, unknown>[]; total: number }
 
+export type MockMasivoSupervisorOptions = {
+  /** Si se define, sustituye el mock por defecto de `/grid-layouts*` en el mismo handler `api/v1`. */
+  gridLayouts?: (route: Route) => Promise<void>
+}
+
 export async function mockMasivoSupervisorApis(
   page: Page,
   listTareas: MasivoTareasListHandler,
+  options?: MockMasivoSupervisorOptions,
 ): Promise<void> {
   await page.route('**/api/v1/**', async (route: Route) => {
     const url = route.request().url()
@@ -80,6 +86,10 @@ export async function mockMasivoSupervisorApis(
       return
     }
     if (url.includes('/grid-layouts')) {
+      if (options?.gridLayouts) {
+        await options.gridLayouts(route)
+        return
+      }
       if (url.includes('/active')) {
         await fulfill(
           envelope({
