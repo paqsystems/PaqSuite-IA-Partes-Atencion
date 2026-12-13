@@ -212,7 +212,7 @@ export function useGridLayouts({
       if (reloadToken !== layoutApplyTokenRef.current || skipReloadApplyRef.current) {
         return;
       }
-        if (activeResult.kind === 'ok') {
+      if (activeResult.kind === 'ok') {
         const active = activeResult.envelope.resultado;
         if (active.layoutId != null) {
           setSelectedValue(String(active.layoutId));

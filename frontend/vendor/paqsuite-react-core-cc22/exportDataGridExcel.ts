@@ -78,11 +78,22 @@ export async function exportDataGridExcel(input: ExportDataGridExcelInput): Prom
       type: 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet',
     });
 
-    const sink = await acquireBrowserFileSink(fileName);
-    if (sink.cancelled) {
+    const preferSavePicker =
+      typeof window !== 'undefined' &&
+      typeof window.showSaveFilePicker === 'function' &&
+      (import.meta as { env?: { VITE_GRID_EXPORT_USE_SAVE_PICKER?: string } }).env
+        ?.VITE_GRID_EXPORT_USE_SAVE_PICKER === '1';
+
+    if (preferSavePicker) {
+      const sink = await acquireBrowserFileSink(fileName);
+      if (sink.cancelled) {
+        return;
+      }
+      await sink.write(blob);
       return;
     }
-    await sink.write(blob);
+
+    triggerAnchorDownload(blob, fileName);
 
     if (import.meta.env?.DEV && typeof window !== 'undefined') {
       const probe = window as Window & {

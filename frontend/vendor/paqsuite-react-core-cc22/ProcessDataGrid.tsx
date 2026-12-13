@@ -332,8 +332,12 @@ export function ProcessDataGrid({
       } finally {
         instance.endUpdate();
       }
+      // `refresh()` tras `state()` en grillas locales revierte columnas/filtros (CC PQ #22).
+      if (shouldRefreshAfterLayoutState) {
+        instance.refresh();
+      }
     },
-    [syncDxGridPageSize]
+    [shouldRefreshAfterLayoutState, syncDxGridPageSize]
   );
 
   const flushPendingLayoutState = useCallback(
