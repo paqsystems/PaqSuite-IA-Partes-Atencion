@@ -20,4 +20,4 @@
 
 - Sin migrate/seed.
 - Tras deploy FE: `npm ci` con pin `@paqsuite/react-core@2.4.30-beta.41` (Cloudsmith); **sin** `postinstall` overlay CC #22.
-- ~~Vendor `paqsuite-react-core-cc22`~~ retirado: pin **`@paqsuite/react-core@2.4.30-beta.42`** (CC22 en SDK Cloudsmith). Fix host: paging sin `<Paging>`/`<Pager>` duplicados.
+- ~~Vendor `paqsuite-react-core-cc22`~~ retirado: pin **`@paqsuite/react-core@2.4.30-beta.43`** (CC22 en SDK Cloudsmith). Fix host: paging sin `<Paging>`/`<Pager>` duplicados.
