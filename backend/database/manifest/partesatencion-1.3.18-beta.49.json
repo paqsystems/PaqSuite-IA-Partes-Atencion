@@ -360,6 +360,14 @@
             "dependsOn": []
         },
         {
+            "id": "partes-migration-2026_12_13_100001_align_pq_grid_layouts_owner_user_columns",
+            "kind": "migration",
+            "target": "dictionary",
+            "path": "database/migrations/2026_12_13_100001_align_pq_grid_layouts_owner_user_columns.php",
+            "checksum": "0f70b7e991932a76fddcb0a7ccfc5d7efb736e384af836b5bf6a097d83a2b2ef",
+            "dependsOn": []
+        },
+        {
             "id": "partes-sp-ddl_2026_07_31_theme_y_pq_rol_atributos",
             "kind": "sql",
             "target": "dictionary",
