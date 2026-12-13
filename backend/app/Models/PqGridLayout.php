@@ -11,6 +11,7 @@ class PqGridLayout extends Model
 
     protected $fillable = [
         'user_id',
+        'created_by_user_id',
         'proceso',
         'grid_id',
         'layout_name',
@@ -25,5 +26,14 @@ class PqGridLayout extends Model
     public function user(): BelongsTo
     {
         return $this->belongsTo(User::class);
+    }
+
+    /** Usuario creador (GEN-11): soporta user_id y/o created_by_user_id en BD. */
+    public function ownerUserId(): int
+    {
+        $createdBy = $this->attributes['created_by_user_id'] ?? null;
+        $userId = $this->attributes['user_id'] ?? null;
+
+        return (int) ($createdBy ?? $userId ?? 0);
     }
 }

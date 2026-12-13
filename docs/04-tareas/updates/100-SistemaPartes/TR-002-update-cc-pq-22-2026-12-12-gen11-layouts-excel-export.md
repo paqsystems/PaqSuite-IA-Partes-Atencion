@@ -14,19 +14,14 @@
 | `instance.refresh()` tras `state()` en grillas **locales** (p. ej. carga diaria) revertía columnas/filtros guardados | Vendor `commitDxLayoutState`: `beginUpdate`/`endUpdate`; `refresh()` solo con `remoteOperations` |
 | Excel: `showSaveFilePicker` previo al blob → cancelación / sin archivo percibido | Descarga `<a download>` por defecto; picker solo con `VITE_GRID_EXPORT_USE_SAVE_PICKER=1` |
 | `stateJson` string o guardar sin reaplicar UI | `normalizeLayoutStateJson` + `applyState` tras PUT **Guardar** |
-| Patch no aplicado en build Vercel | `prebuild` ejecuta `apply-react-core-cc22-patch.mjs` además de `postinstall` |
+| Vendor CC22 duplicaba SDK y drift en merges | Retirado: pin `@paqsuite/react-core` **≥ 2.4.30-beta.42** (republish **beta.43** alinea tarball export). |
 | Overlay CC #20 + export con datos aún cargando | `PartesProcessDataGrid`: `exportEnabled={!loading}` manteniendo `loading={false}` al SDK |
 
-## Cambios SDK (vendor hasta bump Framework)
+## Cambios SDK (Framework `@paqsuite/react-core`)
 
-| Archivo vendor | Descripción |
-|----------------|-------------|
-| `ProcessDataGrid.tsx` | `pendingLayoutStateRef` + flush; layout sin `refresh` en grillas locales. |
-| `exportDataGridExcel.ts` | Anchor download por defecto; picker opt-in por env. |
-| `useGridLayouts.ts` | Normalización `stateJson`; reaplicación tras **Guardar**. |
+GEN-11 CC22 en react-core **2.4.30-beta.41+** (`useGridLayouts`, `ProcessDataGrid`, `exportDataGridExcel`). Host **no** copia `packages/js/react-core` al repo.
 
-Ruta: `frontend/vendor/paqsuite-react-core-cc22/`.  
-Aplicación: `npm run patch:react-core-cc22` (también `postinstall`).
+**Host Partes (adicional):** sin `<Paging>` / `<Pager>` hijos en `PartesProcessDataGrid`; `pageSizes` + `partesDefaultPageSizes.ts`.
 
 ## Host
 
@@ -38,7 +33,6 @@ Aplicación: `npm run patch:react-core-cc22` (también `postinstall`).
 
 ```powershell
 cd frontend
-npm run patch:react-core-cc22
 npm run test -- cargaDiariaGridExport
 npx playwright test partes-cc-pq-22-grid-layouts-excel.spec.ts --workers=1
 ```
