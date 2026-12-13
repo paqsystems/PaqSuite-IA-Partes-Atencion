@@ -1,5 +1,6 @@
 import { ProcessDataGrid, useGridI18n } from '@paqsuite/react-core'
-import { forwardRef, type ComponentProps } from 'react'
+import { forwardRef, useEffect, type ComponentProps } from 'react'
+import notify from 'devextreme/ui/notify'
 import { LoadPanel, type DataGridRef } from 'devextreme-react/data-grid'
 import { PartesLoadingOverlay } from '../ui/PartesLoadingOverlay'
 
@@ -26,6 +27,16 @@ export const PartesProcessDataGrid = forwardRef<DataGridRef, PartesProcessDataGr
     const gridI18n = useGridI18n({ locale, t })
     const loadingLabel = loadingLabelOverride ?? gridI18n.loadingLabel
     const exportAllowed = exportEnabled !== false && !loading
+
+    useEffect(() => {
+      const onExportError = (event: Event) => {
+        const detail = (event as CustomEvent<{ message?: string }>).detail
+        const message = detail?.message ?? 'gridExportFailed'
+        notify(message, 'error', 4000)
+      }
+      window.addEventListener('paq-grid-export-error', onExportError)
+      return () => window.removeEventListener('paq-grid-export-error', onExportError)
+    }, [])
 
     return (
       <div

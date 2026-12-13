@@ -5,7 +5,7 @@
   "type": "module",
   "scripts": {
     "predev": "node scripts/gen-dx-theme-urls.mjs",
-    "prebuild": "node scripts/gen-dx-theme-urls.mjs",
+    "prebuild": "node scripts/gen-dx-theme-urls.mjs && node scripts/apply-react-core-cc22-patch.mjs",
     "dev": "vite",
     "dev:lab": "vite",
     "dev:e2e": "vite --port 3101 --strictPort",
@@ -23,7 +23,8 @@
     "test:e2e": "playwright test",
     "test:e2e:ui-screenshots": "playwright test ui-screenshot-catalog --project=ui-screenshots --workers=1",
     "test:all": "npm run test && npm run test:e2e",
-    "patch:react-core-cc22": "node scripts/apply-react-core-cc22-patch.mjs"
+    "patch:react-core-cc22": "node scripts/apply-react-core-cc22-patch.mjs",
+    "postinstall": "node scripts/apply-react-core-cc22-patch.mjs"
   },
   "dependencies": {
     "@capacitor/android": "^7.4.4",

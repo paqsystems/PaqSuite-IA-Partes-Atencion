@@ -332,12 +332,8 @@ export function ProcessDataGrid({
       } finally {
         instance.endUpdate();
       }
-      // `refresh()` tras `state()` en grillas locales revierte columnas/filtros (CC PQ #22).
-      if (shouldRefreshAfterLayoutState) {
-        instance.refresh();
-      }
     },
-    [shouldRefreshAfterLayoutState, syncDxGridPageSize]
+    [syncDxGridPageSize]
   );
 
   const flushPendingLayoutState = useCallback(
@@ -454,6 +450,11 @@ export function ProcessDataGrid({
       }).catch((error: unknown) => {
         const message = error instanceof Error ? error.message : 'gridExportFailed';
         console.error('[gridExport]', message);
+        if (typeof window !== 'undefined') {
+          window.dispatchEvent(
+            new CustomEvent('paq-grid-export-error', { detail: { message } })
+          );
+        }
       });
     },
     [canExport, exportProceso]
