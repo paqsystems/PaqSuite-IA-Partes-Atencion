@@ -19,5 +19,5 @@
 ## Deploy
 
 - Sin migrate/seed.
-- Tras deploy FE: `npm ci` ejecuta `postinstall` patch CC #22 en build Vercel (script en repo).
-- Bump SDK Framework cuando publique equivalente vendor → quitar `vendor/paqsuite-react-core-cc22`.
+- Tras deploy FE: `npm ci` con pin `@paqsuite/react-core@2.4.30-beta.41` (Cloudsmith); **sin** `postinstall` overlay CC #22.
+- Vendor `paqsuite-react-core-cc22` solo respaldo/lab; retirar cuando no haga falta documentar delta.
