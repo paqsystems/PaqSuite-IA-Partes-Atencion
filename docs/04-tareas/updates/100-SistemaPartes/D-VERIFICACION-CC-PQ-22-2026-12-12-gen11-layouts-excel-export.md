@@ -4,7 +4,7 @@
 |-------|-------|
 | Origen | [CC #22](../../../00-ControlCalidad/00-ControlCalidad-PQ.md#control-de-calidad-22) |
 | Parte E | [E-CC-PQ-22-2026-12-12](./E-CC-PQ-22-2026-12-12.md) |
-| Veredicto | **Aprobado con observaciones** — 12/12/2026 |
+| Veredicto | **Aprobado con observaciones** — 12/12/2026 · **Re-verificación D (fix 13/12/2026)** pendiente humo PQ tras deploy |
 
 ## Resultados
 
@@ -19,5 +19,5 @@
 ## Deploy
 
 - Sin migrate/seed.
-- Tras deploy FE: `npm ci` ejecuta `postinstall` patch CC #22 en build Vercel (script en repo).
-- Bump SDK Framework cuando publique equivalente vendor → quitar `vendor/paqsuite-react-core-cc22`.
+- Tras deploy FE: `npm ci` con pin `@paqsuite/react-core@2.4.30-beta.41` (Cloudsmith); **sin** `postinstall` overlay CC #22.
+- Vendor `paqsuite-react-core-cc22` solo respaldo/lab; retirar cuando no haga falta documentar delta.

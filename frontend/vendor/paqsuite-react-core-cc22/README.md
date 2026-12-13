@@ -4,7 +4,9 @@ Parches locales a **GEN-11** (pin **2.4.30-beta.37**) hasta publicación en Clou
 
 | Archivo | Fix |
 |---------|-----|
-| `ProcessDataGrid.tsx` | Cola `pendingLayoutStateRef` + flush en `onContentReady`, `layouts.busy` y `setTimeout(0)`; `commitDxLayoutState` (`pageSize` + `refresh`) tras `state()`. |
+| `ProcessDataGrid.tsx` | Cola `pendingLayoutStateRef` + flush; `commitDxLayoutState` con `beginUpdate`/`endUpdate` y `refresh()` **solo** si `remoteOperations`. |
+| `exportDataGridExcel.ts` | Descarga vía `<a download>` por defecto; `showSaveFilePicker` solo con `VITE_GRID_EXPORT_USE_SAVE_PICKER=1`. |
+| `useGridLayouts.ts` | Normaliza `stateJson` string; reaplica estado tras **Guardar** (PUT). |
 | `exportDataGridExcel.ts` | Con `showSaveFilePicker`: diálogo al inicio del gesto; sin picker: `triggerAnchorDownload` tras generar el blob (Firefox / fallback). |
 | `useGridLayouts.ts` | Tras **Guardar como…**: `setActiveGridLayout` + `applyState`. |
 

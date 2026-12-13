@@ -5,7 +5,7 @@
 | Origen | [CC #21](../../../00-ControlCalidad/00-ControlCalidad-PQ.md#control-de-calidad-21) |
 | Parte E | [E-CC-PQ-21-2026-12-12](./E-CC-PQ-21-2026-12-12.md) |
 | SDK | `@paqsuite/react-core` **2.4.30-beta.37** |
-| Veredicto F1/F | **Aprobado con observaciones** — 12/12/2026 |
+| Veredicto F1/F | **Aprobado con observaciones** — 12/12/2026 · **Re-verificación D (fix 13/12/2026)** pendiente humo PQ tras deploy |
 
 ## Criterios de aceptación
 

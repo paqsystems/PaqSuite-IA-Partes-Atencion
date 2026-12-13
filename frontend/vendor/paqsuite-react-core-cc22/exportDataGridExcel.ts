@@ -54,45 +54,60 @@ export async function exportDataGridExcel(input: ExportDataGridExcelInput): Prom
   }
 
   const fileName = buildGridExportFileName(input.proceso);
-  const pickerAvailable =
-    typeof window !== 'undefined' && typeof window.showSaveFilePicker === 'function';
-  let sink: Awaited<ReturnType<typeof acquireBrowserFileSink>> | null = null;
-  if (pickerAvailable) {
-    sink = await acquireBrowserFileSink(fileName);
-    if (sink.cancelled) {
-      return;
-    }
-  }
-
   const mode = input.mode ?? defaultGridExportMode;
   const workbook = new Workbook();
   const worksheet = workbook.addWorksheet('Data');
 
-  await exportDataGrid({
-    component: input.component,
-    worksheet,
-    autoFilterEnabled: mode !== 'basic',
-    customizeCell:
-      mode === 'basic'
-        ? ({ excelCell }) => {
-            if (excelCell) {
-              stripBasicCellStyles(excelCell);
+  try {
+    await exportDataGrid({
+      component: input.component,
+      worksheet,
+      autoFilterEnabled: mode !== 'basic',
+      customizeCell:
+        mode === 'basic'
+          ? ({ excelCell }) => {
+              if (excelCell) {
+                stripBasicCellStyles(excelCell);
+              }
             }
-          }
-        : undefined,
-  });
+          : undefined,
+    });
 
-  const buffer = await workbook.xlsx.writeBuffer();
-  const blob = new Blob([buffer], {
-    type: 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet',
-  });
+    const buffer = await workbook.xlsx.writeBuffer();
+    const blob = new Blob([buffer], {
+      type: 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet',
+    });
 
-  if (sink && !sink.cancelled) {
-    await sink.write(blob);
-    return;
+    const preferSavePicker =
+      typeof window !== 'undefined' &&
+      typeof window.showSaveFilePicker === 'function' &&
+      (import.meta as { env?: { VITE_GRID_EXPORT_USE_SAVE_PICKER?: string } }).env
+        ?.VITE_GRID_EXPORT_USE_SAVE_PICKER === '1';
+
+    if (preferSavePicker) {
+      const sink = await acquireBrowserFileSink(fileName);
+      if (sink.cancelled) {
+        return;
+      }
+      await sink.write(blob);
+      return;
+    }
+
+    triggerAnchorDownload(blob, fileName);
+
+    if (import.meta.env?.DEV && typeof window !== 'undefined') {
+      const probe = window as Window & {
+        __paqLastGridExport?: { fileName: string; byteLength: number };
+      };
+      probe.__paqLastGridExport = {
+        fileName,
+        byteLength: buffer.byteLength,
+      };
+    }
+  } catch (error: unknown) {
+    const message = error instanceof Error ? error.message : String(error);
+    throw new Error(`gridExportFailed:${message}`);
   }
-
-  triggerAnchorDownload(blob, fileName);
 }
 
 /** True si hay filas de datos visibles exportables. */

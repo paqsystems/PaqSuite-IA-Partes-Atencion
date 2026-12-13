@@ -17,6 +17,10 @@ import { applyGuestLocale } from '../../i18n/i18n'
 import { loginRequest } from './authApi'
 import { resolveAuthMessage } from './authMessages'
 import { saveLoginSession } from './authSessionStore'
+import {
+  applyPartesAppearance,
+  getActiveEmpresaThemeFromSession,
+} from '../../theme/devExtremeThemeSwitcher'
 import { bootstrapAuthenticatedSession } from './authBootstrap'
 import { searchHasResetToken } from './guestLanding'
 import { resolvePostLoginRoute } from './postLoginRouter'
@@ -148,6 +152,12 @@ export function LoginPage() {
           native ? creds.tenant : undefined,
         )
         const session = saveLoginSession(result.envelope.resultado, clienteCode)
+        void applyPartesAppearance(
+          getActiveEmpresaThemeFromSession({
+            activeCompanyId: session.activeCompanyId,
+            empresas: session.empresas,
+          }),
+        )
         bootstrapAuthenticatedSession(session)
         const decision = resolvePostLoginRoute(session)
         const clienteQuery = searchParams.get('cliente')?.trim()

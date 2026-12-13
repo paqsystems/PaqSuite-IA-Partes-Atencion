@@ -255,7 +255,12 @@ final class GridLayoutsController extends Controller
                 ['layout_id' => null]
             );
 
-            return ApiResponse::success(['layoutId' => null]);
+            return ApiResponse::success([
+                'layoutId' => null,
+                'layoutName' => null,
+                'isSystem' => null,
+                'stateJson' => null,
+            ]);
         }
 
         $layout = PqGridLayout::query()
@@ -273,7 +278,7 @@ final class GridLayoutsController extends Controller
             ['layout_id' => $layout->id]
         );
 
-        return ApiResponse::success(['layoutId' => $layout->id]);
+        return ApiResponse::success($this->mapItem($layout, true));
     }
 
     private function disabledResponse(): ?JsonResponse

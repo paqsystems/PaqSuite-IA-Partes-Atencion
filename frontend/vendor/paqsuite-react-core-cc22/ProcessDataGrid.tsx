@@ -4,6 +4,7 @@ import {
   isValidElement,
   useCallback,
   useEffect,
+  useMemo,
   useRef,
   useState,
   type ComponentProps,
@@ -103,8 +104,11 @@ function enhancePsBoolColumnChildren(children: ReactNode): ReactNode {
   });
 }
 
-function getGridInstance(ref: DataGridRef | null): dxDataGrid | undefined {
-  return resolveDxComponentInstance<dxDataGrid>(ref);
+function getGridInstance(
+  ref: DataGridRef | null,
+  cached?: dxDataGrid | null
+): dxDataGrid | undefined {
+  return cached ?? resolveDxComponentInstance<dxDataGrid>(ref);
 }
 
 export type ProcessDataGridProps = ComponentProps<typeof DataGrid> & {
@@ -248,6 +252,7 @@ export function ProcessDataGrid({
   const exportNoDataHint = exportNoDataHintOverride ?? gridI18n.exportNoDataHint;
   const mergedLayoutLabels = { ...gridI18n.layoutsToolbarLabels, ...layoutLabels };
   const gridRef = useRef<DataGridRef>(null);
+  const gridInstanceRef = useRef<dxDataGrid | null>(null);
   const menuPermissions = useMenuProcessPermissions(menuRouteName);
   const canCreate =
     allowCreate !== undefined ? allowCreate : Boolean(menuPermissions?.create);
@@ -264,7 +269,7 @@ export function ProcessDataGrid({
     layoutsEnabled !== false && Boolean(proceso && gridId && accessToken);
 
   const captureState = useCallback(() => {
-    const instance = getGridInstance(gridRef.current);
+    const instance = getGridInstance(gridRef.current, gridInstanceRef.current);
     const dxState = (instance?.state?.() ?? {}) as Record<string, unknown>;
     return {
       ...dxState,
@@ -272,70 +277,138 @@ export function ProcessDataGrid({
     };
   }, [totalItems]);
 
+  const shouldRefreshAfterLayoutState = Boolean(gridProps.remoteOperations);
+
+  const resetDxGridLayoutBaseline = useCallback((instance: dxDataGrid) => {
+    instance.beginUpdate();
+    try {
+      if (typeof instance.clearFilter === 'function') {
+        instance.clearFilter();
+      }
+      if (typeof instance.clearGrouping === 'function') {
+        instance.clearGrouping();
+      }
+      instance.state(null);
+    } finally {
+      instance.endUpdate();
+    }
+  }, []);
+
+  const repaintDxGridAfterLayout = useCallback(
+    (instance: dxDataGrid) => {
+      if (shouldRefreshAfterLayoutState) {
+        instance.refresh();
+        return;
+      }
+      if (typeof instance.repaint === 'function') {
+        instance.repaint();
+      } else {
+        instance.updateDimensions();
+      }
+    },
+    [shouldRefreshAfterLayoutState]
+  );
+
+  const syncDxGridPageSize = useCallback((instance: dxDataGrid, pageSize: number) => {
+    if (pageSize <= 0) {
+      return;
+    }
+    instance.pageSize(pageSize);
+    const dataSource = instance.getDataSource?.();
+    if (dataSource && typeof dataSource.pageSize === 'function') {
+      dataSource.pageSize(pageSize);
+    }
+  }, []);
+
   const commitDxLayoutState = useCallback(
     (instance: dxDataGrid, dxState: Record<string, unknown>) => {
-      instance.state(dxState);
-      // Remote paging: reaplicar `pageSize` del layout tras `state()` (CC PQ #22).
-      const paging = dxState.paging as { pageSize?: number } | undefined;
-      if (typeof paging?.pageSize === 'number' && paging.pageSize > 0) {
-        instance.pageSize(paging.pageSize);
+      instance.beginUpdate();
+      try {
+        instance.state(dxState);
+        const paging = dxState.paging as { pageSize?: number } | undefined;
+        if (typeof paging?.pageSize === 'number' && paging.pageSize > 0) {
+          syncDxGridPageSize(instance, paging.pageSize);
+        }
+      } finally {
+        instance.endUpdate();
       }
-      instance.refresh();
+      // `refresh()` tras `state()` en grillas locales revierte columnas/filtros (CC PQ #22).
+      if (shouldRefreshAfterLayoutState) {
+        instance.refresh();
+      }
     },
-    []
+    [shouldRefreshAfterLayoutState, syncDxGridPageSize]
   );
 
   const flushPendingLayoutState = useCallback(
     (instance: dxDataGrid | undefined) => {
-      if (pendingLayoutStateRef.current === undefined || !instance?.state) {
+      if (pendingLayoutStateRef.current === undefined || !instance) {
         return;
       }
       const pending = pendingLayoutStateRef.current;
       pendingLayoutStateRef.current = undefined;
       if (pending === null) {
-        instance.state(null);
+        resetDxGridLayoutBaseline(instance);
         setTotalItems(defaultTotalItems ?? []);
+        repaintDxGridAfterLayout(instance);
         return;
       }
       const record = pending as Record<string, unknown>;
       const { pqTotalItems, ...dxState } = record;
-      commitDxLayoutState(instance, dxState);
+      if (typeof instance.state === 'function') {
+        resetDxGridLayoutBaseline(instance);
+        commitDxLayoutState(instance, dxState);
+        repaintDxGridAfterLayout(instance);
+      } else {
+        const paging = dxState.paging as { pageSize?: number } | undefined;
+        if (typeof paging?.pageSize === 'number') {
+          syncDxGridPageSize(instance, paging.pageSize);
+          repaintDxGridAfterLayout(instance);
+        }
+      }
       if (Array.isArray(pqTotalItems)) {
         setTotalItems(
           enrichGridTotalItems(pqTotalItems as ProcessGridTotalItem[], defaultTotalItems)
         );
       }
     },
-    [commitDxLayoutState, defaultTotalItems]
+    [commitDxLayoutState, defaultTotalItems, repaintDxGridAfterLayout, resetDxGridLayoutBaseline]
   );
 
   const applyState = useCallback(
     (state: unknown | null) => {
-      const instance = getGridInstance(gridRef.current);
-      if (!instance?.state) {
+      const instance = getGridInstance(gridRef.current, gridInstanceRef.current);
+      if (!instance) {
         pendingLayoutStateRef.current = state;
-        window.setTimeout(() => {
-          flushPendingLayoutState(getGridInstance(gridRef.current));
-        }, 0);
         return;
       }
       pendingLayoutStateRef.current = undefined;
       if (state == null) {
-        instance.state(null);
+        resetDxGridLayoutBaseline(instance);
+        syncDxGridPageSize(instance, initialPageSizeRef.current);
         setTotalItems(defaultTotalItems ?? []);
-        instance.refresh();
+        repaintDxGridAfterLayout(instance);
         return;
       }
       const record = state as Record<string, unknown>;
       const { pqTotalItems, ...dxState } = record;
+      resetDxGridLayoutBaseline(instance);
       commitDxLayoutState(instance, dxState);
+      repaintDxGridAfterLayout(instance);
       if (Array.isArray(pqTotalItems)) {
         setTotalItems(
           enrichGridTotalItems(pqTotalItems as ProcessGridTotalItem[], defaultTotalItems)
         );
       }
     },
-    [commitDxLayoutState, defaultTotalItems, flushPendingLayoutState]
+    [
+      commitDxLayoutState,
+      defaultTotalItems,
+      flushPendingLayoutState,
+      repaintDxGridAfterLayout,
+      resetDxGridLayoutBaseline,
+      syncDxGridPageSize,
+    ]
   );
 
   const layouts = useGridLayouts({
@@ -354,18 +427,23 @@ export function ProcessDataGrid({
     if (pendingLayoutStateRef.current === undefined) {
       return;
     }
-    flushPendingLayoutState(getGridInstance(gridRef.current));
-  }, [flushPendingLayoutState, layouts.busy]);
+    flushPendingLayoutState(getGridInstance(gridRef.current, gridInstanceRef.current));
+  }, [flushPendingLayoutState, layouts.busy, layouts.selectedValue]);
 
   const labels = { ...gridI18n.summaryTypeLabels, ...summaryTypeLabels };
 
   const canExport = hasGridExportableData(gridProps.dataSource, loading);
   const exportProceso = proceso || gridId || 'grid';
   const resolvedPageSizes = resolveGridPageSizes(pageSizes);
+  const initialPageSizeRef = useRef(resolvedPageSizes[0]);
+  const pagingConfigNode = useMemo(
+  () => <Paging defaultPageSize={initialPageSizeRef.current} />,
+  []
+);
 
   const handleExport = useCallback(
     (mode: GridExportMode) => {
-      const instance = getGridInstance(gridRef.current);
+      const instance = getGridInstance(gridRef.current, gridInstanceRef.current);
       if (!instance || !canExport) {
         return;
       }
@@ -373,6 +451,9 @@ export function ProcessDataGrid({
         proceso: exportProceso,
         component: instance,
         mode,
+      }).catch((error: unknown) => {
+        const message = error instanceof Error ? error.message : 'gridExportFailed';
+        console.error('[gridExport]', message);
       });
     },
     [canExport, exportProceso]
@@ -500,6 +581,7 @@ export function ProcessDataGrid({
         customizeColumns={handleCustomizeColumns}
         onCellPrepared={handleCellPrepared}
         onContentReady={(event) => {
+          gridInstanceRef.current = event.component;
           gridProps.onContentReady?.(event);
           flushPendingLayoutState(event.component);
           if (!summaryEnabled) {
@@ -538,7 +620,7 @@ export function ProcessDataGrid({
         {columnChooserEnabled ? (
           <ColumnChooser enabled mode="select" title={columnChooserTitle} />
         ) : null}
-        <Paging defaultPageSize={resolvedPageSizes[0]} />
+        {pagingConfigNode}
         <Pager
           visible
           displayMode="full"

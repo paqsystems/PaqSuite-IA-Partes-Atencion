@@ -1,4 +1,4 @@
-import { useCallback, useEffect, useMemo, useState } from 'react';
+import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import type { BuildPlatformHeadersInput } from '../../http/headers';
 import {
   createGridLayout,
@@ -57,6 +57,24 @@ function authOptions(accessToken?: string | null, platform?: BuildPlatformHeader
   };
 }
 
+function normalizeLayoutStateJson(state: unknown): unknown | null {
+  if (state == null) {
+    return null;
+  }
+  if (typeof state === 'string') {
+    const trimmed = state.trim();
+    if (trimmed === '') {
+      return null;
+    }
+    try {
+      return JSON.parse(trimmed) as unknown;
+    } catch {
+      return null;
+    }
+  }
+  return state;
+}
+
 function toSelectItem(
   layout: GridLayoutListItem,
   ownerSuffix: string
@@ -89,6 +107,14 @@ export function useGridLayouts({
   const [selectedValue, setSelectedValue] = useState(GRID_LAYOUT_ORIGINAL_VALUE);
   const [busy, setBusy] = useState(false);
   const [errorMessage, setErrorMessage] = useState<string | null>(null);
+  const applyStateRef = useRef(applyState);
+  const captureStateRef = useRef(captureState);
+  const skipReloadApplyRef = useRef(false);
+  /** Invalida aplicación de `reload()` si el usuario cambió plantilla en medio (CC PQ #22). */
+  const layoutApplyTokenRef = useRef(0);
+
+  applyStateRef.current = applyState;
+  captureStateRef.current = captureState;
 
   const requestOptions = useMemo(
     () => authOptions(accessToken, platform),
@@ -120,6 +146,7 @@ export function useGridLayouts({
       setLayouts([]);
       return;
     }
+    const reloadToken = layoutApplyTokenRef.current;
     setBusy(true);
     setErrorMessage(null);
     try {
@@ -136,17 +163,23 @@ export function useGridLayouts({
         );
       }
 
+      if (skipReloadApplyRef.current || reloadToken !== layoutApplyTokenRef.current) {
+        return;
+      }
+
       const activeResult = await getActiveGridLayout(proceso, gridId, requestOptions);
+      if (reloadToken !== layoutApplyTokenRef.current || skipReloadApplyRef.current) {
+        return;
+      }
       if (activeResult.kind === 'ok') {
         const active = activeResult.envelope.resultado;
         if (active.layoutId != null) {
           setSelectedValue(String(active.layoutId));
-          if (active.stateJson != null) {
-            applyState(active.stateJson);
-          }
+          const normalizedState = normalizeLayoutStateJson(active.stateJson);
+          applyStateRef.current(normalizedState ?? {});
         } else {
           setSelectedValue(GRID_LAYOUT_ORIGINAL_VALUE);
-          applyState(null);
+          applyStateRef.current(null);
         }
       }
     } catch (error: unknown) {
@@ -154,7 +187,7 @@ export function useGridLayouts({
     } finally {
       setBusy(false);
     }
-  }, [accessToken, applyState, enabled, gridId, proceso, requestOptions]);
+  }, [accessToken, enabled, gridId, proceso, requestOptions]);
 
   useEffect(() => {
     void reload();
@@ -165,30 +198,38 @@ export function useGridLayouts({
       if (!enabled || !accessToken) {
         return;
       }
+      layoutApplyTokenRef.current += 1;
       setBusy(true);
+      skipReloadApplyRef.current = true;
       setErrorMessage(null);
       try {
         const layoutId =
           value === GRID_LAYOUT_ORIGINAL_VALUE ? null : Number(value);
-        await setActiveGridLayout({ proceso, gridId, layoutId }, requestOptions);
-        if (layoutId == null) {
-          setSelectedValue(GRID_LAYOUT_ORIGINAL_VALUE);
-          applyState(null);
+        const putResult = await setActiveGridLayout(
+          { proceso, gridId, layoutId },
+          requestOptions
+        );
+        if (putResult.kind !== 'ok') {
+          setErrorMessage('layouts.error');
           return;
         }
-        const activeResult = await getActiveGridLayout(proceso, gridId, requestOptions);
-        if (activeResult.kind === 'ok') {
-          const active = activeResult.envelope.resultado;
-          setSelectedValue(String(active.layoutId ?? layoutId));
-          applyState(active.stateJson ?? null);
+        const active = putResult.envelope.resultado;
+        if (layoutId == null) {
+          setSelectedValue(GRID_LAYOUT_ORIGINAL_VALUE);
+          applyStateRef.current(null);
+          return;
         }
+        setSelectedValue(String(active.layoutId ?? layoutId));
+        const normalizedState = normalizeLayoutStateJson(active.stateJson);
+        applyStateRef.current(normalizedState ?? {});
       } catch (error: unknown) {
         setErrorMessage(error instanceof Error ? error.message : 'layouts.error');
       } finally {
+        skipReloadApplyRef.current = false;
         setBusy(false);
       }
     },
-    [accessToken, applyState, enabled, gridId, proceso, requestOptions]
+    [accessToken, enabled, gridId, proceso, requestOptions]
   );
 
   const saveAs = useCallback(
@@ -255,6 +296,7 @@ export function useGridLayouts({
         setErrorMessage('layouts.saveFailed');
         return 'error';
       }
+      applyState(stateJson);
       return 'saved';
     } catch (error: unknown) {
       setErrorMessage(error instanceof Error ? error.message : 'layouts.error');
