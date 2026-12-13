@@ -12,11 +12,20 @@ export type PartesProcessDataGridProps = ComponentProps<typeof ProcessDataGrid>
  */
 export const PartesProcessDataGrid = forwardRef<DataGridRef, PartesProcessDataGridProps>(
   function PartesProcessDataGrid(
-    { children, loading = false, loadingLabel: loadingLabelOverride, locale, t, ...gridProps },
+    {
+      children,
+      loading = false,
+      loadingLabel: loadingLabelOverride,
+      locale,
+      t,
+      exportEnabled,
+      ...gridProps
+    },
     ref,
   ) {
     const gridI18n = useGridI18n({ locale, t })
     const loadingLabel = loadingLabelOverride ?? gridI18n.loadingLabel
+    const exportAllowed = exportEnabled !== false && !loading
 
     return (
       <div
@@ -30,6 +39,7 @@ export const PartesProcessDataGrid = forwardRef<DataGridRef, PartesProcessDataGr
           locale={locale}
           t={t}
           loading={false}
+          exportEnabled={exportAllowed}
         >
           <LoadPanel enabled={false} />
           {children}

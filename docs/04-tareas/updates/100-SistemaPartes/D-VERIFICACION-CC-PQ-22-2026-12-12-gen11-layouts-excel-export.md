@@ -4,7 +4,7 @@
 |-------|-------|
 | Origen | [CC #22](../../../00-ControlCalidad/00-ControlCalidad-PQ.md#control-de-calidad-22) |
 | Parte E | [E-CC-PQ-22-2026-12-12](./E-CC-PQ-22-2026-12-12.md) |
-| Veredicto | **Aprobado con observaciones** — 12/12/2026 |
+| Veredicto | **Aprobado con observaciones** — 12/12/2026 · **Re-verificación D (fix 13/12/2026)** pendiente humo PQ tras deploy |
 
 ## Resultados
 

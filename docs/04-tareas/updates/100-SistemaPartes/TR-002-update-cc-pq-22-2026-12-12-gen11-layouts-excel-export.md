@@ -7,13 +7,23 @@
 | Estado | **Pendiente de Revisión** (D/E 12/12/2026) |
 | Adoptar GEN-11. UI = `ProcessDataGrid` + `/grid-layouts*`. No reimplementar toolbar en host. |
 
+## Corrección SDD 13/12/2026 (humo preview PQ — no OK)
+
+| Causa | Fix |
+|-------|-----|
+| `instance.refresh()` tras `state()` en grillas **locales** (p. ej. carga diaria) revertía columnas/filtros guardados | Vendor `commitDxLayoutState`: `beginUpdate`/`endUpdate`; `refresh()` solo con `remoteOperations` |
+| Excel: `showSaveFilePicker` previo al blob → cancelación / sin archivo percibido | Descarga `<a download>` por defecto; picker solo con `VITE_GRID_EXPORT_USE_SAVE_PICKER=1` |
+| `stateJson` string o guardar sin reaplicar UI | `normalizeLayoutStateJson` + `applyState` tras PUT **Guardar** |
+| Patch no aplicado en build Vercel | `prebuild` ejecuta `apply-react-core-cc22-patch.mjs` además de `postinstall` |
+| Overlay CC #20 + export con datos aún cargando | `PartesProcessDataGrid`: `exportEnabled={!loading}` manteniendo `loading={false}` al SDK |
+
 ## Cambios SDK (vendor hasta bump Framework)
 
 | Archivo vendor | Descripción |
 |----------------|-------------|
-| `ProcessDataGrid.tsx` | `pendingLayoutStateRef` + flush en `onContentReady`. |
-| `exportDataGridExcel.ts` | Picker al inicio si existe; `triggerAnchorDownload` sin picker. |
-| `useGridLayouts.ts` | `setActiveGridLayout` tras **Guardar como…**. |
+| `ProcessDataGrid.tsx` | `pendingLayoutStateRef` + flush; layout sin `refresh` en grillas locales. |
+| `exportDataGridExcel.ts` | Anchor download por defecto; picker opt-in por env. |
+| `useGridLayouts.ts` | Normalización `stateJson`; reaplicación tras **Guardar**. |
 
 Ruta: `frontend/vendor/paqsuite-react-core-cc22/`.  
 Aplicación: `npm run patch:react-core-cc22` (también `postinstall`).

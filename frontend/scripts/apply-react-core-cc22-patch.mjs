@@ -11,22 +11,56 @@ import { fileURLToPath } from 'node:url'
 const __dirname = path.dirname(fileURLToPath(import.meta.url))
 const frontendRoot = path.resolve(__dirname, '..')
 const vendorDir = path.join(frontendRoot, 'vendor', 'paqsuite-react-core-cc22')
-const targetDir = path.join(frontendRoot, 'node_modules', '@paqsuite', 'react-core', 'src', 'ui', 'grid')
+const files = [
+  'exportDataGridExcel.ts',
+  'useGridLayouts.ts',
+  'ProcessDataGrid.tsx',
+  'GridLayoutsToolbarControls.tsx',
+]
 
-const files = ['exportDataGridExcel.ts', 'useGridLayouts.ts', 'ProcessDataGrid.tsx']
+const frameworkGridDir = path.resolve(
+  frontendRoot,
+  '../../PaqSuite-IA-FRAMEWORK/packages/js/react-core/src/ui/grid',
+)
 
-if (!fs.existsSync(targetDir)) {
-  console.warn('[cc22-patch] @paqsuite/react-core no instalado; omitiendo.')
-  process.exit(0)
+function applyVendorPatch(targetDir) {
+  if (!fs.existsSync(targetDir)) {
+    return false
+  }
+  for (const file of files) {
+    const from = path.join(vendorDir, file)
+    const to = path.join(targetDir, file)
+    if (!fs.existsSync(from)) {
+      console.error(`[cc22-patch] Falta ${from}`)
+      process.exit(1)
+    }
+    fs.copyFileSync(from, to)
+    console.log(`[cc22-patch] OK ${path.relative(frontendRoot, to)}`)
+  }
+  return true
 }
 
-for (const file of files) {
-  const from = path.join(vendorDir, file)
-  const to = path.join(targetDir, file)
-  if (!fs.existsSync(from)) {
-    console.error(`[cc22-patch] Falta ${from}`)
-    process.exit(1)
+const nodeModulesGrid = path.join(
+  frontendRoot,
+  'node_modules',
+  '@paqsuite',
+  'react-core',
+  'src',
+  'ui',
+  'grid',
+)
+
+let applied = false
+if (applyVendorPatch(nodeModulesGrid)) {
+  applied = true
+}
+if (fs.existsSync(frameworkGridDir)) {
+  console.log('[cc22-patch] Modo repo labo: parche también en PaqSuite-IA-FRAMEWORK.')
+  if (applyVendorPatch(frameworkGridDir)) {
+    applied = true
   }
-  fs.copyFileSync(from, to)
-  console.log(`[cc22-patch] OK ${file}`)
+}
+
+if (!applied) {
+  console.warn('[cc22-patch] No hay destino @paqsuite/react-core; omitiendo.')
 }

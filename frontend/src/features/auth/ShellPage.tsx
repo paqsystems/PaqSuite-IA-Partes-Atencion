@@ -14,6 +14,7 @@ import {
   normalizeLocale,
   syncDevExtremeLocale,
   useMenuPresentation,
+  useEmpresaAppearanceBridge,
   type LocaleCode,
   type MenuNode,
   type PaqSuiteEnvelope,
@@ -84,6 +85,7 @@ export function AuthenticatedShell() {
   const [llmPreferencesVisible, setLlmPreferencesVisible] = useState(false)
   const [menuItems, setMenuItems] = useState<MenuNode[]>([])
   const menuPresentation = useMenuPresentation(session?.user.id ?? null, 'partes')
+  const appearanceBridge = useEmpresaAppearanceBridge()
   const productCatalog = productI18nCatalogs[locale]
   const appT: AppTranslateFn = useMemo(
     () => createAppTranslator(locale, productCatalog),
@@ -176,8 +178,8 @@ export function AuthenticatedShell() {
     if (!committedThemeKey) {
       return
     }
-    void applyPartesAppearance(committedThemeKey)
-  }, [committedThemeKey])
+    appearanceBridge.applyCommitted(committedThemeKey)
+  }, [appearanceBridge, committedThemeKey])
 
   async function handleLocaleChange(next: LocaleCode) {
     setLocale(next)
@@ -409,7 +411,7 @@ export function SelectEmpresaPage() {
               const companyId = Number(id)
               patchAuthSession({ activeCompanyId: companyId })
               const nextSession = getAuthSession()
-              void applyPartesAppearance(
+              appearanceBridge.applyCommitted(
                 getActiveEmpresaThemeFromSession({
                   activeCompanyId: companyId,
                   empresas: nextSession?.empresas ?? session?.empresas ?? [],

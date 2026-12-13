@@ -10,6 +10,13 @@
 
 Adoptar **GEN-01** + **GEN-07** + **GEN-19**. UI = `ShellLayout`, `MenuSidebar`, `ShellEmpresaChip`. No reimplementar shell en host.
 
+## Corrección SDD 13/12/2026 (humo preview PQ — shell sin paleta / menú stock)
+
+| Causa | Fix |
+|-------|-----|
+| Tras login, `ThemeProvider` ya había montado con tema guest; shell no reaplicaba apariencia PAQ | `LoginPage`: `applyPartesAppearance` inmediatamente post `saveLoginSession` |
+| Preview/restaurar tema ABM empresas sin puente GEN-19 completo (PA-08) | `useEmpresaAppearanceBridge` en `ShellPage` y `EmpresasAdminPage` (`applyCommitted` / preview / restore) |
+
 ## Implementación (host)
 
 | Paso | Archivo / acción |

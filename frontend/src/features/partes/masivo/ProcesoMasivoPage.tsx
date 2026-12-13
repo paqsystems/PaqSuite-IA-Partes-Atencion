@@ -271,7 +271,6 @@ function ProcesoMasivoView() {
     () =>
       new DataSource({
         paginate: true,
-        pageSize: PAGE_SIZE,
         requireTotalCount: true,
         store: new CustomStore({
           key: 'id',
@@ -1038,14 +1037,6 @@ function ProcesoMasivoView() {
             summary={false}
           />
           <Selection mode="multiple" showCheckBoxesMode="always" />
-          <Paging defaultPageSize={PAGE_SIZE} />
-          <Pager
-            visible
-            showPageSizeSelector
-            displayMode="full"
-            showNavigationButtons
-            showInfo
-          />
           <Column dataField="fecha" caption={gridCaptions.fecha} dataType="date" />
           <Column dataField="usuarioCode" caption={gridCaptions.asistente} />
           <Column dataField="clienteNombre" caption={gridCaptions.cliente} />
