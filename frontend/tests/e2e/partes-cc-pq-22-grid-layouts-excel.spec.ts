@@ -140,6 +140,9 @@ test.describe('CC PQ #22 — plantillas GEN-11 + export Excel', () => {
     )
     await expect(page.getByTestId('partesMasivoGrid')).toBeVisible({ timeout: 20_000 })
     await expect(page.getByTestId('gridLayoutsToolbar')).toBeVisible()
+    await expect(
+      page.getByTestId('gridLayouts.select').locator('.dx-texteditor-input'),
+    ).toHaveValue(/CC22-5 \(\*\)/, { timeout: 10_000 })
     const activeJson = (await activeResponse.json()) as {
       resultado: { layoutId: number; stateJson: { paging: { pageSize: number } } }
     }
