@@ -9,7 +9,7 @@ Plan de adopción sin forks GEN: [plan-partes-adopcion-sdk-sin-fork-gen.md](./pl
 | Paquete | Objetivo | Registry |
 |---------|----------|----------|
 | `paqsuite/laravel-core` | Alinear a `VERSION` del Framework vigente (Partes: **1.3.18-beta.49** en composer) | Cloudsmith `paqsystems/paqsuite-sdk` |
-| `@paqsuite/react-core` | Alinear a `VERSION` del Framework vigente (Partes: **2.4.30-beta.41** en `frontend/package.json`) | Cloudsmith `npm.cloudsmith.io/paqsystems/paqsuite-sdk` |
+| `@paqsuite/react-core` | Alinear a `VERSION` del Framework vigente (Partes: **2.4.30-beta.44** en `frontend/package.json`) | Cloudsmith `npm.cloudsmith.io/paqsystems/paqsuite-sdk` |
 | `@paqsuite/create-app` (scaffold, diff obligatorio) | según oleada Framework | Cloudsmith (no es dep runtime de Partes) |
 
 ## Versiones instaladas en repo (deploy — default)
@@ -17,7 +17,7 @@ Plan de adopción sin forks GEN: [plan-partes-adopcion-sdk-sin-fork-gen.md](./pl
 | Paquete | Pin / lock | Nota |
 |---------|------------|------|
 | `paqsuite/laravel-core` | **1.3.18-beta.49** | Cloudsmith en `backend/composer.json` (lock). Manifiestos GEN-34 menú (`pq_menus` descripcion). Bump con `composer update` y `CLOUDSMITH_READ_TOKEN`. |
-| `@paqsuite/react-core` | **2.4.30-beta.41** | Cloudsmith; CC PQ #22 GEN-11 plantillas grilla + export Excel (`ProcessDataGrid`, `useGridLayouts`, `exportDataGridExcel`). Sin overlay `postinstall` CC22. |
+| `@paqsuite/react-core` | **2.4.30-beta.44** | CC PQ #22 GEN-11; caption plantillas propias con ` (*)` en SelectBox (sin parche host). Tag Framework `js-react-core-v2.4.30-beta.44`. |
 
 Vercel: `scripts/vercel-install.sh` + `CLOUDSMITH_READ_TOKEN`. Vite **no** alias al monorepo salvo `PAQ_REPO_LAB=1`.
 

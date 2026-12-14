@@ -4,8 +4,6 @@ import DataSource from 'devextreme/data/data_source'
 import type { LoadOptions } from 'devextreme/data'
 import {
   Column,
-  Paging,
-  Pager,
   RemoteOperations,
   Selection,
   type DataGridRef,
