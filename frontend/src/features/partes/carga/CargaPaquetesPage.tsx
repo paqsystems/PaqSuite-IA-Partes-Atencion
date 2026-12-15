@@ -18,7 +18,7 @@ import { useTranslation } from 'react-i18next'
 import { getAuthSession, getAuthToken } from '../../auth/authSessionStore'
 import { buildAuthPlatformHeaders } from '../../auth/platformContext'
 import { resolveAuthMessage } from '../../auth/authMessages'
-import { useProcessMenuTitle } from '../../auth/useProcessMenuTitle'
+import { usePartesProcessPageChrome } from '../../auth/usePartesProcessPageChrome'
 import { LlmPreferencesModalHost } from '../../llmCredentials/LlmPreferencesModalHost'
 import { listCatalogo } from '../maestros/partesMaestrosApi'
 import type { PaqueteFormState } from './cargaPaquetesFormTypes'
@@ -62,7 +62,10 @@ const emptyForm = (): PaqueteFormState => ({
 
 export function CargaPaquetesPage() {
   const { t, i18n } = useTranslation()
-  const pageTitle = useProcessMenuTitle(t('partes.paquete.title'), '/partes/carga-paquetes')
+  const { layoutProps: processChrome } = usePartesProcessPageChrome(
+    t('partes.paquete.title'),
+    '/partes/carga-paquetes',
+  )
   const gridCaptions = usePartesTareaGridCaptions()
   const session = getAuthSession()
   const esSupervisor = Boolean(session?.partes?.esSupervisor)
@@ -268,7 +271,7 @@ export function CargaPaquetesPage() {
   }
 
   return (
-    <ProcessPageLayout title={pageTitle}>
+    <ProcessPageLayout {...processChrome}>
       <div data-testid="partesCargaPaquetesPage">
         <div
           data-testid="partesCargaPaquetesFiltros"

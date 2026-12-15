@@ -23,7 +23,7 @@ import { useTranslation } from 'react-i18next'
 import { getAuthSession, getAuthToken } from '../../auth/authSessionStore'
 import { buildAuthPlatformHeaders } from '../../auth/platformContext'
 import { resolveAuthMessage } from '../../auth/authMessages'
-import { useProcessMenuTitle } from '../../auth/useProcessMenuTitle'
+import { usePartesProcessPageChrome } from '../../auth/usePartesProcessPageChrome'
 import { LlmPreferencesModalHost } from '../../llmCredentials/LlmPreferencesModalHost'
 import { listCatalogo } from '../maestros/partesMaestrosApi'
 import type { FormState } from './cargaDiariaFormTypes'
@@ -77,7 +77,10 @@ const emptyForm = (asistenteId: number | null): FormState => ({
 
 export function CargaDiariaPage() {
   const { t, i18n } = useTranslation()
-  const pageTitle = useProcessMenuTitle(t('partes.carga.title'), '/partes/carga-diaria')
+  const { layoutProps: processChrome } = usePartesProcessPageChrome(
+    t('partes.carga.title'),
+    '/partes/carga-diaria',
+  )
   const estadoOpciones = usePartesEstadoCerradoOptions()
   const gridCaptions = usePartesTareaGridCaptions()
   const session = getAuthSession()
@@ -398,7 +401,7 @@ export function CargaDiariaPage() {
 
   return (
     <ProcessPageLayout
-      title={pageTitle}
+      {...processChrome}
       toolbar={
         <Link to="/partes/proceso-masivo" data-testid="partesCargaLinkMasivo">
           {t('partes.carga.linkMasivo')}

@@ -41,7 +41,7 @@ final class SpEmpresaAdminRepository implements EmpresaAdminRepository
             $params['activo'] = (bool) ($data['habilitada'] ?? $data['activo']);
         }
         if (array_key_exists('theme', $data)) {
-            $params['theme'] = $data['theme'] !== null ? (string) $data['theme'] : 'generic.light';
+            $params['theme'] = $data['theme'] !== null ? (string) $data['theme'] : 'paqsuite.light.generic';
         }
         if (array_key_exists('nombreBd', $data) || array_key_exists('nombre_bd', $data)) {
             $nombreBd = $data['nombreBd'] ?? $data['nombre_bd'];
@@ -81,7 +81,7 @@ final class SpEmpresaAdminRepository implements EmpresaAdminRepository
             'id' => (int) $row->id,
             'nombreEmpresa' => (string) $row->nombre,
             'habilitada' => (bool) $row->activo,
-            'theme' => $row->theme !== null ? (string) $row->theme : 'generic.light',
+            'theme' => $row->theme !== null ? (string) $row->theme : 'paqsuite.light.generic',
             'nombreBd' => $nombreBd,
         ];
     }

@@ -13,7 +13,7 @@ import {
   ProcessPageLayout,
 } from '@paqsuite/react-core'
 import { getAuthToken } from '../../auth/authSessionStore'
-import { useProcessMenuTitle } from '../../auth/useProcessMenuTitle'
+import { usePartesProcessPageChrome } from '../../auth/usePartesProcessPageChrome'
 import { buildAuthPlatformHeaders } from '../../auth/platformContext'
 import { resolveAuthMessage } from '../../auth/authMessages'
 import { formatMinutosAsHhMm, todayIsoDate } from '../carga/partesTareaDuration'
@@ -33,7 +33,7 @@ function monthRange(mes: string): { fechaDesde: string; fechaHasta: string } {
 
 export function PartesDashboardPage() {
   const { t } = useTranslation()
-  const pageTitle = useProcessMenuTitle(t('dashboard.title'), '/partes')
+  const { layoutProps: processChrome } = usePartesProcessPageChrome(t('dashboard.title'), '/partes')
   const native = isNativeApp()
   const [mes, setMes] = useState(currentMonthValue())
   const [refreshSeg, setRefreshSeg] = useState(60)
@@ -121,7 +121,7 @@ export function PartesDashboardPage() {
   if (native) {
     return (
       <ProcessPageLayout
-        title={pageTitle}
+        {...processChrome}
         toolbar={
           <div className="partesMobileProcessToolbar">
             {mesPicker}
@@ -184,7 +184,7 @@ export function PartesDashboardPage() {
 
   return (
     <ProcessPageLayout
-      title={pageTitle}
+      {...processChrome}
       toolbar={
         <>
           <DateBox

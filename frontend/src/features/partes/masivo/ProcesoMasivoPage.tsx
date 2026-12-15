@@ -18,7 +18,7 @@ import SelectBox from 'devextreme-react/select-box'
 import { confirm } from 'devextreme/ui/dialog'
 import { Navigate } from 'react-router-dom'
 import { useTranslation } from 'react-i18next'
-import { useProcessMenuTitle } from '../../auth/useProcessMenuTitle'
+import { usePartesProcessPageChrome } from '../../auth/usePartesProcessPageChrome'
 import { isNativeApp, ProcessDataGrid, ProcessPageLayout } from '@paqsuite/react-core'
 import { getAuthSession, getAuthToken } from '../../auth/authSessionStore'
 import { buildAuthPlatformHeaders } from '../../auth/platformContext'
@@ -82,7 +82,10 @@ function ProcesoMasivoView() {
   const { t, i18n } = useTranslation()
   const dateFormat = resolvePartesDateDisplayFormat(i18n.language)
   const nativeApp = isNativeApp()
-  const pageTitle = useProcessMenuTitle(t('partes.masivo.title'), '/partes/proceso-masivo')
+  const { layoutProps: processChrome } = usePartesProcessPageChrome(
+    t('partes.masivo.title'),
+    '/partes/proceso-masivo',
+  )
   const estadoOpciones = usePartesEstadoCerradoOptions()
   const gridCaptions = usePartesTareaGridCaptions()
   const hoy = todayIsoDate()
@@ -625,7 +628,7 @@ function ProcesoMasivoView() {
   }
 
   return (
-    <ProcessPageLayout title={pageTitle}>
+    <ProcessPageLayout {...processChrome}>
     <div data-testid="partesMasivoPage" style={{ padding: 16 }}>
       <div
         data-testid="partesMasivoFiltros"

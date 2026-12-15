@@ -4,7 +4,7 @@ import { useTranslation } from 'react-i18next'
 import { useSearchParams } from 'react-router-dom'
 import { getAuthToken } from '../../auth/authSessionStore'
 import { buildAuthPlatformHeaders } from '../../auth/platformContext'
-import { useProcessMenuTitle } from '../../auth/useProcessMenuTitle'
+import { usePartesProcessPageChrome } from '../../auth/usePartesProcessPageChrome'
 import { DxReportDesignerPanel } from './DxReportDesignerPanel'
 import { EmissionDesignSmartCaptureSlot } from './EmissionDesignSmartCaptureSlot'
 import { ReportDesignerPageErrorBoundary } from './ReportDesignerPageErrorBoundary'
@@ -27,7 +27,10 @@ export function ReportDesignerHostPage() {
   const [searchParams] = useSearchParams()
   const initialProcessCode = readInitialProcessCodeFromSearch(searchParams)
   const native = isNativeApp()
-  const pageTitle = useProcessMenuTitle(t('emissions.designer.title'), '/emisiones/disenador')
+  const { layoutProps: processChrome } = usePartesProcessPageChrome(
+    t('emissions.designer.title'),
+    '/emisiones/disenador',
+  )
   const accessToken = getAuthToken() ?? undefined
   const platform = useMemo(() => buildAuthPlatformHeaders(), [])
   const [designerRemountKey, setDesignerRemountKey] = useState(0)
@@ -42,7 +45,7 @@ export function ReportDesignerHostPage() {
   }, [])
 
   return (
-    <ProcessPageLayout title={pageTitle}>
+    <ProcessPageLayout {...processChrome}>
       <div
         data-testid="partesEmisionesDisenadorPage"
         style={{ padding: 16, minHeight: '60vh' }}

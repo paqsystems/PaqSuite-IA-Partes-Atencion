@@ -5,6 +5,7 @@ import {
   LanguageSelector,
   MenuAuthProvider,
   ShellLayout,
+  ShellEmpresaChip,
   UserAvatarMenu,
   apiRequest,
   changeActiveEmpresa,
@@ -12,6 +13,7 @@ import {
   isNativeApp,
   normalizeLocale,
   syncDevExtremeLocale,
+  syncPsShellBridgeTokens,
   useMenuPresentation,
   type LocaleCode,
   type MenuNode,
@@ -30,10 +32,9 @@ import { PartesMobileMenu } from '../partes/PartesMobileMenu'
 import { PartesMobileConfigHost } from '../partes/mobile/PartesMobileConfigHost'
 import { LlmPreferencesModalHost } from '../llmCredentials/LlmPreferencesModalHost'
 import { resolveAuthMessage } from './authMessages'
-import {
-  applyDevExtremeTheme,
-  getActiveEmpresaThemeFromSession,
-} from '../../theme/devExtremeThemeSwitcher'
+import { applyPartesAppearance } from '../../theme/applyPartesAppearance'
+import { getActiveEmpresaThemeFromSession } from '../../theme/devExtremeThemeSwitcher'
+import { resolveSessionThemeKey } from '../../theme/model/normalizeThemeKey'
 import { resolveAppProductTitle } from './appProductBranding'
 import {
   openShellProcess,
@@ -87,12 +88,15 @@ export function AuthenticatedShell() {
   )
   const productTitle = useMemo(() => resolveAppProductTitle(locale), [locale])
   const committedThemeKey = session
-    ? getActiveEmpresaThemeFromSession({
-        activeCompanyId: session.activeCompanyId,
-        empresas: session.empresas,
-      })
+    ? resolveSessionThemeKey(
+        session.theme ??
+          getActiveEmpresaThemeFromSession({
+            activeCompanyId: session.activeCompanyId,
+            empresas: session.empresas,
+          }),
+      )
     : null
-  const menuSidebarLabels = useMemo(() => menuSidebarLabelsFromT((key) => appT(key)), [appT])
+  const menuSidebarLabels = useMemo(() => menuSidebarLabelsFromT(appT), [appT])
   const menuTranslate = useCallback((key: string) => appT(key), [appT])
   const shellOutletContext = useMemo(
     (): ShellOutletContext => ({ locale, t: appT }),
@@ -111,7 +115,11 @@ export function AuthenticatedShell() {
     const match = session?.empresas.find((empresa) => empresa.id === activeId)
     return match?.nombreEmpresa ?? session?.empresas[0]?.nombreEmpresa ?? '—'
   }, [session])
-  const cliente = resolvePlatformCliente()
+  const tenantCode = resolvePlatformCliente()
+  const installationLabel =
+    session?.installationName?.trim() ||
+    session?.empresas[0]?.nombreEmpresa?.trim() ||
+    '—'
 
   const showChangeEmpresa =
     session?.tenancy === 'multi' && (session?.empresas?.length ?? 0) > 1
@@ -159,8 +167,10 @@ export function AuthenticatedShell() {
     if (!committedThemeKey) {
       return
     }
-    void applyDevExtremeTheme(committedThemeKey, { reloadOnGroupChange: false })
-  }, [committedThemeKey])
+    void applyPartesAppearance(committedThemeKey).then(() => {
+      syncPsShellBridgeTokens()
+    })
+  }, [committedThemeKey, session?.theme])
 
   async function handleLocaleChange(next: LocaleCode) {
     setLocale(next)
@@ -199,12 +209,14 @@ export function AuthenticatedShell() {
     <MenuAuthProvider value={menuAuthValue}>
       <ShellLayout
         brand={<strong>{productTitle}</strong>}
+        empresaSlot={<ShellEmpresaChip label={empresaNombre} />}
         sidebarVisible={menuPresentation.sidebarVisible}
         onToggleSidebarVisible={menuPresentation.toggleSidebarVisible}
         languageSlot={
           <div style={{ display: 'flex', alignItems: 'center', gap: 8 }}>
             <LanguageSelector
               locale={locale}
+              variant="header"
               onLocaleChange={(next) => void handleLocaleChange(next)}
             />
             <PartesMobileConfigHost getTenant={() => resolvePlatformCliente() || null} />
@@ -279,9 +291,10 @@ export function AuthenticatedShell() {
         }
         footer={{
           brandLabel: t('shell.footer.brand'),
-          cliente,
-          user: `${t('shell.session')}: ${session?.user.usuario ?? '—'}`,
-          empresa: empresaNombre,
+          empresa: tenantCode,
+          cliente: installationLabel,
+          sessionLabel: `${t('shell.session')}:`,
+          user: session?.user.usuario ?? '—',
           version: t('shell.footer.version', { version: appVersion }),
         }}
       >
@@ -380,13 +393,12 @@ export function SelectEmpresaPage() {
               const companyId = Number(id)
               patchAuthSession({ activeCompanyId: companyId })
               const nextSession = getAuthSession()
-              void applyDevExtremeTheme(
+              void applyPartesAppearance(
                 getActiveEmpresaThemeFromSession({
                   activeCompanyId: companyId,
                   empresas: nextSession?.empresas ?? session?.empresas ?? [],
                 }),
-                { reloadOnGroupChange: false },
-              )
+              ).then(() => syncPsShellBridgeTokens())
               navigate(path)
             },
           })

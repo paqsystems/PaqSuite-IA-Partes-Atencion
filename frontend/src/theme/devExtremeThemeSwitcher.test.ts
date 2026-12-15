@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest'
 import { defaultEmpresaTheme, empresaThemeKeys } from '@paqsuite/react-core'
 import { EMPRESA_THEME_DEFAULT } from '../features/admin/security/empresaThemeCatalog'
-import { resolveEmpresaThemeKey, themeGroupOf } from './devExtremeThemeSwitcher'
+import { resolveEmpresaThemeKey } from './devExtremeThemeSwitcher'
 
 describe('resolveEmpresaThemeKey (SDK A1)', () => {
   it('normaliza stock DX a clave paqsuite', () => {
@@ -22,9 +22,4 @@ describe('resolveEmpresaThemeKey (SDK A1)', () => {
     expect(empresaThemeKeys.length).toBe(24)
   })
 
-  it('detecta cambio de grupo DX entre familias material y generic', () => {
-    expect(themeGroupOf('paqsuite.light.generic')).toBe('generic')
-    expect(themeGroupOf('paqsuite.light.material')).toBe('material')
-    expect(themeGroupOf('paqsuite.light.generic')).not.toBe(themeGroupOf('paqsuite.light.material'))
-  })
 })

@@ -6,7 +6,7 @@ import SelectBox from 'devextreme-react/select-box'
 import { Popup } from 'devextreme-react/popup'
 import { confirm } from 'devextreme/ui/dialog'
 import { useTranslation } from 'react-i18next'
-import { useProcessMenuTitle } from '../../auth/useProcessMenuTitle'
+import { usePartesProcessPageChrome } from '../../auth/usePartesProcessPageChrome'
 import { resolveAuthMessage } from '../../auth/authMessages'
 import { getAuthToken } from '../../auth/authSessionStore'
 import { buildAuthPlatformHeaders } from '../../auth/platformContext'
@@ -23,7 +23,7 @@ import {
 
 export function ClienteTiposTareaPage() {
   const { t } = useTranslation()
-  const pageTitle = useProcessMenuTitle(
+  const { layoutProps: processChrome } = usePartesProcessPageChrome(
     t('partes.maestros.asignaciones.title'),
     '/archivos/partes/cliente-tipos-tarea',
   )
@@ -114,7 +114,7 @@ export function ClienteTiposTareaPage() {
   }
 
   return (
-    <ProcessPageLayout title={pageTitle}>
+    <ProcessPageLayout {...processChrome}>
     <div data-testid="partesMaestrosAsignacionesPage" style={{ padding: 16 }}>
       {shouldShowPageListError(formOpen, listError) ? (
         <FormContextErrorAlert

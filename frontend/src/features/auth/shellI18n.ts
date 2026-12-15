@@ -1,4 +1,8 @@
-import type { LocaleCode, MenuSidebarLabels } from '@paqsuite/react-core'
+import {
+  defaultMenuSidebarLabels,
+  type LocaleCode,
+  type MenuSidebarLabels,
+} from '@paqsuite/react-core'
 import i18n from '../../i18n/i18n'
 
 export type AppTranslateFn = (key: string, fallback?: string) => string
@@ -37,13 +41,20 @@ const menuSidebarLabelKeys: Record<keyof MenuSidebarLabels, string> = {
   empty: 'menu.empty',
   loadError: 'menu.loadError',
   retry: 'menu.retry',
+  title: 'menu.brandTitle',
+  tag: 'menu.brandTag',
+  brand: 'menu.footBrand',
+  tagline: 'menu.footTagline',
+  expandSidebarFromRail: 'menu.expandFromRail',
 }
 
 /**
  * Labels chrome GEN-07 vía `t('menu.*')`.
  * El pin 2.4.24-beta.1 no exporta `menuSidebarLabelsFromT`; helper de host equivalente.
  */
-export function menuSidebarLabelsFromT(t: (key: string) => string): MenuSidebarLabels {
+export function menuSidebarLabelsFromT(
+  t: (key: string, fallback?: string) => string,
+): MenuSidebarLabels {
   return {
     controls: t(menuSidebarLabelKeys.controls),
     toggleVisible: t(menuSidebarLabelKeys.toggleVisible),
@@ -57,6 +68,14 @@ export function menuSidebarLabelsFromT(t: (key: string) => string): MenuSidebarL
     empty: t(menuSidebarLabelKeys.empty),
     loadError: t(menuSidebarLabelKeys.loadError),
     retry: t(menuSidebarLabelKeys.retry),
+    title: t(menuSidebarLabelKeys.title, defaultMenuSidebarLabels.title),
+    tag: t(menuSidebarLabelKeys.tag, defaultMenuSidebarLabels.tag),
+    brand: t(menuSidebarLabelKeys.brand, defaultMenuSidebarLabels.brand),
+    tagline: t(menuSidebarLabelKeys.tagline, defaultMenuSidebarLabels.tagline),
+    expandSidebarFromRail: t(
+      menuSidebarLabelKeys.expandSidebarFromRail,
+      defaultMenuSidebarLabels.expandSidebarFromRail,
+    ),
   }
 }
 

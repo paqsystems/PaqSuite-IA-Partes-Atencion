@@ -2,33 +2,29 @@ import type { ReactNode } from 'react'
 import { useLayoutEffect, useState } from 'react'
 import { getAuthSession } from '../../features/auth/authSessionStore'
 import { EMPRESA_THEME_DEFAULT } from '../../features/admin/security/empresaThemeCatalog'
-import {
-  applyDevExtremeTheme,
-  consumePendingEmpresaTheme,
-  getActiveEmpresaThemeFromSession,
-} from '../../theme/devExtremeThemeSwitcher'
+import { applyPartesAppearance } from '../../theme/applyPartesAppearance'
+import { getActiveEmpresaThemeFromSession } from '../../theme/devExtremeThemeSwitcher'
+import { resolveSessionThemeKey } from '../../theme/model/normalizeThemeKey'
 import '../../theme/dxIconsFix.css'
 
 function resolveInitialThemeKey(): string {
-  const pendingTheme = consumePendingEmpresaTheme()
-  if (pendingTheme) {
-    return pendingTheme
-  }
-
   const session = getAuthSession()
   if (!session) {
     return EMPRESA_THEME_DEFAULT
   }
 
-  return getActiveEmpresaThemeFromSession({
-    activeCompanyId: session.activeCompanyId,
-    empresas: session.empresas,
-  })
+  return resolveSessionThemeKey(
+    session.theme ??
+      getActiveEmpresaThemeFromSession({
+        activeCompanyId: session.activeCompanyId,
+        empresas: session.empresas,
+      }),
+  )
 }
 
 async function applyThemeWithFallback(themeKey: string): Promise<void> {
   try {
-    await applyDevExtremeTheme(themeKey, { reloadOnGroupChange: false })
+    await applyPartesAppearance(themeKey)
     return
   } catch (error) {
     console.error('[ThemeProvider] No se pudo aplicar el tema de empresa:', themeKey, error)
@@ -39,7 +35,7 @@ async function applyThemeWithFallback(themeKey: string): Promise<void> {
   }
 
   try {
-    await applyDevExtremeTheme(EMPRESA_THEME_DEFAULT, { reloadOnGroupChange: false })
+    await applyPartesAppearance(EMPRESA_THEME_DEFAULT)
   } catch (fallbackError) {
     console.error(
       '[ThemeProvider] Fallback de tema también falló; la app montará sin tema DX aplicado.',

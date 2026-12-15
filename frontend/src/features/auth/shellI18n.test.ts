@@ -16,6 +16,6 @@ describe('PA-07 menuSidebarLabelsFromT', () => {
     const source = readFileSync(join(dirname(fileURLToPath(import.meta.url)), 'shellI18n.ts'), 'utf8')
     expect(source).not.toContain('Controles de menú')
     expect(source).not.toContain('Buscar en el menú')
-    expect(source).not.toContain('defaultMenuSidebarLabels')
+    expect(source).not.toMatch(/controls:\s*defaultMenuSidebarLabels/)
   })
 })

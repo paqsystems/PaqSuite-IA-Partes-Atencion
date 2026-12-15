@@ -5,21 +5,22 @@ import {
 import { useCallback } from 'react'
 import { getAuthSession, getAuthToken, patchAuthSession } from '../../auth/authSessionStore'
 import { buildAuthPlatformHeaders } from '../../auth/platformContext'
-import { applyDevExtremeTheme } from '../../../theme/devExtremeThemeSwitcher'
+import { applyPartesAppearance } from '../../../theme/applyPartesAppearance'
 
 export function EmpresasAdminPage() {
   const previewTheme = useCallback((themeKey: string) => {
-    void applyDevExtremeTheme(themeKey, { reloadOnGroupChange: false })
+    void applyPartesAppearance(themeKey)
   }, [])
 
   const restoreTheme = useCallback((themeKey: string) => {
-    void applyDevExtremeTheme(themeKey, { reloadOnGroupChange: false })
+    void applyPartesAppearance(themeKey)
   }, [])
 
   const handleEmpresaSaved = useCallback((item: EmpresaListItem) => {
     const session = getAuthSession()
     if (session) {
       patchAuthSession({
+        theme: item.theme,
         empresas: session.empresas.map((empresa) =>
           Number(empresa.id) === Number(item.id)
             ? {
@@ -31,11 +32,11 @@ export function EmpresasAdminPage() {
         ),
       })
     }
-    void applyDevExtremeTheme(item.theme, { reloadOnGroupChange: false })
+    void applyPartesAppearance(item.theme)
   }, [])
 
   return (
-    <div data-testid="adminEmpresasPage" style={{ padding: 16 }}>
+    <div data-testid="adminEmpresasPage">
       <EmpresasAdminPageSdk
         accessToken={getAuthToken()}
         platform={buildAuthPlatformHeaders()}

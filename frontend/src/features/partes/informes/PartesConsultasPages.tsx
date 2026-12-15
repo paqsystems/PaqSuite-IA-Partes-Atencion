@@ -39,7 +39,7 @@ import {
   type ConsultaDetalladaEstadoCerrado,
 } from './consultaDetalladaHostContext'
 import { setEmissionHostContextSnapshot } from './emissionHostContextBridge'
-import { useProcessMenuTitle } from '../../auth/useProcessMenuTitle'
+import { usePartesProcessPageChrome } from '../../auth/usePartesProcessPageChrome'
 
 function formatDuracionCell(cell: { value?: unknown }) {
   return formatMinutosAsHhMm(Number(cell.value ?? 0))
@@ -59,7 +59,7 @@ function catalogDisplay(item: Record<string, unknown> | null, descriptionKey: 'n
 export function ConsultaDetalladaPage() {
   const { t, i18n } = useTranslation()
   const dateFormat = resolvePartesDateDisplayFormat(i18n.language)
-  const pageTitle = useProcessMenuTitle(
+  const { layoutProps: processChrome } = usePartesProcessPageChrome(
     t('partes.informe.page.consultaDetallada'),
     '/partes/informes/consulta-detallada',
   )
@@ -334,7 +334,7 @@ export function ConsultaDetalladaPage() {
   )
 
   return (
-    <ProcessPageLayout title={pageTitle}>
+    <ProcessPageLayout {...processChrome}>
     <div data-testid="partesConsultaDetalladaPage" style={{ padding: 16 }}>
       <div
         style={{
@@ -478,7 +478,7 @@ export function ConsultaDetalladaPage() {
 export function ConsultasAgrupadasPage() {
   const { t, i18n } = useTranslation()
   const dateFormat = resolvePartesDateDisplayFormat(i18n.language)
-  const pageTitle = useProcessMenuTitle(
+  const { layoutProps: processChrome } = usePartesProcessPageChrome(
     t('partes.informe.page.consultasAgrupadas'),
     '/partes/informes/consultas-agrupadas',
   )
@@ -629,7 +629,7 @@ export function ConsultasAgrupadasPage() {
   )
 
   return (
-    <ProcessPageLayout title={pageTitle}>
+    <ProcessPageLayout {...processChrome}>
     <div data-testid="partesConsultaAgrupadaPage" style={{ padding: 16 }}>
       <div style={{ display: 'flex', gap: 12, marginBottom: 12, flexWrap: 'wrap', alignItems: 'end' }}>
         <DateBox

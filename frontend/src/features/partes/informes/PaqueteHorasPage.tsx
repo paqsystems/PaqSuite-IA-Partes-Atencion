@@ -4,7 +4,7 @@ import Button from 'devextreme-react/button'
 import DateBox from 'devextreme-react/date-box'
 import SelectBox from 'devextreme-react/select-box'
 import { useTranslation } from 'react-i18next'
-import { useProcessMenuTitle } from '../../auth/useProcessMenuTitle'
+import { usePartesProcessPageChrome } from '../../auth/usePartesProcessPageChrome'
 import Chart, { CommonSeriesSettings, Series, ArgumentAxis, ValueAxis, Legend } from 'devextreme-react/chart'
 import {
   ConsultaKardexList,
@@ -84,7 +84,7 @@ const PAQUETE_HORAS_PROCESS = 'partes.informes.paqueteHoras'
 export function PaqueteHorasPage() {
   const { t, i18n } = useTranslation()
   const dateFormat = resolvePartesDateDisplayFormat(i18n.language)
-  const pageTitle = useProcessMenuTitle(
+  const { layoutProps: processChrome } = usePartesProcessPageChrome(
     t('partes.informe.page.paqueteHoras'),
     '/partes/informes/paquete-horas',
   )
@@ -394,7 +394,7 @@ export function PaqueteHorasPage() {
   if (native) {
     return (
       <ProcessPageLayout
-        title={pageTitle}
+        {...processChrome}
         toolbar={
           <div className="partesMobileProcessToolbar">
             <DateBox
@@ -511,7 +511,7 @@ export function PaqueteHorasPage() {
   }
 
   return (
-    <ProcessPageLayout title={pageTitle}>
+    <ProcessPageLayout {...processChrome}>
     <div data-testid="partesPaqueteHorasPage" style={{ padding: 16 }}>
       <div style={{ display: 'flex', gap: 12, marginBottom: 12, alignItems: 'end', flexWrap: 'wrap' }}>
         <DateBox

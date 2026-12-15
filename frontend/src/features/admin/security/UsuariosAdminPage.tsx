@@ -7,7 +7,7 @@ import { PartesUsuariosAdminPage } from './partesUsuariosAdminPage'
  */
 export function UsuariosAdminPage() {
   return (
-    <div data-testid="adminUsuariosPage" style={{ padding: 16 }}>
+    <div data-testid="adminUsuariosPage">
       <PartesUsuariosAdminPage
         accessToken={getAuthToken()}
         platform={buildAuthPlatformHeaders()}
