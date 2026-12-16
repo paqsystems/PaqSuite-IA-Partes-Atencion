@@ -1,5 +1,6 @@
 import type { Page, Route } from '@playwright/test'
 import { envelope, supervisorLoginResultado } from './partesMasivoE2e'
+import { waitPartesGridOverlaySettled } from './partesGridOverlayE2e'
 
 export type MaestroListItem = Record<string, unknown>
 
@@ -134,16 +135,46 @@ export async function mockMaestrosAdminApis(
   })
 }
 
+function matchesPartesFilterResponse(res: { request: () => { method: () => string }; url: () => string }, value: string): boolean {
+  if (res.request().method() !== 'GET' || !res.url().includes('/partes/')) {
+    return false
+  }
+  try {
+    const parsed = new URL(res.url())
+    const needle = value.toLowerCase()
+    return [...parsed.searchParams.entries()].some(([, paramValue]) => {
+      const hay = String(paramValue).toLowerCase()
+      return hay === needle || hay.includes(needle)
+    })
+  } catch {
+    return res.url().toLowerCase().includes(value.toLowerCase())
+  }
+}
+
 /** Escribe en la fila de filtros (índice de input visible, 0-based). */
 export async function fillFilterRowInput(page: Page, gridTestId: string, inputIndex: number, value: string) {
   const grid = page.getByTestId(gridTestId)
+  await waitPartesGridOverlaySettled(page, 90_000)
   const input = grid.locator('.dx-datagrid-filter-row input.dx-texteditor-input').nth(inputIndex)
-  await input.waitFor({ state: 'visible', timeout: 15_000 })
-  const requestPromise = page.waitForRequest(
-    (req) => req.method() === 'GET' && req.url().includes('/partes/') && req.url().includes(encodeURIComponent(value)),
-    { timeout: 20_000 },
-  )
-  await input.fill(value)
-  await input.press('Enter')
-  await requestPromise
+  await input.waitFor({ state: 'visible', timeout: 20_000 })
+
+  let lastError: unknown
+  for (let attempt = 0; attempt < 2; attempt += 1) {
+    const responsePromise = page.waitForResponse(
+      (res) => matchesPartesFilterResponse(res, value),
+      { timeout: 60_000 },
+    )
+    await input.click()
+    await input.fill(value)
+    await input.press('Enter')
+    try {
+      await responsePromise
+      await waitPartesGridOverlaySettled(page, 90_000)
+      return
+    } catch (error) {
+      lastError = error
+      await waitPartesGridOverlaySettled(page, 90_000)
+    }
+  }
+  throw lastError
 }

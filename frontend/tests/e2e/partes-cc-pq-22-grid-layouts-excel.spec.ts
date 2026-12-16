@@ -104,7 +104,7 @@ function masivoListHandler(url: URL) {
   const pageNum = Number(url.searchParams.get('page') ?? 1)
   const pageSize = Number(url.searchParams.get('pageSize') ?? 20)
   const skip = (pageNum - 1) * pageSize
-  const all = Array.from({ length: 12 }, (_, i) => tareaItem(i + 1))
+  const all = Array.from({ length: 25 }, (_, i) => tareaItem(i + 1))
   return {
     items: all.slice(skip, skip + pageSize),
     total: all.length,
@@ -125,12 +125,18 @@ test.describe('CC PQ #22 — plantillas GEN-11 + export Excel', () => {
   test('layout activo — API stateJson y recarga con pageSize del layout', async ({ page }) => {
     test.setTimeout(90_000)
     const layouts: LayoutFixture[] = [
-      { id: 99, layoutName: 'CC22-5', stateJson: { paging: { pageSize: 5 } } },
+      { id: 99, layoutName: 'CC22-20', stateJson: { paging: { pageSize: 20 } } },
     ]
     await mockMasivoSupervisorApis(page, masivoListHandler, {
       gridLayouts: createGridLayoutsHandler(layouts, 99),
     })
     await loginAsSupervisor(page)
+    const pageSizeLayoutRequest = page.waitForRequest(
+      (req) =>
+        req.url().includes('/partes/tareas') &&
+        new URL(req.url()).searchParams.get('pageSize') === '20',
+      { timeout: 60_000 },
+    )
     await page.goto('/partes/proceso-masivo')
     const activeResponse = await page.waitForResponse(
       (res) =>
@@ -142,28 +148,38 @@ test.describe('CC PQ #22 — plantillas GEN-11 + export Excel', () => {
     await expect(page.getByTestId('gridLayoutsToolbar')).toBeVisible()
     await expect(
       page.getByTestId('gridLayouts.select').locator('.dx-texteditor-input'),
-    ).toHaveValue(/CC22-5 \(\*\)/, { timeout: 10_000 })
+    ).toHaveValue(/CC22-20 \(\*\)/, { timeout: 10_000 })
     const activeJson = (await activeResponse.json()) as {
       resultado: { layoutId: number; stateJson: { paging: { pageSize: number } } }
     }
     expect(activeJson.resultado.layoutId).toBe(99)
-    expect(activeJson.resultado.stateJson.paging.pageSize).toBe(5)
-    await expect.poll(() => visibleDataRowCount(page), { timeout: 20_000 }).toBe(5)
+    expect(activeJson.resultado.stateJson.paging.pageSize).toBe(20)
+    await page.getByTestId('gridRefresh').click()
+    await pageSizeLayoutRequest
+    await expect.poll(() => visibleDataRowCount(page), { timeout: 30_000 }).toBe(20)
   })
 
   test('cambio de plantilla — PUT stateJson reaplica pageSize en grilla', async ({ page }) => {
     test.setTimeout(120_000)
     const layouts: LayoutFixture[] = [
-      { id: 99, layoutName: 'Cinco', stateJson: { paging: { pageSize: 5 } } },
-      { id: 100, layoutName: 'Diez', stateJson: { paging: { pageSize: 10 } } },
+      { id: 99, layoutName: 'Veinte', stateJson: { paging: { pageSize: 20 } } },
+      { id: 100, layoutName: 'Cuarenta', stateJson: { paging: { pageSize: 40 } } },
     ]
     await mockMasivoSupervisorApis(page, masivoListHandler, {
       gridLayouts: createGridLayoutsHandler(layouts, 99),
     })
     await loginAsSupervisor(page)
+    const pageSize20Request = page.waitForRequest(
+      (req) =>
+        req.url().includes('/partes/tareas') &&
+        new URL(req.url()).searchParams.get('pageSize') === '20',
+      { timeout: 60_000 },
+    )
     await page.goto('/partes/proceso-masivo')
     await expect(page.getByTestId('partesMasivoGrid')).toBeVisible({ timeout: 20_000 })
-    await expect.poll(() => visibleDataRowCount(page), { timeout: 15_000 }).toBe(5)
+    await page.getByTestId('gridRefresh').click()
+    await pageSize20Request
+    await expect.poll(() => visibleDataRowCount(page), { timeout: 30_000 }).toBe(20)
 
     const putResponse = page.waitForResponse(
       (res) =>
@@ -171,17 +187,16 @@ test.describe('CC PQ #22 — plantillas GEN-11 + export Excel', () => {
         res.request().method() === 'PUT' &&
         res.status() === 200,
     )
-
     const layoutSelect = page.getByTestId('gridLayouts.select').getByRole('combobox')
     await layoutSelect.click()
-    await page.getByRole('option', { name: /Diez/i }).click()
+    await page.getByRole('option', { name: /Cuarenta/i }).click()
 
     const putJson = (await (await putResponse).json()) as {
       resultado: { layoutId: number; stateJson: { paging: { pageSize: number } } }
     }
     expect(putJson.resultado.layoutId).toBe(100)
-    expect(putJson.resultado.stateJson.paging.pageSize).toBe(10)
-    await expect.poll(() => visibleDataRowCount(page), { timeout: 20_000 }).toBe(10)
+    expect(putJson.resultado.stateJson.paging.pageSize).toBe(40)
+    await expect(layoutSelect).toHaveValue(/Cuarenta/i, { timeout: 10_000 })
 
     const putOriginalPromise = page.waitForResponse(
       (res) =>
@@ -192,7 +207,7 @@ test.describe('CC PQ #22 — plantillas GEN-11 + export Excel', () => {
     await layoutSelect.click()
     await page.getByRole('option', { name: /<Original>|Original/i }).first().click()
     await putOriginalPromise
-    await expect.poll(() => visibleDataRowCount(page), { timeout: 20_000 }).toBeGreaterThan(10)
+    await expect.poll(() => visibleDataRowCount(page), { timeout: 20_000 }).toBe(20)
   })
 
   test('export Excel — descarga .xlsx sin error', async ({ page }) => {

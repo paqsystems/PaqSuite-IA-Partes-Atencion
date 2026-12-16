@@ -1,16 +1,16 @@
 import { expect, test } from '@playwright/test'
-
-async function loginAsAdmin(page: import('@playwright/test').Page): Promise<void> {
-  await page.goto('/login')
-  await page.getByTestId('loginUsuario').locator('input').fill('admin')
-  await page.getByTestId('loginPassword').locator('input').fill('Paqsystems')
-  await page.getByTestId('loginSubmit').click()
-  await expect(page).toHaveURL(/\/partes\/?$/, { timeout: 45_000 })
-}
+import { loginLabUser } from './helpers/e2eLabAuth'
+import {
+  mockCargaDiariaCatalogosAlta,
+  mockCargaDiariaTareasEmpty,
+  waitCargaDiariaGridReady,
+} from './helpers/partesCargaDiariaE2e'
 
 test('alta de carga diaria precarga tipo de tarea default', async ({ page }) => {
-  test.setTimeout(60_000)
+  test.setTimeout(90_000)
   const defaultId = 601
+  await mockCargaDiariaTareasEmpty(page)
+  await mockCargaDiariaCatalogosAlta(page)
   await page.route('**/api/v1/partes/catalogos/tipos-tarea**', async (route) => {
     if (route.request().method() !== 'GET') {
       await route.continue()
@@ -37,9 +37,9 @@ test('alta de carga diaria precarga tipo de tarea default', async ({ page }) => 
       }),
     })
   })
-  await loginAsAdmin(page)
+  await loginLabUser(page)
   await page.goto('/partes/carga-diaria')
-  await expect(page.getByTestId('partesCargaAdd')).toBeVisible({ timeout: 30_000 })
+  await waitCargaDiariaGridReady(page)
   await page.getByTestId('partesCargaAdd').click()
   await expect(page.getByTestId('partesCargaForm')).toBeVisible({ timeout: 10_000 })
   await expect(page.getByTestId('partesCargaTipoTarea').locator('input[type="hidden"]')).toHaveValue(
@@ -49,10 +49,12 @@ test('alta de carga diaria precarga tipo de tarea default', async ({ page }) => 
 })
 
 test('Guardar alta incompleta muestra el error dentro del formulario', async ({ page }) => {
-  test.setTimeout(60_000)
-  await loginAsAdmin(page)
+  test.setTimeout(90_000)
+  await mockCargaDiariaTareasEmpty(page)
+  await mockCargaDiariaCatalogosAlta(page)
+  await loginLabUser(page)
   await page.goto('/partes/carga-diaria')
-  await expect(page.getByTestId('partesCargaAdd')).toBeVisible({ timeout: 30_000 })
+  await waitCargaDiariaGridReady(page)
   await page.getByTestId('partesCargaAdd').click()
   await expect(page.getByTestId('partesCargaForm')).toBeVisible({ timeout: 10_000 })
   await page.getByTestId('partesCargaSave').click()

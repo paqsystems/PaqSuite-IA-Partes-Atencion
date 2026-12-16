@@ -2,6 +2,7 @@ import {
   parseDevExtremeFilter,
   type DevExtremeEqualsValue,
 } from '../../../shared/grid/devExtremeFilterContains'
+import { partesGridLoadOptionsToPageQuery } from '../shared/partesTareasGridPaging'
 
 export type MasivoGridLoadOptions = {
   skip?: number
@@ -64,9 +65,7 @@ export function coerceHeaderFilterKey(field: string, value: unknown): DevExtreme
 }
 
 export function masivoGridLoadOptionsToQuery(loadOptions: MasivoGridLoadOptions): MasivoGridQuery {
-  const pageSize = loadOptions.take != null && loadOptions.take > 0 ? loadOptions.take : 20
-  const skip = loadOptions.skip ?? 0
-  const page = Math.floor(skip / pageSize) + 1
+  const { page, pageSize } = partesGridLoadOptionsToPageQuery(loadOptions)
   const parsed = parseDevExtremeFilter(loadOptions.filter)
   const contains = parsed.contains
   const sort = firstDescriptor(loadOptions.sort)

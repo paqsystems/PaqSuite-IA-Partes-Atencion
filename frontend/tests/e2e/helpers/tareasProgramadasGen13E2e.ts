@@ -4,7 +4,9 @@ import { ensurePartesBackendHealth, loginPartesApi } from './partesPaqueteHorasE
 export const PROCESS_INACTIVE_ERROR = 4405
 export const SIMULATION_NOT_SUPPORTED_ERROR = 4406
 
-const tenantHeader = { 'X-Paq-Cliente': 'DEMO', 'X-Company-Id': '1' }
+import { e2eTenantHeaders } from './e2eLabAuth'
+
+const tenantHeader = e2eTenantHeaders({ 'X-Company-Id': '1' })
 
 export async function buildTaskAuthHeaders(request: APIRequestContext): Promise<Record<string, string>> {
   await ensurePartesBackendHealth(request)

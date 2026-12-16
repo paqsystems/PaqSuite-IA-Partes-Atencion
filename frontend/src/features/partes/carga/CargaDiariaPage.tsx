@@ -1,4 +1,8 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react'
+import CustomStore from 'devextreme/data/custom_store'
+import DataSource from 'devextreme/data/data_source'
+import type { LoadOptions } from 'devextreme/data'
+import { Column, RemoteOperations, type DataGridRef } from 'devextreme-react/data-grid'
 import { PartesProcessDataGrid } from '../../../shared/grid/PartesProcessDataGrid'
 import { partesDefaultPageSizes } from '../../../shared/grid/partesDefaultPageSizes'
 import { useRemoteGridLoading } from '../../../shared/grid/useRemoteGridLoading'
@@ -12,7 +16,6 @@ import {
   type SmartCaptureThreadMessage,
 } from '@paqsuite/react-core'
 import type { ExcelImportCompletePayload } from '@paqsuite/react-core'
-import { Column } from 'devextreme-react/data-grid'
 import Button from 'devextreme-react/button'
 import DateBox from 'devextreme-react/date-box'
 import SelectBox from 'devextreme-react/select-box'
@@ -37,6 +40,7 @@ import {
   setTareaCerrado,
   type PartesTareaItem,
 } from './partesTareaApi'
+import { partesGridLoadOptionsToPageQuery } from '../shared/partesTareasGridPaging'
 import {
   buildTramoHhMmOptions,
   resolvePartesDateDisplayFormat,
@@ -96,8 +100,26 @@ export function CargaDiariaPage() {
   const [filtroClienteId, setFiltroClienteId] = useState<number | null>(null)
   const [filtroUsuarioId, setFiltroUsuarioId] = useState<number | null>(null)
   const [estadoCerrado, setEstadoCerrado] = useState<'todas' | 'abiertas' | 'cerradas'>('todas')
-  const [rows, setRows] = useState<CargaDiariaGridRow[]>([])
+  const gridRef = useRef<DataGridRef>(null)
+  const listFiltersRef = useRef({
+    fechaDesde,
+    fechaHasta,
+    clienteId: filtroClienteId,
+    usuarioId: filtroUsuarioId,
+    estadoCerrado,
+    esSupervisor,
+  })
+  listFiltersRef.current = {
+    fechaDesde,
+    fechaHasta,
+    clienteId: filtroClienteId,
+    usuarioId: filtroUsuarioId,
+    estadoCerrado,
+    esSupervisor,
+  }
   const { loading, beginLoad, endLoad } = useRemoteGridLoading(true)
+  const gridLoadOpsRef = useRef({ beginLoad, endLoad })
+  gridLoadOpsRef.current = { beginLoad, endLoad }
   const [total, setTotal] = useState(0)
   const [listError, setListError] = useState<string | null>(null)
   const [formError, setFormError] = useState<string | null>(null)
@@ -193,41 +215,69 @@ export function CargaDiariaPage() {
     }))
   }
 
-  const load = useCallback(async () => {
-    if (!fechaDesde || !fechaHasta) {
+  const refreshGrid = useCallback(() => {
+    gridRef.current?.instance()?.refresh()
+  }, [])
+
+  const loadCargaStore = useRef(async (loadOptions: LoadOptions) => {
+    const {
+      fechaDesde: desde,
+      fechaHasta: hasta,
+      clienteId,
+      usuarioId,
+      estadoCerrado: estado,
+      esSupervisor: supervisor,
+    } = listFiltersRef.current
+    if (!desde || !hasta) {
       setListError(resolveAuthMessage('partes.tarea.fechasRequeridas'))
-      setRows([])
-      return
+      return { data: [] as CargaDiariaGridRow[], totalCount: 0 }
     }
-    beginLoad()
     setListError(null)
+    gridLoadOpsRef.current.beginLoad()
     try {
+      const pagingQuery = partesGridLoadOptionsToPageQuery({
+        skip: loadOptions.skip,
+        take: loadOptions.take,
+      })
       const result = await listTareas({
-        fechaDesde,
-        fechaHasta,
-        clienteId: filtroClienteId,
-        usuarioId: esSupervisor ? filtroUsuarioId : null,
-        estadoCerrado,
+        fechaDesde: desde,
+        fechaHasta: hasta,
+        clienteId,
+        usuarioId: supervisor ? usuarioId : null,
+        estadoCerrado: estado,
+        ...pagingQuery,
       })
       if (result.kind === 'ok') {
-        setRows(mapGridRows(result.envelope.resultado.items ?? []))
-        setTotal(result.envelope.resultado.total ?? 0)
-      } else if (result.kind === 'envelopeError') {
+        const items = result.envelope.resultado.items ?? []
+        const totalCount = result.envelope.resultado.total ?? 0
+        const mapped = mapGridRows(items)
+        setTotal((prev) => (prev === totalCount ? prev : totalCount))
+        return { data: mapped, totalCount }
+      }
+      if (result.kind === 'envelopeError') {
         setListError(resolveAuthMessage(result.envelope.respuesta))
       }
+      return { data: [] as CargaDiariaGridRow[], totalCount: 0 }
+    } catch {
+      setListError(resolveAuthMessage('infra.unexpected'))
+      return { data: [] as CargaDiariaGridRow[], totalCount: 0 }
     } finally {
-      endLoad()
+      gridLoadOpsRef.current.endLoad()
     }
-  }, [
-    beginLoad,
-    endLoad,
-    fechaDesde,
-    fechaHasta,
-    filtroClienteId,
-    filtroUsuarioId,
-    estadoCerrado,
-    esSupervisor,
-  ])
+  })
+
+  const cargaDataSource = useMemo(
+    () =>
+      new DataSource({
+        paginate: true,
+        requireTotalCount: true,
+        store: new CustomStore({
+          key: 'id',
+          load: (loadOptions) => loadCargaStore.current(loadOptions),
+        }),
+      }),
+    [],
+  )
 
   useEffect(() => {
     void fetchDuracionTramo().then((result) => {
@@ -250,8 +300,8 @@ export function CargaDiariaPage() {
   }, [esSupervisor])
 
   useEffect(() => {
-    void load()
-  }, [load])
+    refreshGrid()
+  }, [fechaDesde, fechaHasta, filtroClienteId, filtroUsuarioId, estadoCerrado, refreshGrid])
 
   async function loadUniverso(clienteId: number | null) {
     const query = clienteId ? `?clienteId=${clienteId}` : ''
@@ -366,7 +416,7 @@ export function CargaDiariaPage() {
       }
       if (result.kind === 'ok') {
         closeForm()
-        void load()
+        refreshGrid()
         return
       }
       if (result.kind === 'envelopeError') {
@@ -391,7 +441,7 @@ export function CargaDiariaPage() {
     }
     const result = await deleteTarea(row.id, row.rowVersion)
     if (result.kind === 'ok') {
-      void load()
+      refreshGrid()
     } else if (result.kind === 'envelopeError') {
       setListError(resolveAuthMessage(result.envelope.respuesta))
     }
@@ -400,7 +450,7 @@ export function CargaDiariaPage() {
   async function handleCerrarReabrir(row: PartesTareaItem) {
     const result = await setTareaCerrado(row.id, row.rowVersion, !row.cerrado)
     if (result.kind === 'ok') {
-      void load()
+      refreshGrid()
     } else if (result.kind === 'envelopeError') {
       setListError(resolveAuthMessage(result.envelope.respuesta))
     }
@@ -491,7 +541,7 @@ export function CargaDiariaPage() {
         </div>
         <Button
           text={t('partes.common.buscar')}
-          onClick={() => void load()}
+          onClick={() => refreshGrid()}
           elementAttr={{ 'data-testid': 'partesCargaSearch' }}
         />
       </div>
@@ -501,7 +551,7 @@ export function CargaDiariaPage() {
           processCode="partes.tareas.import"
           onComplete={(payload: ExcelImportCompletePayload) => {
             if (shouldRefreshCargaAfterImport(payload)) {
-              void load()
+              refreshGrid()
             }
           }}
           t={(key, options) => t(key, options)}
@@ -519,10 +569,12 @@ export function CargaDiariaPage() {
       ) : null}
       <div data-testid="partesCargaGrid">
         <PartesProcessDataGrid
-          dataSource={rows}
+          ref={gridRef}
+          dataSource={cargaDataSource}
           keyExpr="id"
+          remoteOperations
           loading={loading}
-          onRefresh={() => void load()}
+          onRefresh={() => refreshGrid()}
           proceso="partes.carga.diaria"
           gridId="cargaDiaria"
           accessToken={getAuthToken()}
@@ -534,6 +586,7 @@ export function CargaDiariaPage() {
           defaultTotalItems={duracionSummaryItems}
           pageSizes={partesDefaultPageSizes}
         >
+          <RemoteOperations paging filtering={false} sorting={false} grouping={false} summary={false} />
           <Column dataField="fecha" caption={gridCaptions.fecha} dataType="date" />
           {esSupervisor ? <Column dataField="usuarioCode" caption={gridCaptions.asistente} /> : null}
           <Column dataField="clienteNombre" caption={gridCaptions.cliente} />

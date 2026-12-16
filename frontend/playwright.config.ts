@@ -9,7 +9,11 @@ export default defineConfig({
   fullyParallel: true,
   forbidOnly: !!process.env.CI,
   retries: process.env.CI ? 2 : 0,
-  workers: process.env.CI ? 1 : undefined,
+  workers: process.env.PW_E2E_WORKERS
+    ? Number(process.env.PW_E2E_WORKERS)
+    : process.env.CI
+      ? 1
+      : 4,
   reporter: 'list',
   use: {
     baseURL: isRemoteE2e ? remoteBaseUrl : 'http://localhost:3101',
@@ -48,7 +52,7 @@ export default defineConfig({
             VITE_API_PROXY_TARGET: process.env.VITE_API_PROXY_TARGET ?? 'http://127.0.0.1:8010',
             VITE_DX_REPORTING_HOST: process.env.VITE_DX_REPORTING_HOST ?? 'http://127.0.0.1:5055',
             VITE_TENANT_DEFAULT_CLIENT:
-              process.env.VITE_TENANT_DEFAULT_CLIENT ?? process.env.PW_TENANT ?? 'DEMO',
+              process.env.VITE_TENANT_DEFAULT_CLIENT ?? process.env.PW_TENANT ?? 'DEV',
           },
         },
       }),

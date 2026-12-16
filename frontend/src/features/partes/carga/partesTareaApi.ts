@@ -31,6 +31,9 @@ export type PartesTareaItem = {
   tipoTareaDescripcion?: string
 }
 
+/** Backend: `pageSize=0` devuelve todas las filas del filtro (sentinel TR-011). Uso en pantallas con grilla client-side. */
+export const PARTES_TAREA_LIST_FETCH_ALL = 0
+
 export type TareaListQuery = {
   fechaDesde: string
   fechaHasta: string
