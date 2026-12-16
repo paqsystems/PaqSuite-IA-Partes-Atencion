@@ -68,7 +68,42 @@ Este archivo **no sustituye** SPEC, HU ni TR: es la **entrada** del circuito de 
 | 20 | 10/12/2026 | **Finalizado · F1/F** | UI profesional — «Cargando…» colgado (LoadPanel) + booleanos de grilla en tilde DX (Asistentes/maestros Partes) · pin `@paqsuite/react-core` **2.4.30-beta.37** · [D-VERIFICACION](../04-tareas/updates/100-SistemaPartes/D-VERIFICACION-CC-PQ-20-2026-12-12-ui-profesional-grilla-loading-boolean.md) · [CC #20](#control-de-calidad-20) |
 | 21 | 12/12/2026 | **Especificado** · **F1 con observaciones** · **Corrección D 13/12** | UI principal — cableado SDK shell + `useEmpresaAppearanceBridge` post-login · humo CA-01/02/05 tras deploy · [TR-update](../04-tareas/updates/100-SistemaPartes/TR-002-update-cc-pq-21-2026-12-12-shell-ui-profesional-sdk.md#corrección-sdd-13122026-humo-preview-pq--shell-sin-paleta--menú-stock) · [CC #21](#control-de-calidad-21) |
 | 22 | 12/12/2026 | **Especificado** · **F1 con observaciones** · **Corrección D 13/12** | GEN-11 — layout sin `refresh` local · Excel anchor · `prebuild` patch · [TR-update](../04-tareas/updates/100-SistemaPartes/TR-002-update-cc-pq-22-2026-12-12-gen11-layouts-excel-export.md#corrección-sdd-13122026-humo-preview-pq--no-ok) · [CC #22](#control-de-calidad-22) |
-| 23 | 15/12/2026 | **Especificado** | Carga diaria — paginación remota grilla (paridad Proceso masivo / CC #11) · hotfix `pageSize=0` · [CC #23](#control-de-calidad-23) · [SPEC-update](../05-open-spec/updates/100-SistemaPartes/SPEC-004-update-cc-pq-23-2026-12-15-carga-diaria-paginacion-remota.md) |
+| 23 | 15/12/2026 | **Especificado** | Carga diaria — paginación remota grilla (paridad Proceso masivo / CC #11) · [PIAPARTES-90](https://paqsystems.atlassian.net/browse/PIAPARTES-90) · D/E 15/12 · [CC #23](#control-de-calidad-23) |
+| 24 | 16/12/2026 | **Especificado** · **D/E** | Carga diaria — orden remoto, pie duración y agrupación GEN-11 tras CC #23 · [CC #24](#control-de-calidad-24) |
+
+---
+
+## Control de Calidad #24
+
+### Referencia del control
+
+| Campo | Valor |
+|-------|--------|
+| **Fecha** | 16/12/2026 |
+| **Responsable** | Pablo Quarracino (PQ) |
+| **Estado** | **Especificado** (volcado + D/E 16/12/2026) |
+| **Origen** | Humo manual **Carga diaria** post CC #23 (`CustomStore` + solo `paging` remoto): ordenar columnas no reordena filas; pie de sumatoria de duración muestra `Sumar: h` sin valor; agrupar por columna dispara **E1037** (estructura de datos agrupados inválida). |
+| **Proceso** | **Carga diaria** · `partes.carga.diaria` · `CargaDiariaPage.tsx` |
+| **Relación CC #23** | CC #23 acotó `RemoteOperations` a `paging` y dejó sort/filter/group en cliente; con `CustomStore` eso rompe orden, agrupación y el formato `{0}` del totalizador de horas. |
+| **SoT** | [TR-004-update-cc-pq-23](../04-tareas/updates/100-SistemaPartes/TR-004-update-cc-pq-23-2026-12-15-carga-diaria-paginacion-remota.md) · paridad `ProcesoMasivoPage.tsx` / `masivoTareasPaging.ts` |
+| **Updates** | [SPEC-004-update-cc-pq-24](../05-open-spec/updates/100-SistemaPartes/SPEC-004-update-cc-pq-24-2026-12-16-carga-diaria-grid-sort-summary-group.md) · [HU-004-update-cc-pq-24](../03-historias-usuario/updates/100-SistemaPartes/HU-004-update-cc-pq-24-2026-12-16-carga-diaria-grid-sort-summary-group.md) · [TR-004-update-cc-pq-24](../04-tareas/updates/100-SistemaPartes/TR-004-update-cc-pq-24-2026-12-16-carga-diaria-grid-sort-summary-group.md) |
+
+### Hallazgos
+
+1. **Orden:** el usuario ordena por fecha (u otra columna) asc/desc y la grilla mantiene datos desordenados (icono de orden sin efecto en API).
+2. **Totalizador duración:** el pie muestra solo el sufijo `h` (`Sumar: h`) en lugar del total numérico de horas de la página visible.
+3. **Agrupación:** arrastrar columna al panel de agrupación o reaplicar plantilla GEN-11 con grupos → error DevExtreme **E1037**.
+
+### Criterios de aceptación
+
+- [ ] **CA-24-01** Ordenar por `fecha` (y al menos una columna texto) re-dispara `GET /partes/tareas` con `sortField`/`sortOrder` y la página visible refleja el orden.
+- [ ] **CA-24-02** Pie de `duracionHoras` muestra `Sumar: <horas> h` con valor numérico (suma de la página visible; mismo contrato que masivo).
+- [ ] **CA-24-03** Agrupar por columna soportada no muestra E1037 (estructura remota coherente con masivo / `distinctField`).
+- [ ] **CA-24-04** Tests Vitest de contrato (carga diaria + summary) actualizados.
+
+### HU-004-operacion-carga-diaria
+
+*Procesado* — updates en `docs/.../updates/100-SistemaPartes/*cc-pq-24*`.
 
 ---
 
@@ -81,7 +116,7 @@ Este archivo **no sustituye** SPEC, HU ni TR: es la **entrada** del circuito de 
 | **Fecha** | 15/12/2026 |
 | **Responsable** | Pablo Quarracino (PQ) |
 | **Estado** | **Especificado** (Parte G 15/12/2026) |
-| **Jira** | *(pendiente — MCP Atlassian no habilitó tools en sesión agente; reintentar A0 embebido)* |
+| **Jira** | Epic [PIAPARTES-90](https://paqsystems.atlassian.net/browse/PIAPARTES-90) · [PIAPARTES-91](https://paqsystems.atlassian.net/browse/PIAPARTES-91) (HU) · [PIAPARTES-92](https://paqsystems.atlassian.net/browse/PIAPARTES-92) (TR) — A0 embebido **16/12/2026** |
 | **Origen** | Prueba manual **Carga diaria** (`/partes/carga-diaria`): supervisor filtra asistente **MB** (Mariela Barberena) del **16/11/2026** al **15/12/2026** y la grilla/sumatoria muestran solo tareas desde **~30/11** (~36,5 h). El mismo asistente del **16/11** al **29/11** devuelve ~31 h (datos existentes). |
 | **Proceso** | **Carga diaria** · `partes.carga.diaria` · `CargaDiariaPage.tsx` · API `GET /api/v1/partes/tareas` |
 | **Relación CC #11** | Mismo patrón que **Proceso masivo** antes del fix CC #11: una sola petición con `pageSize` acotado + orden API `fecha` DESC → el paginador DX opera **en cliente** sobre el subconjunto y **omite** filas del inicio del rango. CC #11 cerró masivo con **paginación remota** (`CustomStore`, `remoteOperations`). Carga diaria **no** heredó ese diseño. |

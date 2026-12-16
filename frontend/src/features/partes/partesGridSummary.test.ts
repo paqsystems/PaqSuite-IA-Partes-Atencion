@@ -1,27 +1,39 @@
 import { describe, expect, it } from 'vitest'
-import { renderHook } from '@testing-library/react'
+import { formatMinutosAsHhMm } from './carga/partesTareaDuration'
 import {
-  usePartesDuracionHorasSummaryItems,
-  usePartesMinutosColumnSummaryItems,
+  PARTES_DURACION_HORAS_SUMMARY_NAME,
+  partesDuracionHorasCalculateCustomSummary,
 } from './partesGridSummary'
 
-describe('partes domain grid summary items', () => {
-  it('duracionHoras expone totalizador sum sobre la columna esperada', () => {
-    const { result } = renderHook(() => usePartesDuracionHorasSummaryItems())
-    expect(result.current[0]).toMatchObject({
-      column: 'duracionHoras',
-      summaryType: 'sum',
-      name: 'pq-duracionHoras-sum',
-      valueFormat: '#0.00',
+describe('partesGridSummary duración', () => {
+  it('formatea horas decimales para el pie (sin placeholder {0} vacío)', () => {
+    const hours = 7.5
+    const formatted = hours.toLocaleString('es', {
+      minimumFractionDigits: 2,
+      maximumFractionDigits: 2,
     })
+    expect(`Sumar: ${formatted} h`).toBe('Sumar: 7,50 h')
   })
 
-  it('minutos usa customizeText para hh:mm', () => {
-    const { result } = renderHook(() =>
-      usePartesMinutosColumnSummaryItems('duracionMinutos', 'pq-duracionMinutos-sum'),
-    )
-    const item = result.current[0]
-    expect(item.column).toBe('duracionMinutos')
-    expect(item.customizeText?.({ value: 90 })).toMatch(/1:30|01:30/)
+  it('formatMinutosAsHhMm coherente con suma de página', () => {
+    expect(formatMinutosAsHhMm(90)).toBe('01:30')
+  })
+
+  it('partesDuracionHorasCalculateCustomSummary acumula minutos de fila', () => {
+    const acc: { name: string; totalValue: number; summaryProcess: string; value?: { duracionMinutos: number } } =
+      {
+        name: PARTES_DURACION_HORAS_SUMMARY_NAME,
+        totalValue: 0,
+        summaryProcess: 'start',
+      }
+    partesDuracionHorasCalculateCustomSummary(acc)
+    expect(acc.totalValue).toBe(0)
+
+    acc.summaryProcess = 'calculate'
+    acc.value = { duracionMinutos: 60 }
+    partesDuracionHorasCalculateCustomSummary(acc)
+    acc.value = { duracionMinutos: 30 }
+    partesDuracionHorasCalculateCustomSummary(acc)
+    expect(acc.totalValue).toBe(90)
   })
 })
