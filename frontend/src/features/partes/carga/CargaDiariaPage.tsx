@@ -124,7 +124,7 @@ export function CargaDiariaPage() {
   const gridLoadOpsRef = useRef({ beginLoad, endLoad })
   gridLoadOpsRef.current = { beginLoad, endLoad }
   const [total, setTotal] = useState(0)
-  const [summaryEpoch, setSummaryEpoch] = useState(0)
+  const gridLoadSeqRef = useRef(0)
   const [listError, setListError] = useState<string | null>(null)
   const [formError, setFormError] = useState<string | null>(null)
   const [tramo, setTramo] = useState(15)
@@ -211,9 +211,9 @@ export function CargaDiariaPage() {
 
   const duracionSummaryItems = usePartesDuracionHorasSummaryItemsForRemoteGrid(pageMinutosSumRef)
 
-  useEffect(() => {
-    repaintProcessDataGridWithin('partesCargaGrid')
-  }, [summaryEpoch])
+  function scheduleCargaGridFooterRepaint() {
+    queueMicrotask(() => repaintProcessDataGridWithin('partesCargaGrid'))
+  }
 
   function mapGridRows(items: PartesTareaItem[]): CargaDiariaGridRow[] {
     return items.map((item) => ({
@@ -223,8 +223,31 @@ export function CargaDiariaPage() {
     }))
   }
 
-  const refreshGrid = useCallback(() => {
-    gridRef.current?.instance()?.refresh()
+  const refreshGrid = useCallback((options?: { keepColumnState?: boolean }) => {
+    gridLoadSeqRef.current += 1
+    const instance = gridRef.current?.instance()
+    if (!instance) {
+      return
+    }
+    if (!options?.keepColumnState) {
+      instance.beginUpdate()
+      try {
+        if (typeof instance.clearFilter === 'function') {
+          instance.clearFilter()
+        }
+        if (typeof instance.clearGrouping === 'function') {
+          instance.clearGrouping()
+        }
+      } finally {
+        instance.endUpdate()
+      }
+    }
+    const dataSource = instance.getDataSource?.()
+    if (dataSource && typeof dataSource.reload === 'function') {
+      void dataSource.reload()
+      return
+    }
+    instance.refresh()
   }, [])
 
   const loadCargaStore = useRef(async (loadOptions: LoadOptions) => {
@@ -241,6 +264,7 @@ export function CargaDiariaPage() {
       return { data: [] as CargaDiariaGridRow[], totalCount: 0 }
     }
     setListError(null)
+    const seqAtLoad = gridLoadSeqRef.current
     gridLoadOpsRef.current.beginLoad()
     try {
       const pagingQuery = masivoGridLoadOptionsToQuery({
@@ -258,13 +282,16 @@ export function CargaDiariaPage() {
         estadoCerrado: estado,
         ...pagingQuery,
       })
+      if (seqAtLoad !== gridLoadSeqRef.current) {
+        return { data: [] as CargaDiariaGridRow[], totalCount: 0 }
+      }
       if (result.kind === 'ok') {
         const items = result.envelope.resultado.items ?? []
         const totalCount = result.envelope.resultado.total ?? 0
         if (pagingQuery.distinctField) {
           pageMinutosSumRef.current = 0
           setTotal((prev) => (prev === totalCount ? prev : totalCount))
-          setSummaryEpoch((epoch) => epoch + 1)
+          scheduleCargaGridFooterRepaint()
           return {
             data: items.map((item) => {
               const raw = item as PartesTareaItem & { value?: unknown; count?: number }
@@ -283,19 +310,23 @@ export function CargaDiariaPage() {
         const mapped = mapGridRows(items)
         pageMinutosSumRef.current = mapped.reduce((acc, row) => acc + row.duracionMinutos, 0)
         setTotal((prev) => (prev === totalCount ? prev : totalCount))
-        setSummaryEpoch((epoch) => epoch + 1)
+        scheduleCargaGridFooterRepaint()
         return { data: mapped, totalCount }
       }
       if (result.kind === 'envelopeError') {
         setListError(resolveAuthMessage(result.envelope.respuesta))
       }
       pageMinutosSumRef.current = 0
-      setSummaryEpoch((epoch) => epoch + 1)
+      setTotal(0)
+      scheduleCargaGridFooterRepaint()
       return { data: [] as CargaDiariaGridRow[], totalCount: 0 }
     } catch {
       setListError(resolveAuthMessage('infra.unexpected'))
       pageMinutosSumRef.current = 0
-      setSummaryEpoch((epoch) => epoch + 1)
+      if (seqAtLoad === gridLoadSeqRef.current) {
+        setTotal(0)
+      }
+      scheduleCargaGridFooterRepaint()
       return { data: [] as CargaDiariaGridRow[], totalCount: 0 }
     } finally {
       gridLoadOpsRef.current.endLoad()
@@ -610,7 +641,7 @@ export function CargaDiariaPage() {
           keyExpr="id"
           remoteOperations
           loading={loading}
-          onRefresh={() => refreshGrid()}
+          onRefresh={() => refreshGrid({ keepColumnState: true })}
           proceso="partes.carga.diaria"
           gridId="cargaDiaria"
           accessToken={getAuthToken()}
