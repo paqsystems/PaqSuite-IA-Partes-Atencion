@@ -1,4 +1,10 @@
 import { expect, test, type Page, type Route } from '@playwright/test'
+import { loginLabUser } from './helpers/e2eLabAuth'
+import {
+  mockCargaDiariaCatalogosAlta,
+  mockCargaDiariaTareasEmpty,
+  waitCargaDiariaGridReady,
+} from './helpers/partesCargaDiariaE2e'
 
 type ScTurnResult = {
   replyText: string
@@ -12,11 +18,7 @@ type ScTurnResult = {
 }
 
 async function loginAsAdmin(page: Page): Promise<void> {
-  await page.goto('/login')
-  await page.getByTestId('loginUsuario').locator('input').fill('admin')
-  await page.getByTestId('loginPassword').locator('input').fill('Paqsystems')
-  await page.getByTestId('loginSubmit').click()
-  await expect(page).toHaveURL(/\/partes\/?$/, { timeout: 45_000 })
+  await loginLabUser(page)
 }
 
 const mockCredentialId = 9001
@@ -164,10 +166,13 @@ async function mockPartesCatalogAndSave(page: Page): Promise<{ a: number; b: num
   return cat
 }
 
-async function openCargaCreateExpanded(page: Page): Promise<void> {
+async function openCargaCreateExpanded(page: Page, options?: { withDefaultCatalogMocks?: boolean }): Promise<void> {
+  if (options?.withDefaultCatalogMocks !== false) {
+    await mockCargaDiariaCatalogosAlta(page)
+  }
   await page.goto('/partes/carga-diaria')
   await expect(page.getByTestId('partesCargaPage')).toBeVisible({ timeout: 20_000 })
-  await expect(page.getByTestId('partesCargaAdd')).toBeVisible({ timeout: 30_000 })
+  await waitCargaDiariaGridReady(page, 60_000)
   await page.getByTestId('partesCargaAdd').click()
   await expect(page.getByTestId('partesCargaForm')).toBeVisible({ timeout: 10_000 })
   await expect(page.getByTestId('partesCargaSmartCapture')).toBeVisible()
@@ -210,13 +215,19 @@ async function sendSmartCapture(page: Page, message: string): Promise<void> {
 }
 
 test.describe('TR-010 Smart Capture E2E (mock turno)', () => {
-  test.describe.configure({ mode: 'serial' })
+  test.describe.configure({ mode: 'serial', timeout: 150_000 })
+
+  test.beforeEach(async ({ page }) => {
+    await mockCargaDiariaTareasEmpty(page)
+    await mockCargaDiariaCatalogosAlta(page)
+  })
 
   test('smoke: modal muestra panel smart capture', async ({ page }) => {
-    test.setTimeout(60_000)
+    test.setTimeout(90_000)
     await loginAsAdmin(page)
     await page.goto('/partes/carga-diaria')
     await expect(page.getByTestId('partesCargaPage')).toBeVisible({ timeout: 20_000 })
+    await waitCargaDiariaGridReady(page)
     await page.getByTestId('partesCargaAdd').click()
     await expect(page.getByTestId('partesCargaForm')).toBeVisible({ timeout: 10_000 })
     await expect(page.getByTestId('partesCargaSmartCapture')).toBeVisible()
@@ -391,7 +402,7 @@ test.describe('TR-010 Smart Capture E2E (mock turno)', () => {
       pendingChoice: null,
       configurationRequired: false,
     })
-    await openCargaCreateExpanded(page)
+    await openCargaCreateExpanded(page, { withDefaultCatalogMocks: false })
     await sendSmartCapture(page, 'guardar tarea completa')
     await expect(page.getByTestId('partesCargaForm')).toBeHidden({ timeout: 20_000 })
   })

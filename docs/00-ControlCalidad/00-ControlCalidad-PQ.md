@@ -68,6 +68,74 @@ Este archivo **no sustituye** SPEC, HU ni TR: es la **entrada** del circuito de 
 | 20 | 10/12/2026 | **Finalizado · F1/F** | UI profesional — «Cargando…» colgado (LoadPanel) + booleanos de grilla en tilde DX (Asistentes/maestros Partes) · pin `@paqsuite/react-core` **2.4.30-beta.37** · [D-VERIFICACION](../04-tareas/updates/100-SistemaPartes/D-VERIFICACION-CC-PQ-20-2026-12-12-ui-profesional-grilla-loading-boolean.md) · [CC #20](#control-de-calidad-20) |
 | 21 | 12/12/2026 | **Especificado** · **F1 con observaciones** · **Corrección D 13/12** | UI principal — cableado SDK shell + `useEmpresaAppearanceBridge` post-login · humo CA-01/02/05 tras deploy · [TR-update](../04-tareas/updates/100-SistemaPartes/TR-002-update-cc-pq-21-2026-12-12-shell-ui-profesional-sdk.md#corrección-sdd-13122026-humo-preview-pq--shell-sin-paleta--menú-stock) · [CC #21](#control-de-calidad-21) |
 | 22 | 12/12/2026 | **Especificado** · **F1 con observaciones** · **Corrección D 13/12** | GEN-11 — layout sin `refresh` local · Excel anchor · `prebuild` patch · [TR-update](../04-tareas/updates/100-SistemaPartes/TR-002-update-cc-pq-22-2026-12-12-gen11-layouts-excel-export.md#corrección-sdd-13122026-humo-preview-pq--no-ok) · [CC #22](#control-de-calidad-22) |
+| 23 | 15/12/2026 | **Especificado** | Carga diaria — paginación remota grilla (paridad Proceso masivo / CC #11) · hotfix `pageSize=0` · [CC #23](#control-de-calidad-23) · [SPEC-update](../05-open-spec/updates/100-SistemaPartes/SPEC-004-update-cc-pq-23-2026-12-15-carga-diaria-paginacion-remota.md) |
+
+---
+
+## Control de Calidad #23
+
+### Referencia del control
+
+| Campo | Valor |
+|-------|--------|
+| **Fecha** | 15/12/2026 |
+| **Responsable** | Pablo Quarracino (PQ) |
+| **Estado** | **Especificado** (Parte G 15/12/2026) |
+| **Jira** | *(pendiente — MCP Atlassian no habilitó tools en sesión agente; reintentar A0 embebido)* |
+| **Origen** | Prueba manual **Carga diaria** (`/partes/carga-diaria`): supervisor filtra asistente **MB** (Mariela Barberena) del **16/11/2026** al **15/12/2026** y la grilla/sumatoria muestran solo tareas desde **~30/11** (~36,5 h). El mismo asistente del **16/11** al **29/11** devuelve ~31 h (datos existentes). |
+| **Proceso** | **Carga diaria** · `partes.carga.diaria` · `CargaDiariaPage.tsx` · API `GET /api/v1/partes/tareas` |
+| **Relación CC #11** | Mismo patrón que **Proceso masivo** antes del fix CC #11: una sola petición con `pageSize` acotado + orden API `fecha` DESC → el paginador DX opera **en cliente** sobre el subconjunto y **omite** filas del inicio del rango. CC #11 cerró masivo con **paginación remota** (`CustomStore`, `remoteOperations`). Carga diaria **no** heredó ese diseño. |
+| **Mitigación temporal (código host, pendiente SDD)** | `listTareas` con `pageSize: 0` (sentinel TR-011) para traer todo el universo del filtro. **No** sustituye paginación remota: riesgo de volumen, sin FilterRow/sort remoto de masivo, desalineado con TR-004 «grilla paginada» server-side. |
+| **SoT** | [TR-004](../04-tareas/100-SistemaPartes/TR-004-operacion-carga-diaria.md) · [HU-004](../03-historias-usuario/100-SistemaPartes/HU-004-operacion-carga-diaria.md) · [SPEC-004](../05-open-spec/100-SistemaPartes/SPEC-004-operacion-carga-diaria.md) · referencia implementación [TR-005](../04-tareas/100-SistemaPartes/TR-005-supervision-proceso-masivo.md) / CC #11 |
+| **Comando G** | `Corrige los errores del 15/12/2026 de PQ` — **volcado 15/12/2026** |
+| **Updates** | [SPEC-004-update](../05-open-spec/updates/100-SistemaPartes/SPEC-004-update-cc-pq-23-2026-12-15-carga-diaria-paginacion-remota.md) · [HU-004-update](../03-historias-usuario/updates/100-SistemaPartes/HU-004-update-cc-pq-23-2026-12-15-carga-diaria-paginacion-remota.md) · [TR-004-update](../04-tareas/updates/100-SistemaPartes/TR-004-update-cc-pq-23-2026-12-15-carga-diaria-paginacion-remota.md) |
+
+### Hallazgos
+
+1. Con **> 50** tareas en el rango filtrado, la UI muestra solo las **más recientes** (primeras 50 de la página 1 API), no las del tramo inicial del período.
+2. El texto **total** (`partes.common.total` / pie de sumatoria) puede quedar **incoherente** con lo que el usuario espera ver al comparar subrangos (ej. mes completo vs quincena).
+3. **Consulta detallada** ya usa `pageSize=0` por diseño; **Proceso masivo** usa paginación remota — Carga diaria quedó en un tercer modelo intermedio (fetch parcial + pager local).
+
+**Triage (código host):**
+
+| Capa | Observación |
+|------|-------------|
+| **API** | `PartesTareaOperations::list` pagina y ordena `fecha` DESC por defecto; contrato válido. |
+| **FE** | `CargaDiariaPage` cargaba `pageSize` default **50** en un único `load()`; `PartesProcessDataGrid` pagina en cliente sobre `rows`. |
+| **Fix puente** | `PARTES_TAREA_LIST_FETCH_ALL` (`pageSize=0`) en `load()` — aceptable como hotfix, **deuda** hacia paginación remota. |
+
+### Hito solicitado
+
+Migrar **Carga diaria** a **paginación remota** alineada a **Proceso masivo** (CC #11 / TR-005), reutilizando en la medida posible `masivoTareasPaging.ts` y el patrón `CustomStore` + `RemoteOperations` (`paging`, `summary={false}` en pie de duración; `filtering`/`sorting` remotos **solo** si el producto los habilita en carga diaria — documentar en SPEC-update).
+
+1. **Diagnóstico formal** — DevTools: al cambiar página del pager debe dispararse `GET /partes/tareas` con `page` / `pageSize` distintos; `total` estable del envelope.
+2. **Implementación** — `CargaDiariaPage`: dejar de depender de `pageSize=0` en el load global; refresco tras alta/edición/borrar/cerrar e import Excel coherente con la página actual.
+3. **Paridad UX** — Tamaños de página **20 / 40 / 80** (o `partesDefaultPageSizes` acordado); layouts GEN-11 (`partes.carga.diaria` / `cargaDiaria`); `data-testid` existentes; Smart Capture y ABM popup sin regresión.
+4. **Revertir deuda** — Quitar o acotar el hotfix `pageSize=0` una vez operativa la grilla remota.
+5. **Regresión** — Vitest/E2E: filtro con **> pageSize** filas (escenario MB o seed) → pager **> 1** página, filas distintas, sumatoria de duración coherente con la **página** (o total filtro según contrato acordado en SPEC-update, alineado a masivo).
+
+### Criterios de aceptación preliminares
+
+- [ ] **CA-23-01** Rango **16/11–15/12** y asistente con **> 50** tareas: aparecen tareas de **todo** el período al navegar páginas (no solo desde fin de mes).
+- [ ] **CA-23-02** Paginador y `total` del API coherentes (mismo criterio que CA-11-02 en masivo).
+- [ ] **CA-23-03** `pageSize` 20/40/80 recalcula páginas y dispara requests al API.
+- [ ] **CA-23-04** Acciones por fila (editar, eliminar, cerrar/reabrir supervisor) operan en páginas distintas de la primera.
+- [ ] **CA-23-05** Tests automáticos (unit helper paging + E2E o integración API) cubren el escenario de rango ancho.
+
+### Derivación SDD (prevista)
+
+| Artefacto | Ruta esperada |
+|-----------|----------------|
+| SPEC base / update | [SPEC-004](../05-open-spec/100-SistemaPartes/SPEC-004-operacion-carga-diaria.md) + `SPEC-004-update-cc-pq-23-…` |
+| HU | [HU-004](../03-historias-usuario/100-SistemaPartes/HU-004-operacion-carga-diaria.md) + HU-update |
+| TR | [TR-004](../04-tareas/100-SistemaPartes/TR-004-operacion-carga-diaria.md) + TR-update |
+| Referencia técnica | `ProcesoMasivoPage.tsx`, `masivoTareasPaging.ts`, [D-VERIFICACION CC #11](../04-tareas/updates/100-SistemaPartes/D-VERIFICACION-CC-PQ-11-2026-11-01.md) |
+
+### HU-004-operacion-carga-diaria
+
+*Procesado* — [HU-004-update-cc-pq-23](../03-historias-usuario/updates/100-SistemaPartes/HU-004-update-cc-pq-23-2026-12-15-carga-diaria-paginacion-remota.md) · [TR-004-update](../04-tareas/updates/100-SistemaPartes/TR-004-update-cc-pq-23-2026-12-15-carga-diaria-paginacion-remota.md).
+
+Al buscar con fechas y (opcional) asistente/cliente, la grilla debe paginar contra el servidor y mostrar el universo filtrado completo al navegar, sin depender de `pageSize=0` ni de una sola página API ordenada por fecha descendente.
 
 ---
 

@@ -16,7 +16,7 @@ test.describe('CC PQ #13 — FilterRow remoto', () => {
     await expect(page.getByTestId('partesMaestrosAsistentesPage')).toBeVisible({ timeout: 20_000 })
     await expect(page.getByTestId('partesMaestrosAsistentesGrid')).toBeVisible()
 
-    await fillFilterRowInput(page, 'partesMaestrosAsistentesGrid', 1, 'ANKAS')
+    await fillFilterRowInput(page, 'partesMaestrosAsistentesGrid', 2, 'ANKAS')
     const grid = page.getByTestId('partesMaestrosAsistentesGrid')
     await expect(grid.getByText('ANKAS Uno')).toBeVisible({ timeout: 15_000 })
     await expect(grid.getByText('Beta Dos')).not.toBeVisible()
