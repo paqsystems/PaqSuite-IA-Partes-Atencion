@@ -1,17 +1,13 @@
 import { expect, test } from '@playwright/test'
+import { loginLabUser } from './helpers/e2eLabAuth'
 
 /**
  * TR-008: abrir Asistente IA desde el avatar → pantalla chat (empty sin LLM).
- * Requiere backend con seed (admin / Paqsystems).
+ * Requiere backend lab (GEN-34).
  */
 test('avatar abre chat-assistant con empty sin LLM', async ({ page }) => {
   test.setTimeout(60_000)
-  await page.goto('/login')
-  await page.getByTestId('loginUsuario').locator('input').fill('admin')
-  await page.getByTestId('loginPassword').locator('input').fill('Paqsystems')
-  await page.getByTestId('loginSubmit').click()
-
-  await expect(page).toHaveURL(/\/partes\/?$/, { timeout: 45_000 })
+  await loginLabUser(page)
 
   await page.getByTestId('userMenu.trigger').click()
   await page.getByTestId('userMenu.chatAssistant').click()

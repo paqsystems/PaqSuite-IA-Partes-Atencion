@@ -5,9 +5,11 @@ import { fileURLToPath } from 'node:url'
 
 const repoRoot = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '../../../..')
 
-export const e2eUser = process.env.PW_LOGIN_USER ?? 'admin'
-export const e2ePassword = process.env.PW_LOGIN_PASSWORD ?? 'Paqsystems'
-export const e2eTenant = process.env.PW_TENANT ?? process.env.VITE_TENANT_DEFAULT_CLIENT ?? 'DEMO'
+import { e2eLoginPassword, e2eLoginUser, e2eTenant } from './e2eLabAuth'
+
+export const e2eUser = e2eLoginUser
+export const e2ePassword = e2eLoginPassword
+export { e2eTenant }
 export const compactThemeKey = process.env.PW_UI_COMPACT_THEME ?? 'paqsuite.dark.compact'
 
 /** Tiempo máximo esperando que desaparezcan spinners / “Cargando…” (ms). */

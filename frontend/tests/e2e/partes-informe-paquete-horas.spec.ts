@@ -1,7 +1,9 @@
 import { expect, test } from '@playwright/test'
+import { e2eTenantHeaders } from './helpers/e2eLabAuth'
 import {
   ensurePartesBackendHealth,
   formatMinutosAsHhMmSigned,
+  loginPartesApi,
   openPaqueteHorasInforme,
   seedPaqueteHorasFixture,
   selectDevExtremeSelectByText,
@@ -14,20 +16,17 @@ test.describe.configure({ mode: 'serial', retries: 1 })
 let fixture: PaqueteHorasE2eFixture
 
 test.beforeAll(async ({ request }) => {
+  test.setTimeout(120_000)
   await ensurePartesBackendHealth(request)
   fixture = await seedPaqueteHorasFixture(request)
 })
 
 test('API paquete-horas coherente con fixture sembrada', async ({ request }) => {
   test.setTimeout(60_000)
-  const tokenRes = await request.post('/api/v1/auth/login', {
-    headers: { 'X-Paq-Cliente': 'DEMO', 'Content-Type': 'application/json' },
-    data: { usuario: 'admin', password: 'Paqsystems' },
-  })
-  const token = (await tokenRes.json()).resultado.token as string
+  const token = await loginPartesApi(request)
   const res = await request.get(
     `/api/v1/partes/informes/paquete-horas?fechaDesde=${fixture.fechaDesde}&fechaHasta=${fixture.fechaHasta}&clienteId=${fixture.clientId}`,
-    { headers: { 'X-Paq-Cliente': 'DEMO', Authorization: `Bearer ${token}` } },
+    { headers: { ...e2eTenantHeaders(), Authorization: `Bearer ${token}` } },
   )
   expect(res.ok()).toBeTruthy()
   const body = await res.json()
@@ -55,7 +54,7 @@ test('supervisor: selección cliente + Buscar carga grilla y saldo inicial', asy
     { timeout: 45_000 },
   )
 
-  await selectDevExtremeSelectByText(page, 'partesPaqueteCliente', fixture.clientDisplay)
+  await selectDevExtremeSelectByText(page, 'partesPaqueteCliente', fixture.clientCode)
   await page.getByTestId('partesPaqueteBuscar').click()
 
   const req = await paqueteRequest
@@ -73,7 +72,7 @@ test('supervisor: selección cliente + Buscar carga grilla y saldo inicial', asy
 test('recarga al cambiar cliente dispara nueva consulta (regresión SelectBox)', async ({ page }) => {
   test.setTimeout(120_000)
   await openPaqueteHorasInforme(page)
-  await selectDevExtremeSelectByText(page, 'partesPaqueteCliente', fixture.clientDisplay)
+  await selectDevExtremeSelectByText(page, 'partesPaqueteCliente', fixture.clientCode)
 
   await expect
     .poll(
@@ -108,7 +107,7 @@ test('recarga al cambiar cliente dispara nueva consulta (regresión SelectBox)',
 test('vista grilla activa: toggle pivot y vuelta mantiene datos visibles', async ({ page }) => {
   test.setTimeout(120_000)
   await openPaqueteHorasInforme(page)
-  await selectDevExtremeSelectByText(page, 'partesPaqueteCliente', fixture.clientDisplay)
+  await selectDevExtremeSelectByText(page, 'partesPaqueteCliente', fixture.clientCode)
   await page.getByTestId('partesPaqueteBuscar').click()
   await waitForGridWithDataRows(page, 1)
 

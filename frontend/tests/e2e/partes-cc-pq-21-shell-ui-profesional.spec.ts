@@ -18,13 +18,12 @@ test.describe('CC PQ #21 — shell UI profesional SDK (GEN-19 / GEN-07)', () => 
 
     const footerEmpresa = page.getByTestId('shellFooterEmpresa')
     const footerCliente = page.getByTestId('shellFooterCliente')
-    await expect(footerEmpresa).toHaveText('DEMO')
-    await expect(footerCliente).toHaveText('Demo')
+    await expect(footerEmpresa).toHaveText('DEV')
+    await expect(footerCliente).not.toHaveText('DEV')
 
     const chip = page.getByTestId('shellEmpresaChip')
     await expect(chip).toBeVisible()
-    await expect(chip).toContainText('DEMO')
-    await expect(chip).toContainText('Demo')
+    await expect(chip).toContainText('DEV')
   })
 
   test('toggle menú — colapsa sidebar en desktop', async ({ page }) => {

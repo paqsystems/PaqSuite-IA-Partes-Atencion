@@ -21,11 +21,11 @@ test.describe('CC #16 — integración UI + API real', () => {
     await loginPartesApi(request)
 
     await page.goto('/login?cliente=DEMO')
-    await page.getByTestId('loginUsuario').locator('input').fill(process.env.PW_LOGIN_USER ?? 'admin')
+    await page.getByTestId('loginUsuario').locator('input').fill(process.env.PW_LOGIN_USER ?? 'PQ')
     await page
       .getByTestId('loginPassword')
       .locator('input')
-      .fill(process.env.PW_LOGIN_PASSWORD ?? 'Paqsystems')
+      .fill(process.env.PW_LOGIN_PASSWORD ?? 'Paqsystems26*')
     await page.getByTestId('loginSubmit').click()
     await expect(page).toHaveURL(/\/partes\/?/, { timeout: 45_000 })
 

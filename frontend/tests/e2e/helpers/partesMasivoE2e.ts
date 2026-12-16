@@ -1,4 +1,5 @@
 import type { Page, Route } from '@playwright/test'
+import { loginLabUser } from './e2eLabAuth'
 
 export const supervisorLoginResultado = {
   token: 'e2e-masivo-token',
@@ -103,6 +104,10 @@ export async function mockMasivoSupervisorApis(
       await fulfill(envelope({ items: [] }))
       return
     }
+    if (url.includes('/partes/parametros/duracion-tramo')) {
+      await fulfill(envelope({ tramoMinutos: 15 }))
+      return
+    }
     if (url.includes('/partes/catalogos/') || url.includes('/partes/tipos-tarea')) {
       await fulfill(envelope({ items: [] }))
       return
@@ -139,6 +144,10 @@ export async function mockMasivoSupervisorApis(
       )
       return
     }
+    if (method === 'DELETE' && /\/partes\/tareas\/\d+(\?|$)/.test(url)) {
+      await fulfill(envelope({}))
+      return
+    }
     if (url.includes('/partes/tareas') && method === 'GET') {
       const parsed = new URL(url)
       const { items, total } = listTareas(parsed)
@@ -161,9 +170,5 @@ export async function mockMasivoSupervisorApis(
 }
 
 export async function loginAsSupervisor(page: Page): Promise<void> {
-  await page.goto('/login')
-  await page.getByTestId('loginUsuario').locator('input').fill('admin')
-  await page.getByTestId('loginPassword').locator('input').fill('Paqsystems')
-  await page.getByTestId('loginSubmit').click()
-  await page.waitForURL(/\/partes\/?$/, { timeout: 45_000 })
+  await loginLabUser(page)
 }
