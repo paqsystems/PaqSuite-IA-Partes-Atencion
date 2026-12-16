@@ -60,6 +60,19 @@ describe('masivoGridLoadOptionsToQuery', () => {
     ).toEqual({ page: 1, pageSize: 20, distinctField: 'clienteNombre' })
   })
 
+  it('ignoreGroupDistinct omite distinctField (carga diaria / plantillas)', () => {
+    expect(
+      masivoGridLoadOptionsToQuery(
+        {
+          skip: 0,
+          take: 20,
+          group: [{ selector: 'clienteNombre', isExpanded: false }],
+        },
+        { ignoreGroupDistinct: true },
+      ),
+    ).toEqual({ page: 1, pageSize: 20 })
+  })
+
   it('maps header filter equals to eq', () => {
     expect(
       masivoGridLoadOptionsToQuery({
