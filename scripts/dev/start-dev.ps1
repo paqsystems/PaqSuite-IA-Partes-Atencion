@@ -83,5 +83,17 @@ Write-Host "  Backend   http://127.0.0.1:$BackendPort"
 Write-Host "  OpenAPI   http://127.0.0.1:$BackendPort/api/documentation"
 if ($All) {
     Write-Host "  Tenant    $TenantCliente (VITE_TENANT_DEFAULT_CLIENT; lab SQL _dev)"
-    Write-Host "  Login     http://localhost:$FrontendPort/login?cliente=$TenantCliente"
+    Write-Host "  Login     http://localhost:$FrontendPort/login?cliente=$TenantCliente (PQ / Paqsystems26*)"
+    $verify = Join-Path $backend 'scripts\dev\verify-dev-ready.php'
+  if (Test-Path $verify) {
+    Write-Host ''
+    Write-Host "[$projectLabel] Verificando SQL + login + menu + dashboard..."
+    & $php $verify "--base=http://127.0.0.1:$BackendPort"
+    if ($LASTEXITCODE -ne 0) {
+        Write-Host ''
+        Write-Host "[$projectLabel] NO LISTO para probar: corregi BD/VPN o ejecuta sync-installation-sql.ps1" -ForegroundColor Red
+        exit $LASTEXITCODE
+    }
+    Write-Host "[$projectLabel] Listo para probar manual (Ctrl+F5 en login)." -ForegroundColor Green
+  }
 }

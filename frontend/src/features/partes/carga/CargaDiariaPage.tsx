@@ -40,7 +40,10 @@ import {
   setTareaCerrado,
   type PartesTareaItem,
 } from './partesTareaApi'
-import { partesGridLoadOptionsToPageQuery } from '../shared/partesTareasGridPaging'
+import {
+  coerceHeaderFilterKey,
+  masivoGridLoadOptionsToQuery,
+} from '../masivo/masivoTareasPaging'
 import {
   buildTramoHhMmOptions,
   resolvePartesDateDisplayFormat,
@@ -60,9 +63,8 @@ import { FormErrorModal } from '../../../shared/ui/FormErrorModal'
 import { isDxUserEvent, normalizeCatalogItems } from './catalogItems'
 import { usePartesEstadoCerradoOptions } from '../partesFiltroEstado'
 import { usePartesTareaGridCaptions } from '../partesTareaGridI18n'
-import {
-  usePartesDuracionHorasSummaryItems,
-} from '../partesGridSummary'
+import { usePartesDuracionHorasSummaryItemsForRemoteGrid } from '../partesGridSummary'
+import { repaintProcessDataGridWithin } from '../../../shared/grid/repaintProcessDataGrid'
 
 type CargaDiariaGridRow = PartesTareaItem & {
   /** Horas decimales para sumatoria DevExtreme (persistencia = minutos). */
@@ -101,6 +103,7 @@ export function CargaDiariaPage() {
   const [filtroUsuarioId, setFiltroUsuarioId] = useState<number | null>(null)
   const [estadoCerrado, setEstadoCerrado] = useState<'todas' | 'abiertas' | 'cerradas'>('todas')
   const gridRef = useRef<DataGridRef>(null)
+  const pageMinutosSumRef = useRef(0)
   const listFiltersRef = useRef({
     fechaDesde,
     fechaHasta,
@@ -121,6 +124,7 @@ export function CargaDiariaPage() {
   const gridLoadOpsRef = useRef({ beginLoad, endLoad })
   gridLoadOpsRef.current = { beginLoad, endLoad }
   const [total, setTotal] = useState(0)
+  const [summaryEpoch, setSummaryEpoch] = useState(0)
   const [listError, setListError] = useState<string | null>(null)
   const [formError, setFormError] = useState<string | null>(null)
   const [tramo, setTramo] = useState(15)
@@ -205,7 +209,11 @@ export function CargaDiariaPage() {
 
   const tramoOptions = useMemo(() => buildTramoHhMmOptions(tramo), [tramo])
 
-  const duracionSummaryItems = usePartesDuracionHorasSummaryItems()
+  const duracionSummaryItems = usePartesDuracionHorasSummaryItemsForRemoteGrid(pageMinutosSumRef)
+
+  useEffect(() => {
+    repaintProcessDataGridWithin('partesCargaGrid')
+  }, [summaryEpoch])
 
   function mapGridRows(items: PartesTareaItem[]): CargaDiariaGridRow[] {
     return items.map((item) => ({
@@ -235,9 +243,12 @@ export function CargaDiariaPage() {
     setListError(null)
     gridLoadOpsRef.current.beginLoad()
     try {
-      const pagingQuery = partesGridLoadOptionsToPageQuery({
+      const pagingQuery = masivoGridLoadOptionsToQuery({
         skip: loadOptions.skip,
         take: loadOptions.take,
+        filter: loadOptions.filter,
+        sort: loadOptions.sort,
+        group: loadOptions.group,
       })
       const result = await listTareas({
         fechaDesde: desde,
@@ -250,16 +261,41 @@ export function CargaDiariaPage() {
       if (result.kind === 'ok') {
         const items = result.envelope.resultado.items ?? []
         const totalCount = result.envelope.resultado.total ?? 0
+        if (pagingQuery.distinctField) {
+          pageMinutosSumRef.current = 0
+          setTotal((prev) => (prev === totalCount ? prev : totalCount))
+          setSummaryEpoch((epoch) => epoch + 1)
+          return {
+            data: items.map((item) => {
+              const raw = item as PartesTareaItem & { value?: unknown; count?: number }
+              return {
+                key: coerceHeaderFilterKey(
+                  pagingQuery.distinctField as string,
+                  raw.value ?? raw.fecha ?? raw.clienteNombre,
+                ),
+                items: null,
+                count: Number(raw.count ?? 1),
+              }
+            }),
+            totalCount,
+          }
+        }
         const mapped = mapGridRows(items)
+        pageMinutosSumRef.current = mapped.reduce((acc, row) => acc + row.duracionMinutos, 0)
         setTotal((prev) => (prev === totalCount ? prev : totalCount))
+        setSummaryEpoch((epoch) => epoch + 1)
         return { data: mapped, totalCount }
       }
       if (result.kind === 'envelopeError') {
         setListError(resolveAuthMessage(result.envelope.respuesta))
       }
+      pageMinutosSumRef.current = 0
+      setSummaryEpoch((epoch) => epoch + 1)
       return { data: [] as CargaDiariaGridRow[], totalCount: 0 }
     } catch {
       setListError(resolveAuthMessage('infra.unexpected'))
+      pageMinutosSumRef.current = 0
+      setSummaryEpoch((epoch) => epoch + 1)
       return { data: [] as CargaDiariaGridRow[], totalCount: 0 }
     } finally {
       gridLoadOpsRef.current.endLoad()
@@ -583,10 +619,11 @@ export function CargaDiariaPage() {
           allowCreate
           createHint={gridCaptions.nuevaTarea}
           createTestId="partesCargaAdd"
+          groupPanelVisible
           defaultTotalItems={duracionSummaryItems}
           pageSizes={partesDefaultPageSizes}
         >
-          <RemoteOperations paging filtering={false} sorting={false} grouping={false} summary={false} />
+          <RemoteOperations paging filtering sorting grouping summary={false} />
           <Column dataField="fecha" caption={gridCaptions.fecha} dataType="date" />
           {esSupervisor ? <Column dataField="usuarioCode" caption={gridCaptions.asistente} /> : null}
           <Column dataField="clienteNombre" caption={gridCaptions.cliente} />

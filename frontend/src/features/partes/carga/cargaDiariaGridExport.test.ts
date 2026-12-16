@@ -11,6 +11,8 @@ describe('CargaDiariaPage toolbar Excel', () => {
     )
     expect(source).toMatch(/CustomStore/)
     expect(source).toMatch(/remoteOperations/)
+    expect(source).toMatch(/masivoGridLoadOptionsToQuery/)
+    expect(source).toMatch(/sorting/)
     expect(source).not.toMatch(/PARTES_TAREA_LIST_FETCH_ALL/)
   })
 

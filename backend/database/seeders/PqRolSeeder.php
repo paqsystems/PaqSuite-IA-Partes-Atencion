@@ -2,7 +2,6 @@
 
 namespace Database\Seeders;
 
-use App\Models\User;
 use Illuminate\Database\Seeder;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Hash;
@@ -11,6 +10,14 @@ use PaqSuite\LaravelCore\Database\Seeders\AuthParametrosSeeder;
 
 class PqRolSeeder extends Seeder
 {
+    /**
+     * Credenciales lab SPEC-001-18 / E2E (`e2eLabAuth.ts`, `verify-dev-ready.php`).
+     * PQ: «Paqsystems26*» — «systems» con **s minúscula** (no PaqSystems26*).
+     */
+    public const LAB_PASSWORD_ADMIN = 'Paqsystems';
+
+    public const LAB_PASSWORD_PQ = 'Paqsystems26*';
+
     public function run(): void
     {
         AuthParametrosSeeder::seed(app(ParametroStore::class));
@@ -47,7 +54,7 @@ class PqRolSeeder extends Seeder
         $this->upsertUser('admin', [
             'name' => 'Administrador',
             'email' => 'admin@partes.local',
-            'password' => Hash::make('Paqsystems'),
+            'password' => Hash::make(self::LAB_PASSWORD_ADMIN),
             'first_login' => false,
             'supervisor' => true,
             'activo' => true,
@@ -60,7 +67,7 @@ class PqRolSeeder extends Seeder
         $this->upsertUser('PQ', [
             'name' => 'PaqSystems',
             'email' => 'pq@paqsystems.local',
-            'password' => Hash::make('PaqSystems26*'),
+            'password' => Hash::make(self::LAB_PASSWORD_PQ),
             'first_login' => false,
             'supervisor' => true,
             'activo' => true,
