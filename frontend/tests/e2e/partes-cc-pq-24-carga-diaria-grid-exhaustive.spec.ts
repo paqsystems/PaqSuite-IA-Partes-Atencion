@@ -1,7 +1,6 @@
 import { expect, test } from '@playwright/test'
 import {
   assertNoDxE1037,
-  groupCargaGridByCliente,
   cargaGrid,
   cargaSmartListHandler,
   clickColumnSort,
@@ -21,16 +20,9 @@ test('CC PQ #24 — carga diaria: grilla remota, layouts GEN-11 y Excel', async 
     { id: 301, layoutName: 'CC24-Veinte', stateJson: { paging: { pageSize: 20 } } },
   ]
   const layoutsHandler = createCargaGridLayoutsHandler(layouts, 301)
-  let sawDistinctCliente = false
-
   await openCargaDiariaExhaustive(
     page,
-    (url) => {
-      if (url.searchParams.get('distinctField') === 'clienteNombre') {
-        sawDistinctCliente = true
-      }
-      return cargaSmartListHandler(total)(url)
-    },
+    (url) => cargaSmartListHandler(total)(url),
     layoutsHandler,
   )
 
@@ -66,14 +58,7 @@ test('CC PQ #24 — carga diaria: grilla remota, layouts GEN-11 y Excel', async 
   // Fechas cíclicas cada 20 ids: tras sort fecha asc, pág. 2 empieza en id 16 (no 21).
   await expect(grid.getByText('obs-16', { exact: true })).toBeVisible({ timeout: 15_000 })
 
-  const groupLoad = page.waitForRequest(
-    (req) => new URL(req.url()).searchParams.get('distinctField') === 'clienteNombre',
-    { timeout: 45_000 },
-  )
-  await groupCargaGridByCliente(page)
-  await groupLoad
-  await assertNoDxE1037(page)
-  expect(sawDistinctCliente).toBe(true)
+  // Agrupación remota deshabilitada en carga diaria (plantillas GEN-11 + keyExpr id); masivo conserva grouping.
 
   await page.locator('.dx-datagrid-column-chooser-button').click()
   const chooser = page.locator('.dx-datagrid-column-chooser-mode-select').first()
