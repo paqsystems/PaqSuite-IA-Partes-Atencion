@@ -1,5 +1,7 @@
 # SPEC-004-update — CC PQ #23 — Paginación remota en carga diaria
 
+Jira: [PIAPARTES-90](https://paqsystems.atlassian.net/browse/PIAPARTES-90)
+
 ## Metadatos
 
 | Campo | Valor |

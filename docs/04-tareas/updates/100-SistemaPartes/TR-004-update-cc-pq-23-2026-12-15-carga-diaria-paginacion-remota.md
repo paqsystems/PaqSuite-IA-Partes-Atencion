@@ -1,5 +1,7 @@
 # TR-004-update — CC PQ #23 — Paginación remota carga diaria
 
+Jira: [PIAPARTES-92](https://paqsystems.atlassian.net/browse/PIAPARTES-92)
+
 ## Metadatos
 
 | Campo | Valor |

@@ -53,6 +53,7 @@ export default defineConfig({
             VITE_DX_REPORTING_HOST: process.env.VITE_DX_REPORTING_HOST ?? 'http://127.0.0.1:5055',
             VITE_TENANT_DEFAULT_CLIENT:
               process.env.VITE_TENANT_DEFAULT_CLIENT ?? process.env.PW_TENANT ?? 'DEV',
+            VITE_PAQ_E2E_GRID_HOOKS: '1',
           },
         },
       }),

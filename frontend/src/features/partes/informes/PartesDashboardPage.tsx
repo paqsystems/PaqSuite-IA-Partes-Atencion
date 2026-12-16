@@ -67,8 +67,12 @@ export function PartesDashboardPage() {
       } else {
         setError(resolveAuthMessage('infra.transport'))
       }
+    } catch {
+      if (seq === seqRef.current) {
+        setError(resolveAuthMessage('infra.unexpected'))
+      }
     } finally {
-      if (seq === seqRef.current && showOverlay) {
+      if (showOverlay) {
         endLoad()
       }
     }
