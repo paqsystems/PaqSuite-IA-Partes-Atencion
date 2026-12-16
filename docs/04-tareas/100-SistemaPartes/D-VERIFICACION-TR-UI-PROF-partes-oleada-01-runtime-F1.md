@@ -1,6 +1,6 @@
 # Verificación del agente — TR-UI-PROF-partes-oleada-01-runtime (F1)
 
-**TR:** [TR-UI-PROF-partes-oleada-01-runtime-update.md](./TR-UI-PROF-partes-oleada-01-runtime-update.md)  
+**TR:** [TR-UI-PROF-partes-oleada-01-runtime.md](./TR-UI-PROF-partes-oleada-01-runtime.md)  
 **Fecha:** 2026-12-15 (ART)  
 **Partes:** E (tests) + F1 (humo subset O1)
 

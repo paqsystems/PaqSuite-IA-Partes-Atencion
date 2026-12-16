@@ -2,16 +2,16 @@
 
 | Campo | Valor |
 |-------|--------|
-| **HU** | [HU-UI-PROF-partes-oleada-01](../../../03-historias-usuario/updates/100-SistemaPartes/HU-UI-PROF-partes-oleada-01-runtime-update.md) |
-| **SPEC** | [SPEC-UI-PROF-partes-oleada-01](../../../05-open-spec/updates/100-SistemaPartes/SPEC-UI-PROF-partes-oleada-01-runtime-update.md) |
+| **HU** | [HU-UI-PROF-partes-oleada-01](../../../03-historias-usuario/100-SistemaPartes/HU-UI-PROF-partes-oleada-01-runtime.md) |
+| **SPEC** | [SPEC-UI-PROF-partes-oleada-01](../../../05-open-spec/100-SistemaPartes/SPEC-UI-PROF-partes-oleada-01-runtime.md) |
 | **SPEC transversal** | Framework `SPEC-001-ui-profesional-paqsuite` |
 | **Maestro** | [GEN-101-ui-profesional-partes-maestro.md](../../../02-producto/GEN-101-ui-profesional-partes-maestro.md) |
-| **Jira** | *Pendiente alta en D* — proyecto **PIAPARTES**, Epic **PIAFRAME-166** |
-| **Estado** | **Pendiente de Revisión** (Partes D+E+F1 — 2026-12-15) |
+| **Jira** | Proyecto **PIAPARTES** · Epic Framework **PIAFRAME-166** |
+| **Estado** | **Finalizado** (Parte I — unificación 2026-12-16; D+E+F1 2026-12-15) |
 | **Verificación F1** | [D-VERIFICACION-TR-UI-PROF-partes-oleada-01-runtime-F1.md](./D-VERIFICACION-TR-UI-PROF-partes-oleada-01-runtime-F1.md) — **Aprobado con observaciones** |
 | **Dependencias** | O0: `@paqsuite/react-core` ≥ **2.4.30-beta.51**; `paqsuite/laravel-core` según ritual bump oleada |
-| **C1** | [TR-...-C1-tr-ambiguity-review.md](./TR-UI-PROF-partes-oleada-01-runtime-update-C1-tr-ambiguity-review.md) |
-| **D1** | [D1-TR-UI-PROF-partes-oleada-01](./d1/D1-TR-UI-PROF-partes-oleada-01-runtime-update.md) |
+| **C1** | [TR-...-C1-tr-ambiguity-review.md](../updates/100-SistemaPartes/TR-UI-PROF-partes-oleada-01-runtime-update-C1-tr-ambiguity-review.md) |
+| **D1** | [D1-TR-UI-PROF-partes-oleada-01](../updates/100-SistemaPartes/d1/D1-TR-UI-PROF-partes-oleada-01-runtime-update.md) |
 | **GEN** | GEN-19, GEN-06, GEN-04, GEN-02, 46 |
 
 ## PO-08 — Documentación operativa

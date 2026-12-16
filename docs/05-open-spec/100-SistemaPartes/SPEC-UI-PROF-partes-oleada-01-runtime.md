@@ -7,11 +7,11 @@
 | **ID** | SPEC-UI-PROF-partes-oleada-01-runtime |
 | **Título** | Runtime apariencia UI profesional (MONO) — pin SDK, sesión, shell, ABM empresas preview |
 | **Épica / carpeta** | `100-SistemaPartes` / GEN-101 |
-| **Estado** | **Pendiente** (redacción 2026-12-15; C1/D1 en curso) |
+| **Estado** | **Finalizado** (Parte I — unificación 2026-12-16) |
 | **SPEC base** | Framework [SPEC-001-ui-profesional-paqsuite](https://github.com/paqsystems/PaqSuite-IA-FRAMEWORK/blob/develop/docs/05-open-spec/updates/001-Generalidades/SPEC-001-ui-profesional-paqsuite.md) |
 | **Maestro host** | [GEN-101-ui-profesional-partes-maestro.md](../../../02-producto/GEN-101-ui-profesional-partes-maestro.md) · oleada **O1** |
-| **HU** | [HU-UI-PROF-partes-oleada-01](../../../03-historias-usuario/updates/100-SistemaPartes/HU-UI-PROF-partes-oleada-01-runtime-update.md) |
-| **TR** | [TR-UI-PROF-partes-oleada-01](../../../04-tareas/updates/100-SistemaPartes/TR-UI-PROF-partes-oleada-01-runtime-update.md) |
+| **HU** | [HU-UI-PROF-partes-oleada-01](../../../03-historias-usuario/100-SistemaPartes/HU-UI-PROF-partes-oleada-01-runtime.md) |
+| **TR** | [TR-UI-PROF-partes-oleada-01](../../../04-tareas/100-SistemaPartes/TR-UI-PROF-partes-oleada-01-runtime.md) |
 | **Épica Framework Jira** | [PIAFRAME-166](https://paqsystems.atlassian.net/browse/PIAFRAME-166) |
 | **Referencia piloto** | PedidosWeb TR-SPEC-101-071 + wiring `applyPedidosWebAppearance` / `SessionContextBuilder` / `syncPsShellBridgeTokens` |
 
@@ -100,9 +100,9 @@ Alinear Partes MONO al **mismo camino feliz** que PedidosWeb oleada 071: una fun
 
 | Parte | Artefacto |
 |-------|-----------|
-| L | Este SPEC-update |
-| B | HU-update |
-| C | TR-update |
+| L | SPEC base (unificado Parte I 2026-12-16) |
+| B | HU base |
+| C | TR base |
 | C1 | [TR-...-C1-tr-ambiguity-review.md](../../../04-tareas/updates/100-SistemaPartes/TR-UI-PROF-partes-oleada-01-runtime-update-C1-tr-ambiguity-review.md) |
 | D1 | [D1-TR-...](../../../04-tareas/updates/100-SistemaPartes/d1/D1-TR-UI-PROF-partes-oleada-01-runtime-update.md) |
 | D–F1 | Solo tras autorización implementación post-D1 |

@@ -4,7 +4,7 @@ SoT épica: Framework [SPEC-001-ui-profesional](https://github.com/paqsystems/Pa
 
 SoT operativo transversal: Framework [adopcion-ui-profesional.md](https://github.com/paqsystems/PaqSuite-IA-FRAMEWORK/blob/develop/docs/06-operacion/adopcion-ui-profesional.md).
 
-**Maestro oleadas host:** [GEN-101-ui-profesional-partes-maestro.md](../02-producto/GEN-101-ui-profesional-partes-maestro.md) · **Oleada activa O2:** [TR-UI-PROF-partes-oleada-02](../04-tareas/updates/100-SistemaPartes/TR-UI-PROF-partes-oleada-02-menu-i18n-update.md).
+**Maestro oleadas host:** [GEN-101-ui-profesional-partes-maestro.md](../02-producto/GEN-101-ui-profesional-partes-maestro.md) · **O1–O2 Finalizado** (Parte I 2026-12-16): [TR O1](../04-tareas/100-SistemaPartes/TR-UI-PROF-partes-oleada-01-runtime.md) · [TR O2](../04-tareas/100-SistemaPartes/TR-UI-PROF-partes-oleada-02-menu-i18n.md).
 
 **Piloto de referencia:** PedidosWeb [TR-SPEC-101-071](https://github.com/paqsystems/PaqSuite-IA-PedidosWeb/blob/develop/docs/04-tareas/updates/101-PedidosWeb/TR-SPEC-101-071-ui-profesional-adopcion-sdk.md).
 

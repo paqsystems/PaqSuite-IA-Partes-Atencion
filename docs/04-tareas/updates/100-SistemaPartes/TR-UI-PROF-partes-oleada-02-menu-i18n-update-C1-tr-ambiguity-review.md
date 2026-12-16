@@ -1,8 +1,8 @@
 # Revisión de ambigüedad — TR-UI-PROF-partes-oleada-02 (menú e i18n)
 
-**TR:** [TR-UI-PROF-partes-oleada-02-menu-i18n-update.md](./TR-UI-PROF-partes-oleada-02-menu-i18n-update.md)  
-**HU:** [HU-UI-PROF-partes-oleada-02-menu-i18n-update.md](../../../03-historias-usuario/updates/100-SistemaPartes/HU-UI-PROF-partes-oleada-02-menu-i18n-update.md)  
-**SPEC:** [SPEC-UI-PROF-partes-oleada-02-menu-i18n-update.md](../../../05-open-spec/updates/100-SistemaPartes/SPEC-UI-PROF-partes-oleada-02-menu-i18n-update.md)  
+**TR:** [TR-UI-PROF-partes-oleada-02-menu-i18n.md](../../100-SistemaPartes/TR-UI-PROF-partes-oleada-02-menu-i18n.md)  
+**HU:** [HU-UI-PROF-partes-oleada-02-menu-i18n.md](../../../03-historias-usuario/100-SistemaPartes/HU-UI-PROF-partes-oleada-02-menu-i18n.md)  
+**SPEC:** [SPEC-UI-PROF-partes-oleada-02-menu-i18n.md](../../../05-open-spec/100-SistemaPartes/SPEC-UI-PROF-partes-oleada-02-menu-i18n.md)  
 **Fecha:** 2026-12-16 · Parte **C1**  
 **Jira:** [PIAPARTES-95](https://paqsystems.atlassian.net/browse/PIAPARTES-95)
 

@@ -2,7 +2,7 @@
 
 Checklist de humo visual del host MONO. Un punto por vez. No cambia negocio, APIs ni SP salvo TR de la oleada activa.
 
-**SoT visual:** Framework `SPEC-001-ui-profesional-paqsuite`. **Definiciones técnicas:** Framework [GEN-101-definiciones-tecnicas.md](https://github.com/paqsystems/PaqSuite-IA-FRAMEWORK/blob/develop/docs/02-producto/ui-professional/GEN-101-definiciones-tecnicas.md). **Oleada runtime:** [TR-UI-PROF-partes-oleada-01](../04-tareas/updates/100-SistemaPartes/TR-UI-PROF-partes-oleada-01-runtime-update.md).
+**SoT visual:** Framework `SPEC-001-ui-profesional-paqsuite`. **Definiciones técnicas:** Framework [GEN-101-definiciones-tecnicas.md](https://github.com/paqsystems/PaqSuite-IA-FRAMEWORK/blob/develop/docs/02-producto/ui-professional/GEN-101-definiciones-tecnicas.md). **Oleada runtime:** [TR-UI-PROF-partes-oleada-01](../04-tareas/100-SistemaPartes/TR-UI-PROF-partes-oleada-01-runtime.md).
 
 **Entorno sugerido:** `http://localhost:5173/?cliente={tenant}` (o URL local del host) con backend `php artisan serve`; lab SDK: `PAQ_REPO_LAB=1` si pin Cloudsmith no alcanza O0.
 
@@ -12,11 +12,11 @@ Checklist de humo visual del host MONO. Un punto por vez. No cambia negocio, API
 
 | # | Minipunto | GEN | Dónde (Partes) | Estado |
 |---|-----------|-----|----------------|--------|
-| 1 | Login | GEN-04 | `/login` | **Visto O1** (parcial — UI/tokens; F1 [D-VERIFICACION](../04-tareas/updates/100-SistemaPartes/D-VERIFICACION-TR-UI-PROF-partes-oleada-01-runtime-F1.md)) |
+| 1 | Login | GEN-04 | `/login` | **Visto O1** (parcial — UI/tokens; F1 [D-VERIFICACION](../04-tareas/100-SistemaPartes/D-VERIFICACION-TR-UI-PROF-partes-oleada-01-runtime-F1.md)) |
 | 2 | Olvidé la contraseña | GEN-04 | `/forgot-password` | Pendiente |
 | 3 | Nueva contraseña | GEN-04 | `/reset-password` | Pendiente |
 | 4 | Cambiar la contraseña | GEN-04 | `/change-password` | Pendiente |
-| 5 | UI principal (shell + menú avatar) | GEN-01, GEN-07, GEN-08, GEN-19 | `/partes` (dashboard Partes) | **Visto O2 (parcial)** — API menú + tests migas/i18n FR; F1 [D-VERIFICACION](../04-tareas/updates/100-SistemaPartes/D-VERIFICACION-TR-UI-PROF-partes-oleada-02-menu-i18n-F1.md); humo browser shell pendiente breve |
+| 5 | UI principal (shell + menú avatar) | GEN-01, GEN-07, GEN-08, GEN-19 | `/partes` (dashboard Partes) | **Visto O2 (parcial)** — API menú + tests migas/i18n FR; F1 [D-VERIFICACION](../04-tareas/100-SistemaPartes/D-VERIFICACION-TR-UI-PROF-partes-oleada-02-menu-i18n-F1.md); humo browser shell pendiente breve |
 | 6 | Grillas de proceso / consulta | GEN-11 | `/partes/informes/consulta-detallada` o maestro `/archivos/partes/asistentes` | **Pendiente humo auth** (O1) |
 | 7 | Pivots | GEN-12 | Consulta con toggle Pivot si el proceso lo monta (p. ej. informes con pivot) | Pendiente |
 | 8 | Parámetros generales | GEN-10 | `/parametros/{programa}` | Pendiente |

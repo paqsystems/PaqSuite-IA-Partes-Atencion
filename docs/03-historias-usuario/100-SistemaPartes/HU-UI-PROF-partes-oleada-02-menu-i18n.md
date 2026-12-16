@@ -3,7 +3,7 @@
 | Campo | Valor |
 |-------|--------|
 | **ID** | HU-UI-PROF-partes-oleada-02-menu-i18n |
-| **SPEC origen** | [SPEC-UI-PROF-partes-oleada-02-menu-i18n-update](../../../05-open-spec/updates/100-SistemaPartes/SPEC-UI-PROF-partes-oleada-02-menu-i18n-update.md) |
+| **SPEC origen** | [SPEC-UI-PROF-partes-oleada-02-menu-i18n](../../../05-open-spec/100-SistemaPartes/SPEC-UI-PROF-partes-oleada-02-menu-i18n.md) |
 | **A1** | [Revisión ambigüedad SPEC](../../../05-open-spec/updates/100-SistemaPartes/SPEC-UI-PROF-partes-oleada-02-menu-i18n-update-A1-spec-ambiguity-review.md) — apto con observaciones |
 | **SPEC transversal** | Framework `SPEC-001-ui-profesional-paqsuite` · `SPEC-001-07` §5 (iconos menú) |
 | **Maestro** | [GEN-101-ui-profesional-partes-maestro.md](../../../02-producto/GEN-101-ui-profesional-partes-maestro.md) · **O2** |
@@ -12,9 +12,9 @@
 | **Oleada** | O2 — Menú e i18n transversal |
 | **Superficie** | Web shell (`MenuSidebar`, topbar, títulos proceso). Mobile: sin regresión en filtros menú existentes. |
 | **Prioridad** | Must (bloquea O4 §4.3 cabecera coherente y O7 admin presentación) |
-| **Estado** | **Pendiente de Revisión** — D+E+F1+F 2026-12-16 |
+| **Estado** | **Finalizado** (Parte I — 2026-12-16) |
 | **Dependencias** | **O1** mergeada (`develop`); pin SDK ≥ `2.4.30-beta.50` |
-| **TR** | [TR-UI-PROF-partes-oleada-02-menu-i18n](../../../04-tareas/updates/100-SistemaPartes/TR-UI-PROF-partes-oleada-02-menu-i18n-update.md) · **F** [cierre](../../../04-tareas/updates/100-SistemaPartes/F-TR-UI-PROF-partes-oleada-02-menu-i18n.md) |
+| **TR** | [TR-UI-PROF-partes-oleada-02-menu-i18n](../../../04-tareas/100-SistemaPartes/TR-UI-PROF-partes-oleada-02-menu-i18n.md) · **F** [cierre](../../../04-tareas/100-SistemaPartes/F-TR-UI-PROF-partes-oleada-02-menu-i18n.md) |
 | **GEN** | **GEN-07** · **GEN-02** · reglas **42**, **43** |
 
 **Plantilla regla 19:**  

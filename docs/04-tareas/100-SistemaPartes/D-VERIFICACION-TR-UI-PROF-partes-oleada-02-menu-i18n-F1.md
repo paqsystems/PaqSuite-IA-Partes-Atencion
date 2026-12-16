@@ -1,6 +1,6 @@
 # Verificación del agente — TR-UI-PROF-partes-oleada-02-menu-i18n (F1)
 
-**TR:** [TR-UI-PROF-partes-oleada-02-menu-i18n-update.md](./TR-UI-PROF-partes-oleada-02-menu-i18n-update.md)  
+**TR:** [TR-UI-PROF-partes-oleada-02-menu-i18n.md](./TR-UI-PROF-partes-oleada-02-menu-i18n.md)  
 **E:** [E-VERIFICACION-TR-UI-PROF-partes-oleada-02-menu-i18n.md](./E-VERIFICACION-TR-UI-PROF-partes-oleada-02-menu-i18n.md)  
 **Fecha:** 2026-12-16 (ART)  
 **Rama:** `feature/gen-101-o1-ui-prof-runtime`  

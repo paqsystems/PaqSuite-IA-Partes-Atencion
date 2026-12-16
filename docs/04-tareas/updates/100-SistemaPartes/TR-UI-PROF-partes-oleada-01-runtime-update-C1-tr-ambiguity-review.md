@@ -1,8 +1,8 @@
 # Revisión de ambigüedad — TR-UI-PROF-partes-oleada-01 (runtime MONO)
 
-**TR:** [TR-UI-PROF-partes-oleada-01-runtime-update.md](./TR-UI-PROF-partes-oleada-01-runtime-update.md)  
-**HU:** [HU-UI-PROF-partes-oleada-01](../../../03-historias-usuario/updates/100-SistemaPartes/HU-UI-PROF-partes-oleada-01-runtime-update.md)  
-**SPEC:** [SPEC-UI-PROF-partes-oleada-01](../../../05-open-spec/updates/100-SistemaPartes/SPEC-UI-PROF-partes-oleada-01-runtime-update.md)  
+**TR:** [TR-UI-PROF-partes-oleada-01-runtime.md](../../100-SistemaPartes/TR-UI-PROF-partes-oleada-01-runtime.md)  
+**HU:** [HU-UI-PROF-partes-oleada-01](../../../03-historias-usuario/100-SistemaPartes/HU-UI-PROF-partes-oleada-01-runtime.md)  
+**SPEC:** [SPEC-UI-PROF-partes-oleada-01](../../../05-open-spec/100-SistemaPartes/SPEC-UI-PROF-partes-oleada-01-runtime.md)  
 **Fecha:** 2026-12-15 · Parte **C1**
 
 ## Resultado general

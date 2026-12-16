@@ -2,7 +2,7 @@
 
 | Campo | Valor |
 |-------|--------|
-| **TR** | [TR-UI-PROF-partes-oleada-01](../TR-UI-PROF-partes-oleada-01-runtime-update.md) |
+| **TR** | [TR-UI-PROF-partes-oleada-01](../../100-SistemaPartes/TR-UI-PROF-partes-oleada-01-runtime.md) |
 | **C1** | [C1 tr-ambiguity-review](../TR-UI-PROF-partes-oleada-01-runtime-update-C1-tr-ambiguity-review.md) — **Apto con observaciones** |
 | **Fecha** | 2026-12-15 · Parte **D1** |
 | **Estado** | **Planificado** — **sin implementación D** hasta autorización explícita del usuario |

@@ -3,16 +3,16 @@
 | Campo | Valor |
 |-------|--------|
 | **ID** | HU-UI-PROF-partes-oleada-01-runtime |
-| **SPEC origen** | [SPEC-UI-PROF-partes-oleada-01-runtime-update](../../../05-open-spec/updates/100-SistemaPartes/SPEC-UI-PROF-partes-oleada-01-runtime-update.md) |
+| **SPEC origen** | [SPEC-UI-PROF-partes-oleada-01-runtime](../../../05-open-spec/100-SistemaPartes/SPEC-UI-PROF-partes-oleada-01-runtime.md) |
 | **SPEC transversal** | Framework `SPEC-001-ui-profesional-paqsuite` |
 | **Maestro** | [GEN-101-ui-profesional-partes-maestro.md](../../../02-producto/GEN-101-ui-profesional-partes-maestro.md) · **O1** |
 | **Épica Framework** | [PIAFRAME-166](https://paqsystems.atlassian.net/browse/PIAFRAME-166) |
 | **Oleada** | O1 — Runtime apariencia MONO |
 | **Superficie** | Web (shell, login, ABM empresas, 1+ grilla). Sin UI nueva mobile. |
 | **Prioridad** | Must (bloquea O2–O10) |
-| **Estado** | **Pendiente** — B enriquecida 2026-12-15 |
+| **Estado** | **Finalizado** (Parte I — 2026-12-16) |
 | **Dependencias** | O0 pin SDK; CLOUDSMITH_READ_TOKEN para locks |
-| **TR** | [TR-UI-PROF-partes-oleada-01](../../../04-tareas/updates/100-SistemaPartes/TR-UI-PROF-partes-oleada-01-runtime-update.md) |
+| **TR** | [TR-UI-PROF-partes-oleada-01](../../../04-tareas/100-SistemaPartes/TR-UI-PROF-partes-oleada-01-runtime.md) |
 | **GEN** | **GEN-19** · **GEN-06** (preview) · **GEN-04** · **GEN-02** · footer **46** |
 
 ## Trazabilidad SPEC

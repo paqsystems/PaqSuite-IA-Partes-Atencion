@@ -1,6 +1,6 @@
 # Plan de implementación — TR-UI-PROF-partes-oleada-02 (menú e i18n)
 
-**TR:** [TR-UI-PROF-partes-oleada-02-menu-i18n-update.md](./TR-UI-PROF-partes-oleada-02-menu-i18n-update.md)  
+**TR:** [TR-UI-PROF-partes-oleada-02-menu-i18n.md](../../100-SistemaPartes/TR-UI-PROF-partes-oleada-02-menu-i18n.md)  
 **C1:** [TR-…-C1-tr-ambiguity-review.md](./TR-UI-PROF-partes-oleada-02-menu-i18n-update-C1-tr-ambiguity-review.md)  
 **Fecha:** 2026-12-16 · Parte **D1**  
 **Jira:** [PIAPARTES-95](https://paqsystems.atlassian.net/browse/PIAPARTES-95)
@@ -11,8 +11,8 @@ Cerrar oleada **O2** GEN-101 en Partes: catálogo `pq_menus` (iconos, tipos, des
 
 ## Fuentes leídas
 
-- **SPEC:** `docs/05-open-spec/updates/100-SistemaPartes/SPEC-UI-PROF-partes-oleada-02-menu-i18n-update.md`
-- **HU:** `docs/03-historias-usuario/updates/100-SistemaPartes/HU-UI-PROF-partes-oleada-02-menu-i18n-update.md`
+- **SPEC:** `docs/05-open-spec/100-SistemaPartes/SPEC-UI-PROF-partes-oleada-02-menu-i18n.md`
+- **HU:** `docs/03-historias-usuario/100-SistemaPartes/HU-UI-PROF-partes-oleada-02-menu-i18n.md`
 - **TR:** mismo oleada O2 + decisiones TR-D-01…07
 - **Código:** `PqMenuSeeder.php`, `pq_sp_user_menu.sql` (host), `ShellPage.tsx`, `usePartesProcessPageChrome.ts`, `productI18n.ts`, PW `ShellLayout.tsx`, laravel-core `pq_sp_user_menu.sql`
 - **Pin:** `@paqsuite/react-core` **2.4.30-beta.52** (exports migas OK)

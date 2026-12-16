@@ -4,9 +4,9 @@
 
 | Campo | Valor |
 |-------|--------|
-| **TR** | [TR-UI-PROF-partes-oleada-02-menu-i18n-update.md](./TR-UI-PROF-partes-oleada-02-menu-i18n-update.md) |
-| **HU** | [HU-UI-PROF-partes-oleada-02-menu-i18n-update.md](../../../03-historias-usuario/updates/100-SistemaPartes/HU-UI-PROF-partes-oleada-02-menu-i18n-update.md) |
-| **SPEC** | [SPEC-UI-PROF-partes-oleada-02-menu-i18n-update.md](../../../05-open-spec/updates/100-SistemaPartes/SPEC-UI-PROF-partes-oleada-02-menu-i18n-update.md) |
+| **TR** | [TR-UI-PROF-partes-oleada-02-menu-i18n.md](./TR-UI-PROF-partes-oleada-02-menu-i18n.md) |
+| **HU** | [HU-UI-PROF-partes-oleada-02-menu-i18n.md](../../../03-historias-usuario/100-SistemaPartes/HU-UI-PROF-partes-oleada-02-menu-i18n.md) |
+| **SPEC** | [SPEC-UI-PROF-partes-oleada-02-menu-i18n.md](../../../05-open-spec/100-SistemaPartes/SPEC-UI-PROF-partes-oleada-02-menu-i18n.md) |
 | **F1** | [D-VERIFICACION-TR-UI-PROF-partes-oleada-02-menu-i18n-F1.md](./D-VERIFICACION-TR-UI-PROF-partes-oleada-02-menu-i18n-F1.md) — **Aprobado con observaciones** |
 | **Resultado F** | **Aprobado con observaciones** |
 | **Jira** | [PIAPARTES-95](https://paqsystems.atlassian.net/browse/PIAPARTES-95) · [PIAPARTES-94](https://paqsystems.atlassian.net/browse/PIAPARTES-94) |

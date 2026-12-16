@@ -2,15 +2,15 @@
 
 | Campo | Valor |
 |-------|--------|
-| **HU** | [HU-UI-PROF-partes-oleada-02-menu-i18n](../../../03-historias-usuario/updates/100-SistemaPartes/HU-UI-PROF-partes-oleada-02-menu-i18n-update.md) |
-| **SPEC** | [SPEC-UI-PROF-partes-oleada-02-menu-i18n-update](../../../05-open-spec/updates/100-SistemaPartes/SPEC-UI-PROF-partes-oleada-02-menu-i18n-update.md) |
+| **HU** | [HU-UI-PROF-partes-oleada-02-menu-i18n](../../../03-historias-usuario/100-SistemaPartes/HU-UI-PROF-partes-oleada-02-menu-i18n.md) |
+| **SPEC** | [SPEC-UI-PROF-partes-oleada-02-menu-i18n](../../../05-open-spec/100-SistemaPartes/SPEC-UI-PROF-partes-oleada-02-menu-i18n.md) |
 | **SPEC transversal** | Framework `SPEC-001-ui-profesional-paqsuite` · `SPEC-001-07` §5 |
 | **Maestro** | [GEN-101-ui-profesional-partes-maestro.md](../../../02-producto/GEN-101-ui-profesional-partes-maestro.md) |
 | **Jira** | [PIAPARTES-95](https://paqsystems.atlassian.net/browse/PIAPARTES-95) · Story [PIAPARTES-94](https://paqsystems.atlassian.net/browse/PIAPARTES-94) · Epic [PIAPARTES-93](https://paqsystems.atlassian.net/browse/PIAPARTES-93) |
-| **Estado** | **Pendiente de Revisión** (D 2026-12-16) · **E** [pruebas](./E-VERIFICACION-TR-UI-PROF-partes-oleada-02-menu-i18n.md) · **F1** [agente](./D-VERIFICACION-TR-UI-PROF-partes-oleada-02-menu-i18n-F1.md) · **F** [cierre documental](./F-TR-UI-PROF-partes-oleada-02-menu-i18n.md) **Aprobado con observaciones** 2026-12-16 |
+| **Estado** | **Finalizado** (Parte I — 2026-12-16) · **E** [pruebas](./E-VERIFICACION-TR-UI-PROF-partes-oleada-02-menu-i18n.md) · **F1** [agente](./D-VERIFICACION-TR-UI-PROF-partes-oleada-02-menu-i18n-F1.md) · **F** [cierre](./F-TR-UI-PROF-partes-oleada-02-menu-i18n.md) **Aprobado con observaciones** |
 | **Dependencias** | **O1** en `develop`; pin `@paqsuite/react-core` ≥ **2.4.30-beta.52**; `paqsuite/laravel-core` ≥ **1.3.18-beta.49** |
-| **C1** | [Revisión ambigüedad TR](./TR-UI-PROF-partes-oleada-02-menu-i18n-update-C1-tr-ambiguity-review.md) — **Apto con observaciones** (2026-12-16) |
-| **D1** | [Plan implementación](./TR-UI-PROF-partes-oleada-02-menu-i18n-update-D1-plan.md) — 2026-12-16 |
+| **C1** | [Revisión ambigüedad TR](../updates/100-SistemaPartes/TR-UI-PROF-partes-oleada-02-menu-i18n-update-C1-tr-ambiguity-review.md) — **Apto con observaciones** (2026-12-16) |
+| **D1** | [Plan implementación](../updates/100-SistemaPartes/TR-UI-PROF-partes-oleada-02-menu-i18n-update-D1-plan.md) — 2026-12-16 |
 | **GEN** | **GEN-07** · **GEN-02** · reglas **42**, **43**, **76** |
 
 ## PO-08 — Documentación operativa
@@ -155,8 +155,8 @@ rg "pedidosWebShellMenuFix|paqMenuSidebar" frontend/src
 
 ## Checklist D1 (entrada implementación)
 
-- [x] C1 apto — ver [C1](./TR-UI-PROF-partes-oleada-02-menu-i18n-update-C1-tr-ambiguity-review.md)
-- [x] Plan D1 — [TR-…-D1-plan.md](./TR-UI-PROF-partes-oleada-02-menu-i18n-update-D1-plan.md)
+- [x] C1 apto — ver [C1](../updates/100-SistemaPartes/TR-UI-PROF-partes-oleada-02-menu-i18n-update-C1-tr-ambiguity-review.md)
+- [x] Plan D1 — [TR-…-D1-plan.md](../updates/100-SistemaPartes/TR-UI-PROF-partes-oleada-02-menu-i18n-update-D1-plan.md)
 - [ ] Línea base `develop` incluye O1 mergeado (hoy: rama `feature/gen-101-o1-ui-prof-runtime` ⊃ `develop`)
 - [x] DECISIONES TR-D-01…07 reflejadas en D1
 - [x] Pin SDK 2.4.30-beta.52 — exports migas OK

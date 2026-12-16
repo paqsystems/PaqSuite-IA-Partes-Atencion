@@ -7,14 +7,14 @@
 | **ID** | SPEC-UI-PROF-partes-oleada-02-menu-i18n |
 | **Título** | Menú lateral, cabecera shell e i18n transversal (UI profesional §5) |
 | **Épica / carpeta** | `100-SistemaPartes` / GEN-101 |
-| **Estado** | **Especificado** (Parte A + A1 2026-12-16) |
+| **Estado** | **Finalizado** (Parte I — unificación 2026-12-16) |
 | **Última actualización** | 2026-12-16 |
 | **SPEC base** | Framework [SPEC-001-ui-profesional-paqsuite](https://github.com/paqsystems/PaqSuite-IA-FRAMEWORK/blob/develop/docs/05-open-spec/updates/001-Generalidades/SPEC-001-ui-profesional-paqsuite.md) · [SPEC-001-07](https://github.com/paqsystems/PaqSuite-IA-FRAMEWORK/blob/develop/docs/05-open-spec/001-Generalidades/SPEC-001-07-menu-opciones.md) §5 (iconos / metadatos menú) |
-| **Oleada anterior** | [SPEC-UI-PROF-partes-oleada-01-runtime-update](./SPEC-UI-PROF-partes-oleada-01-runtime-update.md) |
+| **Oleada anterior** | [SPEC-UI-PROF-partes-oleada-01-runtime](./SPEC-UI-PROF-partes-oleada-01-runtime.md) |
 | **Maestro host** | [GEN-101-ui-profesional-partes-maestro.md](../../../02-producto/GEN-101-ui-profesional-partes-maestro.md) · oleada **O2** |
 | **Humo host** | [GEN-101-ui-profesional-partes-verificacion.md](../../../02-producto/GEN-101-ui-profesional-partes-verificacion.md) · punto **5** · §**5A**–**5C** (Framework [GEN-101-ui-profesional-verificacion.md §5](https://github.com/paqsystems/PaqSuite-IA-FRAMEWORK/blob/develop/docs/02-producto/ui-professional/GEN-101-ui-profesional-verificacion.md)) |
-| **HU** | [HU-UI-PROF-partes-oleada-02-menu-i18n-update](../../../03-historias-usuario/updates/100-SistemaPartes/HU-UI-PROF-partes-oleada-02-menu-i18n-update.md) |
-| **TR** | [TR-UI-PROF-partes-oleada-02-menu-i18n-update](../../../04-tareas/updates/100-SistemaPartes/TR-UI-PROF-partes-oleada-02-menu-i18n-update.md) · **F** [cierre](../../../04-tareas/updates/100-SistemaPartes/F-TR-UI-PROF-partes-oleada-02-menu-i18n.md) (2026-12-16) |
+| **HU** | [HU-UI-PROF-partes-oleada-02-menu-i18n](../../../03-historias-usuario/100-SistemaPartes/HU-UI-PROF-partes-oleada-02-menu-i18n.md) |
+| **TR** | [TR-UI-PROF-partes-oleada-02-menu-i18n](../../../04-tareas/100-SistemaPartes/TR-UI-PROF-partes-oleada-02-menu-i18n.md) · **F** [cierre](../../../04-tareas/100-SistemaPartes/F-TR-UI-PROF-partes-oleada-02-menu-i18n.md) |
 | **Épica Framework Jira** | [PIAFRAME-166](https://paqsystems.atlassian.net/browse/PIAFRAME-166) |
 | **Jira** | [PIAPARTES-93](https://paqsystems.atlassian.net/browse/PIAPARTES-93) |
 

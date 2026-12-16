@@ -1,6 +1,6 @@
 # Revisión de ambigüedad — SPEC-UI-PROF-partes-oleada-02 (menú e i18n)
 
-**SPEC:** [SPEC-UI-PROF-partes-oleada-02-menu-i18n-update.md](./SPEC-UI-PROF-partes-oleada-02-menu-i18n-update.md)  
+**SPEC:** [SPEC-UI-PROF-partes-oleada-02-menu-i18n.md](../../100-SistemaPartes/SPEC-UI-PROF-partes-oleada-02-menu-i18n.md)  
 **Fecha:** 2026-12-16 · Parte **A1**  
 **Jira:** [PIAPARTES-93](https://paqsystems.atlassian.net/browse/PIAPARTES-93)
 

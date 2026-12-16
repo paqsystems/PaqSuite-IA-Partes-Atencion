@@ -2,7 +2,7 @@
 
 | Campo | Valor |
 |-------|--------|
-| **TR** | [TR-UI-PROF-partes-oleada-02-menu-i18n-update.md](./TR-UI-PROF-partes-oleada-02-menu-i18n-update.md) |
+| **TR** | [TR-UI-PROF-partes-oleada-02-menu-i18n.md](./TR-UI-PROF-partes-oleada-02-menu-i18n.md) |
 | **Fecha** | 2026-12-16 |
 | **Jira** | [PIAPARTES-95](https://paqsystems.atlassian.net/browse/PIAPARTES-95) |
 | **Rama** | `feature/gen-101-o1-ui-prof-runtime` |
