@@ -8,17 +8,17 @@ import {
   ConsultaKardexList,
   DashboardContainer,
   isNativeApp,
-  LoadingOverlay,
   ProcessDataGrid,
   ProcessPageLayout,
 } from '@paqsuite/react-core'
 import { getAuthToken } from '../../auth/authSessionStore'
 import { usePartesProcessPageChrome } from '../../auth/usePartesProcessPageChrome'
-import { buildAuthPlatformHeaders } from '../../auth/platformContext'
+import { usePartesAuthPlatformHeaders } from '../../auth/usePartesAuthPlatformHeaders'
 import { resolveAuthMessage } from '../../auth/authMessages'
 import { formatMinutosAsHhMm, todayIsoDate } from '../carga/partesTareaDuration'
 import { fetchDashboard, fetchDashboardParametros } from './partesInformeApi'
 import { mapDashboardTopToKardexItem } from '../mobile/mapPartesTareaToKardexItem'
+import './PartesDashboardPage.css'
 
 function currentMonthValue(date = new Date()): string {
   return `${date.getFullYear()}-${String(date.getMonth() + 1).padStart(2, '0')}`
@@ -32,7 +32,8 @@ function monthRange(mes: string): { fechaDesde: string; fechaHasta: string } {
 }
 
 export function PartesDashboardPage() {
-  const { t } = useTranslation()
+  const { t, i18n } = useTranslation()
+  const platform = usePartesAuthPlatformHeaders()
   const { layoutProps: processChrome } = usePartesProcessPageChrome(t('dashboard.title'), '/partes')
   const native = isNativeApp()
   const [mes, setMes] = useState(currentMonthValue())
@@ -96,6 +97,8 @@ export function PartesDashboardPage() {
   }, [load, refreshSeg, native])
 
   const range = monthRange(mes)
+  const showInitialLoading = loading && top.length === 0 && !error
+  const gridRefreshing = loading && top.length > 0
   const topKardex = useMemo(
     () =>
       top.map((row) =>
@@ -209,43 +212,63 @@ export function PartesDashboardPage() {
         </>
       }
     >
-    <div className="pqProcessPage" data-testid="partesDashboardRoot">
-      <LoadingOverlay visible={loading} />
-
+    <div className="partes-dashboard pqProcessPage" data-testid="partesDashboardRoot">
       {error ? (
         <div role="alert" className="error">
           {error}
         </div>
       ) : null}
 
-      <div className="pqProcessStats">
-        <div data-testid="partesDashboardTotalMinutos">
-          <strong>{t('dashboard.totalMinutos')}:</strong> {formatMinutosAsHhMm(totalMinutos)}
+      {showInitialLoading ? (
+        <div className="partes-dashboard__loading" role="status" data-testid="partesDashboardLoading">
+          {t('dashboard.loading')}
         </div>
-        <div data-testid="partesDashboardCantidad">
-          <strong>{t('dashboard.cantidadTareas')}:</strong> {cantidadTareas}
-        </div>
-        <div className="pqProcessMuted">
-          {t('dashboard.periodo')}: {range.fechaDesde} → {range.fechaHasta}
-          {!native && refreshSeg > 0
-            ? ` · ${t('dashboard.autoRefresh', { seconds: refreshSeg })}`
-            : ''}
-        </div>
-      </div>
+      ) : (
+        <>
+          <p className="partes-dashboard__meta">
+            {t('dashboard.periodo')}: {range.fechaDesde} → {range.fechaHasta}
+            {refreshSeg > 0 ? ` · ${t('dashboard.autoRefresh', { seconds: refreshSeg })}` : ''}
+          </p>
 
-      <h3 className="pqProcessTitle" style={{ fontSize: '1.15rem' }}>
-        {t('dashboard.topClientes')}
-      </h3>
+          <div className="ps-kpis">
+            <article className="ps-kpi" data-testid="partesDashboardTotalMinutos">
+              <div className="ps-kpi-icon ps-kpi-icon--hours" aria-hidden>
+                <i className="dx-icon-clock" />
+              </div>
+              <div>
+                <div className="ps-kpi-label">{t('dashboard.totalMinutos')}</div>
+                <div className="ps-kpi-value">{formatMinutosAsHhMm(totalMinutos)}</div>
+                <p className="ps-kpi-note">{mes}</p>
+              </div>
+            </article>
+            <article className="ps-kpi" data-testid="partesDashboardCantidad">
+              <div className="ps-kpi-icon ps-kpi-icon--tasks" aria-hidden>
+                <i className="dx-icon-check" />
+              </div>
+              <div>
+                <div className="ps-kpi-label">{t('dashboard.cantidadTareas')}</div>
+                <div className="ps-kpi-value">{cantidadTareas}</div>
+                <p className="ps-kpi-note">{t('dashboard.topClientes')}</p>
+              </div>
+            </article>
+          </div>
+
+          <h3 className="partes-dashboard__section-title">{t('dashboard.topClientes')}</h3>
+        </>
+      )}
+
+      {!showInitialLoading ? (
       <ProcessDataGrid
+        key={`dashboardTop-${i18n.language}`}
         dataSource={top}
         keyExpr="codigo"
         showBorders
-        loading={loading}
+        loading={gridRefreshing}
         onRefresh={() => void load()}
         proceso="partes.dashboard"
         gridId="dashboardTop"
         accessToken={getAuthToken()}
-        platform={buildAuthPlatformHeaders()}
+        platform={platform}
       >
         <Paging defaultPageSize={20} />
         <Pager visible showPageSizeSelector />
@@ -259,6 +282,7 @@ export function PartesDashboardPage() {
         />
         <Column dataField="cantidadTareas" caption={t('dashboard.colTareas')} dataType="number" />
       </ProcessDataGrid>
+      ) : null}
     </div>
     </ProcessPageLayout>
   )

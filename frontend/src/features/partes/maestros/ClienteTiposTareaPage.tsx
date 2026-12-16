@@ -9,7 +9,7 @@ import { useTranslation } from 'react-i18next'
 import { usePartesProcessPageChrome } from '../../auth/usePartesProcessPageChrome'
 import { resolveAuthMessage } from '../../auth/authMessages'
 import { getAuthToken } from '../../auth/authSessionStore'
-import { buildAuthPlatformHeaders } from '../../auth/platformContext'
+import { usePartesAuthPlatformHeaders } from '../../auth/usePartesAuthPlatformHeaders'
 import {
   FormContextErrorAlert,
   shouldShowPageListError,
@@ -22,13 +22,13 @@ import {
 } from './partesMaestrosApi'
 
 export function ClienteTiposTareaPage() {
-  const { t } = useTranslation()
+  const { t, i18n } = useTranslation()
+  const platform = usePartesAuthPlatformHeaders()
   const { layoutProps: processChrome } = usePartesProcessPageChrome(
     t('partes.maestros.asignaciones.title'),
     '/archivos/partes/cliente-tipos-tarea',
   )
   const [rows, setRows] = useState<Record<string, unknown>[]>([])
-  const [loading, setLoading] = useState(true)
   const [clientes, setClientes] = useState<Record<string, unknown>[]>([])
   const [tipos, setTipos] = useState<Record<string, unknown>[]>([])
   const [formOpen, setFormOpen] = useState(false)
@@ -38,7 +38,6 @@ export function ClienteTiposTareaPage() {
   const [formError, setFormError] = useState<string | null>(null)
 
   const load = useCallback(async () => {
-    setLoading(true)
     setListError(null)
     try {
       const result = await listPartesResource('cliente-tipos-tarea')
@@ -47,8 +46,8 @@ export function ClienteTiposTareaPage() {
       } else if (result.kind === 'envelopeError') {
         setListError(resolveAuthMessage(result.envelope.respuesta))
       }
-    } finally {
-      setLoading(false)
+    } catch {
+      setListError(resolveAuthMessage('infra.transport'))
     }
   }, [])
 
@@ -124,14 +123,14 @@ export function ClienteTiposTareaPage() {
       ) : null}
       <div data-testid="partesMaestrosAsignacionesGrid">
         <ProcessDataGrid
+          key={`asignaciones-${i18n.language}`}
           dataSource={rows}
           keyExpr="id"
-          loading={loading}
           onRefresh={() => void load()}
           proceso="partes.maestros.clienteTiposTarea"
           gridId="asignaciones"
           accessToken={getAuthToken()}
-          platform={buildAuthPlatformHeaders()}
+          platform={platform}
           onCreate={openCreate}
           createHint={t('partes.common.agregar')}
           createTestId="partesMaestrosAsignacionesAdd"

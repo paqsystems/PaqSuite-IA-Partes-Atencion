@@ -334,6 +334,7 @@
   "shell.blockedNoCompany": "Você não tem empresas habilitadas.",
   "infra.transport": "Erro de conexão. Tente novamente.",
   "dashboard.title": "Dashboard Partes",
+  "dashboard.loading": "Carregando…",
   "dashboard.refresh": "Atualizar",
   "dashboard.linkPaqueteHoras": "Pacote de horas",
   "dashboard.totalMinutos": "Total duração",

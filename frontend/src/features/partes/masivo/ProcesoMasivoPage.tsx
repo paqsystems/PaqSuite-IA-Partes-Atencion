@@ -4,6 +4,7 @@ import DataSource from 'devextreme/data/data_source'
 import type { LoadOptions } from 'devextreme/data'
 import {
   Column,
+  LoadPanel,
   Paging,
   Pager,
   RemoteOperations,
@@ -21,9 +22,9 @@ import { useTranslation } from 'react-i18next'
 import { usePartesProcessPageChrome } from '../../auth/usePartesProcessPageChrome'
 import { isNativeApp, ProcessDataGrid, ProcessPageLayout } from '@paqsuite/react-core'
 import { getAuthSession, getAuthToken } from '../../auth/authSessionStore'
-import { buildAuthPlatformHeaders } from '../../auth/platformContext'
+import { usePartesAuthPlatformHeaders } from '../../auth/usePartesAuthPlatformHeaders'
 import { resolveAuthMessage } from '../../auth/authMessages'
-import { listCatalogo, listPartesResource } from '../maestros/partesMaestrosApi'
+import { listCatalogo } from '../maestros/partesMaestrosApi'
 import {
   listTareas,
   type PartesTareaItem,
@@ -89,11 +90,7 @@ function ProcesoMasivoView() {
   const estadoOpciones = usePartesEstadoCerradoOptions()
   const gridCaptions = usePartesTareaGridCaptions()
   const hoy = todayIsoDate()
-  const session = getAuthSession()
-  const platform = useMemo(
-    () => buildAuthPlatformHeaders(),
-    [session?.activeCompanyId, session?.empresas[0]?.id, session?.tenancy]
-  )
+  const platform = usePartesAuthPlatformHeaders()
   const [fechaDesde, setFechaDesde] = useState(hoy)
   const [fechaHasta, setFechaHasta] = useState(hoy)
   const [filtroClienteId, setFiltroClienteId] = useState<number | null>(null)
@@ -307,7 +304,7 @@ function ProcesoMasivoView() {
         setAsistentes(result.envelope.resultado.items ?? [])
       }
     })
-    void listPartesResource('tipos-tarea').then((result) => {
+    void listCatalogo('tipos-tarea').then((result) => {
       if (result.kind === 'ok') {
         setTiposTarea(result.envelope.resultado.items ?? [])
       }
@@ -1006,6 +1003,7 @@ function ProcesoMasivoView() {
 
       <div data-testid="partesMasivoGrid" ref={gridHostRef}>
         <ProcessDataGrid
+          key={`procesoMasivo-${i18n.language}`}
           ref={gridRef}
           dataSource={masivoDataSource}
           keyExpr="id"
@@ -1024,6 +1022,7 @@ function ProcesoMasivoView() {
           onSelectionChanged={onSelectionChanged}
           defaultTotalItems={duracionSummaryItems}
         >
+          <LoadPanel enabled shading={false} showPane={false} />
           <RemoteOperations
             paging
             filtering

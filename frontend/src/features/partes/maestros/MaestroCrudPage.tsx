@@ -3,7 +3,7 @@ import CustomStore from 'devextreme/data/custom_store'
 import DataSource from 'devextreme/data/data_source'
 import type { LoadOptions } from 'devextreme/data'
 import { ProcessDataGrid, ProcessPageLayout } from '@paqsuite/react-core'
-import { Column, Paging, Pager, RemoteOperations } from 'devextreme-react/data-grid'
+import { Column, LoadPanel, Paging, Pager, RemoteOperations } from 'devextreme-react/data-grid'
 import type dxDataGrid from 'devextreme/ui/data_grid'
 import Button from 'devextreme-react/button'
 import TextBox from 'devextreme-react/text-box'
@@ -15,7 +15,11 @@ import { useTranslation } from 'react-i18next'
 import { usePartesProcessPageChrome } from '../../auth/usePartesProcessPageChrome'
 import { resolveAuthMessage } from '../../auth/authMessages'
 import { getAuthToken } from '../../auth/authSessionStore'
-import { buildAuthPlatformHeaders } from '../../auth/platformContext'
+import { usePartesAuthPlatformHeaders } from '../../auth/usePartesAuthPlatformHeaders'
+import {
+  resolveMaestroGridColumnProps,
+  type MaestroGridColumnDef,
+} from './resolveMaestroGridColumnProps'
 import {
   FormContextErrorAlert,
   shouldShowPageListError,
@@ -48,7 +52,7 @@ type MaestroCrudPageProps = {
   title: string
   resourcePath: string
   testIdPrefix: string
-  columns: Array<{ dataField: string; caption: string }>
+  columns: MaestroGridColumnDef[]
   fields: MaestroField[]
   initialForm: Record<string, unknown>
 }
@@ -61,11 +65,11 @@ export function MaestroCrudPage({
   fields,
   initialForm,
 }: MaestroCrudPageProps) {
-  const { t } = useTranslation()
+  const { t, i18n } = useTranslation()
+  const platform = usePartesAuthPlatformHeaders()
   const { layoutProps: processChrome } = usePartesProcessPageChrome(title)
   const gridRef = useRef<dxDataGrid | null>(null)
   const editingRowRef = useRef<Record<string, unknown> | null>(null)
-  const [loading, setLoading] = useState(true)
   const [formOpen, setFormOpen] = useState(false)
   const [editingId, setEditingId] = useState<number | null>(null)
   const [form, setForm] = useState<Record<string, unknown>>(initialForm)
@@ -83,7 +87,6 @@ export function MaestroCrudPage({
   }, [])
 
   const loadMaestroStore = useRef(async (loadOptions: LoadOptions) => {
-    setLoading(true)
     setListError(null)
     try {
       const query = maestroGridLoadOptionsToQuery({
@@ -101,8 +104,9 @@ export function MaestroCrudPage({
         setListError(resolveAuthMessage(result.envelope.respuesta))
       }
       return { data: [] as Record<string, unknown>[], totalCount: 0 }
-    } finally {
-      setLoading(false)
+    } catch {
+      setListError(resolveAuthMessage('infra.transport'))
+      return { data: [] as Record<string, unknown>[], totalCount: 0 }
     }
   })
 
@@ -218,10 +222,10 @@ export function MaestroCrudPage({
       ) : null}
       <div data-testid={`${testIdPrefix}Grid`}>
         <ProcessDataGrid
+          key={`${testIdPrefix}-${i18n.language}`}
           ref={gridRef}
           dataSource={maestroDataSource}
           keyExpr="id"
-          loading={loading}
           remoteOperations
           pageSizes={{
             GridPageSize1: MAESTRO_PAGE_SIZE,
@@ -232,11 +236,12 @@ export function MaestroCrudPage({
           proceso={`partes.maestros.${resourcePath}`}
           gridId={testIdPrefix}
           accessToken={getAuthToken()}
-          platform={buildAuthPlatformHeaders()}
+          platform={platform}
           onCreate={openCreate}
           createHint={t('partes.common.agregar')}
           createTestId={`${testIdPrefix}Add`}
         >
+          <LoadPanel enabled shading={false} showPane={false} />
           <RemoteOperations
             paging
             filtering
@@ -246,9 +251,17 @@ export function MaestroCrudPage({
           />
           <Paging defaultPageSize={MAESTRO_PAGE_SIZE} />
           <Pager visible showPageSizeSelector />
-          {columns.map((column) => (
-            <Column key={column.dataField} dataField={column.dataField} caption={column.caption} />
-          ))}
+          {columns.map((column) => {
+            const props = resolveMaestroGridColumnProps(column, fields)
+            return (
+              <Column
+                key={column.dataField}
+                dataField={props.dataField}
+                caption={props.caption}
+                dataType={props.dataType}
+              />
+            )
+          })}
           <Column
             type="buttons"
             buttons={[

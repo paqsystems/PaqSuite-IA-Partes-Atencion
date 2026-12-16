@@ -16,7 +16,7 @@ import { confirm } from 'devextreme/ui/dialog'
 import { Navigate } from 'react-router-dom'
 import { useTranslation } from 'react-i18next'
 import { getAuthSession, getAuthToken } from '../../auth/authSessionStore'
-import { buildAuthPlatformHeaders } from '../../auth/platformContext'
+import { usePartesAuthPlatformHeaders } from '../../auth/usePartesAuthPlatformHeaders'
 import { resolveAuthMessage } from '../../auth/authMessages'
 import { usePartesProcessPageChrome } from '../../auth/usePartesProcessPageChrome'
 import { LlmPreferencesModalHost } from '../../llmCredentials/LlmPreferencesModalHost'
@@ -62,6 +62,7 @@ const emptyForm = (): PaqueteFormState => ({
 
 export function CargaPaquetesPage() {
   const { t, i18n } = useTranslation()
+  const platform = usePartesAuthPlatformHeaders()
   const { layoutProps: processChrome } = usePartesProcessPageChrome(
     t('partes.paquete.title'),
     '/partes/carga-paquetes',
@@ -336,6 +337,7 @@ export function CargaPaquetesPage() {
 
         <div data-testid="partesCargaPaquetesGrid">
           <ProcessDataGrid
+            key={`cargaPaquetes-${i18n.language}`}
             dataSource={rows}
             keyExpr="id"
             loading={loading}
@@ -343,7 +345,7 @@ export function CargaPaquetesPage() {
             proceso="partes.carga.paquetes"
             gridId="cargaPaquetes"
             accessToken={getAuthToken()}
-            platform={buildAuthPlatformHeaders()}
+            platform={platform}
             onCreate={openCreate}
             allowCreate
             createHint={t('partes.paquete.nuevo')}

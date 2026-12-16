@@ -21,7 +21,7 @@ import { confirm } from 'devextreme/ui/dialog'
 import { Link } from 'react-router-dom'
 import { useTranslation } from 'react-i18next'
 import { getAuthSession, getAuthToken } from '../../auth/authSessionStore'
-import { buildAuthPlatformHeaders } from '../../auth/platformContext'
+import { usePartesAuthPlatformHeaders } from '../../auth/usePartesAuthPlatformHeaders'
 import { resolveAuthMessage } from '../../auth/authMessages'
 import { usePartesProcessPageChrome } from '../../auth/usePartesProcessPageChrome'
 import { LlmPreferencesModalHost } from '../../llmCredentials/LlmPreferencesModalHost'
@@ -77,6 +77,7 @@ const emptyForm = (asistenteId: number | null): FormState => ({
 
 export function CargaDiariaPage() {
   const { t, i18n } = useTranslation()
+  const platform = usePartesAuthPlatformHeaders()
   const { layoutProps: processChrome } = usePartesProcessPageChrome(
     t('partes.carga.title'),
     '/partes/carga-diaria',
@@ -512,6 +513,7 @@ export function CargaDiariaPage() {
       ) : null}
       <div data-testid="partesCargaGrid">
         <ProcessDataGrid
+          key={`cargaDiaria-${i18n.language}`}
           dataSource={rows}
           keyExpr="id"
           loading={loading}
@@ -519,7 +521,7 @@ export function CargaDiariaPage() {
           proceso="partes.carga.diaria"
           gridId="cargaDiaria"
           accessToken={getAuthToken()}
-          platform={buildAuthPlatformHeaders()}
+          platform={platform}
           onCreate={openCreate}
           allowCreate
           createHint={gridCaptions.nuevaTarea}

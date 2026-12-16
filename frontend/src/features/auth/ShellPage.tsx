@@ -1,4 +1,4 @@
-import { useCallback, useEffect, useMemo, useState } from 'react'
+import { useCallback, useEffect, useMemo, useState, type MouseEvent } from 'react'
 import {
   DashboardContainer,
   EmpresaSelectorPage,
@@ -7,6 +7,8 @@ import {
   ShellLayout,
   ShellHeaderCrumb,
   ShellEmpresaChip,
+  ShellHeaderToolbarButton,
+  formatUserMenuAppearanceCaption,
   resolveShellHeaderCrumb,
   UserAvatarMenu,
   apiRequest,
@@ -29,6 +31,7 @@ import { logoutAndRedirect } from './authBootstrap'
 import { getAuthSession, patchAuthSession } from './authSessionStore'
 import { PartesProfilePanel } from './PartesProfilePanel'
 import { buildAuthPlatformHeaders, resolvePlatformCliente } from './platformContext'
+import { findProcessRouteByMenuKey } from '../menu/utils/findProcessRouteByMenuKey'
 import { PartesMenuSidebar } from '../partes/PartesMenuSidebar'
 import { PartesMobileMenu } from '../partes/PartesMobileMenu'
 import { PartesMobileConfigHost } from '../partes/mobile/PartesMobileConfigHost'
@@ -37,7 +40,6 @@ import { resolveAuthMessage } from './authMessages'
 import { applyPartesAppearance } from '../../theme/applyPartesAppearance'
 import { getActiveEmpresaThemeFromSession } from '../../theme/devExtremeThemeSwitcher'
 import { resolveSessionThemeKey } from '../../theme/model/normalizeThemeKey'
-import { resolveAppProductTitle } from './appProductBranding'
 import {
   openShellProcess,
   readOpenInNewTabPreference,
@@ -83,13 +85,43 @@ export function AuthenticatedShell() {
   const [profileVisible, setProfileVisible] = useState(false)
   const [llmPreferencesVisible, setLlmPreferencesVisible] = useState(false)
   const [menuItems, setMenuItems] = useState<MenuNode[]>([])
-  const menuPresentation = useMenuPresentation(session?.user.id ?? null, 'partes')
+  const {
+    sidebarVisible: menuSidebarVisible,
+    menuTreeExpanded,
+    menuDisplayMode,
+    toggleSidebarVisible: toggleMenuSidebarVisible,
+    toggleMenuTreeExpanded: toggleMenuTreeExpandedBase,
+    toggleMenuDisplayMode,
+  } = useMenuPresentation(session?.user.id ?? null, 'partes')
+  const menuPresentation = useMemo(
+    () => ({
+      sidebarVisible: menuSidebarVisible,
+      menuTreeExpanded,
+      menuDisplayMode,
+      toggleSidebarVisible: toggleMenuSidebarVisible,
+      toggleMenuDisplayMode,
+      toggleMenuTreeExpanded: () => {
+        if (menuDisplayMode === 'operationalOnly') {
+          toggleMenuDisplayMode()
+          return
+        }
+        toggleMenuTreeExpandedBase()
+      },
+    }),
+    [
+      menuSidebarVisible,
+      menuTreeExpanded,
+      menuDisplayMode,
+      toggleMenuSidebarVisible,
+      toggleMenuDisplayMode,
+      toggleMenuTreeExpandedBase,
+    ],
+  )
   const productCatalog = productI18nCatalogs[locale]
   const appT: AppTranslateFn = useMemo(
     () => createAppTranslator(locale, productCatalog),
     [locale, productCatalog],
   )
-  const productTitle = useMemo(() => resolveAppProductTitle(locale), [locale])
   const committedThemeKey = session
     ? resolveSessionThemeKey(
         session.theme ??
@@ -99,7 +131,15 @@ export function AuthenticatedShell() {
           }),
       )
     : null
-  const menuSidebarLabels = useMemo(() => menuSidebarLabelsFromT(appT), [appT])
+  const installationLabel =
+    session?.installationName?.trim() ||
+    session?.empresas[0]?.nombreEmpresa?.trim() ||
+    '—'
+  const menuSidebarLabels = useMemo(
+    () => menuSidebarLabelsFromT(appT, { menuDisplayMode }),
+    [appT, menuDisplayMode],
+  )
+  const shellBrandTitle = appT('menu.brandTitle', 'PaqSuite')
   const menuTranslate = useCallback((key: string) => appT(key), [appT])
   const shellOutletContext = useMemo(
     (): ShellOutletContext => ({ locale, t: appT }),
@@ -113,6 +153,44 @@ export function AuthenticatedShell() {
     setMenuItems(items)
   }, [])
 
+  const navigateToMenuProcess = useCallback(
+    (routeName: string) => {
+      openShellProcess(routeName, {
+        openInNewTab,
+        navigate,
+      })
+    },
+    [navigate, openInNewTab],
+  )
+
+  const handleMenuNavigateCapture = useCallback(
+    (event: MouseEvent<HTMLDivElement>) => {
+      const target = event.target as HTMLElement
+      const nodeEl =
+        target.closest('[data-testid^="menuNode-"]') ??
+        target.closest('.dx-treeview-item-content')?.querySelector('[data-testid^="menuNode-"]')
+      if (!nodeEl) {
+        return
+      }
+
+      const testId = nodeEl.getAttribute('data-testid') ?? ''
+      const menuKey = testId.startsWith('menuNode-') ? testId.slice('menuNode-'.length) : ''
+      if (menuKey === '') {
+        return
+      }
+
+      const route = findProcessRouteByMenuKey(menuItems, menuKey)
+      if (!route) {
+        return
+      }
+
+      event.preventDefault()
+      event.stopPropagation()
+      navigateToMenuProcess(route)
+    },
+    [menuItems, navigateToMenuProcess],
+  )
+
   const shellHeaderCrumb = useMemo(
     () =>
       resolveShellHeaderCrumb(menuItems, location.pathname, (key, fallback) =>
@@ -121,16 +199,7 @@ export function AuthenticatedShell() {
     [appT, location.pathname, locale, menuItems],
   )
 
-  const empresaNombre = useMemo(() => {
-    const activeId = session?.activeCompanyId
-    const match = session?.empresas.find((empresa) => empresa.id === activeId)
-    return match?.nombreEmpresa ?? session?.empresas[0]?.nombreEmpresa ?? '—'
-  }, [session])
   const tenantCode = resolvePlatformCliente()
-  const installationLabel =
-    session?.installationName?.trim() ||
-    session?.empresas[0]?.nombreEmpresa?.trim() ||
-    '—'
 
   const showChangeEmpresa =
     session?.tenancy === 'multi' && (session?.empresas?.length ?? 0) > 1
@@ -219,13 +288,23 @@ export function AuthenticatedShell() {
   return (
     <MenuAuthProvider value={menuAuthValue}>
       <ShellLayout
-        brand={<strong>{productTitle}</strong>}
+        brand={<strong>{shellBrandTitle}</strong>}
         navigationCrumb={
           shellHeaderCrumb ? (
             <ShellHeaderCrumb>{shellHeaderCrumb}</ShellHeaderCrumb>
           ) : null
         }
-        empresaSlot={<ShellEmpresaChip label={empresaNombre} />}
+        headerToolbarSlot={
+          isNativeApp() ? null : (
+            <ShellHeaderToolbarButton
+              icon="favorites"
+              testId="shellHeaderAssistant"
+              hint={t('avatar.chat')}
+              onClick={() => navigate('/chat-assistant')}
+            />
+          )
+        }
+        empresaSlot={<ShellEmpresaChip label={installationLabel} />}
         sidebarVisible={menuPresentation.sidebarVisible}
         onToggleSidebarVisible={menuPresentation.toggleSidebarVisible}
         languageSlot={
@@ -248,6 +327,11 @@ export function AuthenticatedShell() {
             />
             <UserAvatarMenu
               userName={session?.user.usuario ?? '—'}
+              locale={locale}
+              appearanceCaption={formatUserMenuAppearanceCaption(
+                locale,
+                committedThemeKey ?? session?.theme,
+              )}
               isNativeApp={isNativeApp()}
               showPreferences
               showChat
@@ -288,21 +372,20 @@ export function AuthenticatedShell() {
               }}
             />
           ) : (
-            <PartesMenuSidebar
-              platform={platform}
-              presentation={menuPresentation}
-              locale={locale}
-              t={menuTranslate}
-              labels={menuSidebarLabels}
-              onItemsLoaded={handleMenuItemsLoaded}
-              openInNewTab={false}
-              onNavigate={(routeName) => {
-                openShellProcess(routeName, {
-                  openInNewTab,
-                  navigate,
-                })
-              }}
-            />
+            <div onClickCapture={handleMenuNavigateCapture}>
+              <PartesMenuSidebar
+                platform={platform}
+                presentation={menuPresentation}
+                locale={locale}
+                t={menuTranslate}
+                labels={menuSidebarLabels}
+                onItemsLoaded={handleMenuItemsLoaded}
+                openInNewTab={false}
+                userId={session?.user.id ?? null}
+                activeRouteName={location.pathname}
+                onNavigate={navigateToMenuProcess}
+              />
+            </div>
           )
         }
         footer={{

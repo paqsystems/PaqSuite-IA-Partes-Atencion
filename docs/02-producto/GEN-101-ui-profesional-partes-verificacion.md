@@ -4,7 +4,7 @@ Checklist de humo visual del host MONO. Un punto por vez. No cambia negocio, API
 
 **SoT visual:** Framework `SPEC-001-ui-profesional-paqsuite`. **Definiciones técnicas:** Framework [GEN-101-definiciones-tecnicas.md](https://github.com/paqsystems/PaqSuite-IA-FRAMEWORK/blob/develop/docs/02-producto/ui-professional/GEN-101-definiciones-tecnicas.md). **Oleada runtime:** [TR-UI-PROF-partes-oleada-01](../04-tareas/100-SistemaPartes/TR-UI-PROF-partes-oleada-01-runtime.md).
 
-**Entorno sugerido:** `http://localhost:5173/?cliente={tenant}` (o URL local del host) con backend `php artisan serve`; lab SDK: `PAQ_REPO_LAB=1` si pin Cloudsmith no alcanza O0.
+**Entorno sugerido (Partes lab):** `http://127.0.0.1:3102/?cliente={tenant}` + backend `127.0.0.1:8010` (`start-dev.ps1 -All`); **no** `localhost:3000` (Vite escucha **3102** en `127.0.0.1`). Lab SDK: `PAQ_REPO_LAB=1` si pin Cloudsmith no alcanza O0.
 
 **Criterio común:** la pantalla abre con controles DevExtreme del SDK; el documento tiene `data-ps-theme` y tokens `--ps-*` cargados. **Paridad:** alinear cabecera, acciones, grilla y modales al prototipo Framework [`PaqSuite · Prototipo navegable.html`](https://github.com/paqsystems/PaqSuite-IA-FRAMEWORK/blob/develop/docs/02-producto/ui-professional/PaqSuite%20%C2%B7%20Prototipo%20navegable.html).
 
@@ -17,7 +17,7 @@ Checklist de humo visual del host MONO. Un punto por vez. No cambia negocio, API
 | 3 | Nueva contraseña | GEN-04 | `/reset-password` | Pendiente |
 | 4 | Cambiar la contraseña | GEN-04 | `/change-password` | Pendiente |
 | 5 | UI principal (shell + menú avatar) | GEN-01, GEN-07, GEN-08, GEN-19 | `/partes` (dashboard Partes) | **Visto O2 (parcial)** — API menú + tests migas/i18n FR; F1 [D-VERIFICACION](../04-tareas/100-SistemaPartes/D-VERIFICACION-TR-UI-PROF-partes-oleada-02-menu-i18n-F1.md); humo browser shell pendiente breve |
-| 6 | Grillas de proceso / consulta | GEN-11 | `/partes/informes/consulta-detallada` o maestro `/archivos/partes/asistentes` | **Pendiente humo auth** (O1) |
+| 6 | Grillas de proceso / consulta | GEN-11 | `/partes/informes/consulta-detallada` o maestro `/archivos/partes/asistentes` | **Visto O3 (parcial)** — código bool/platform/locale; F1 humo browser pendiente |
 | 7 | Pivots | GEN-12 | Consulta con toggle Pivot si el proceso lo monta (p. ej. informes con pivot) | Pendiente |
 | 8 | Parámetros generales | GEN-10 | `/parametros/{programa}` | Pendiente |
 | 9.1 | Seguridad — empresas (grilla) | GEN-06 | `/admin/empresas` | **Pendiente humo auth** (O1) |

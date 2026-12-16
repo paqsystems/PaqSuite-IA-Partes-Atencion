@@ -56,4 +56,18 @@ describe('GEN-19 host wiring PA-09 / PA-10', () => {
     expect(source).toContain('ShellHeaderCrumb')
     expect(source).toContain('navigationCrumb')
   })
+
+  it('ShellPage: marca GEN-101 alineada a piloto PW (PaqSuite + chip IA)', () => {
+    const source = readFileSync(join(dir, 'ShellPage.tsx'), 'utf8')
+    expect(source).toContain('menu.brandTitle')
+    expect(source).toContain('menuSidebarLabelsFromT')
+    expect(source).toContain('formatUserMenuAppearanceCaption')
+    expect(source).toContain('findProcessRouteByMenuKey')
+    expect(source).toContain('activeRouteName={location.pathname}')
+    const menuSidebar = readFileSync(
+      join(dir, '../partes/PartesMenuSidebar.tsx'),
+      'utf8',
+    )
+    expect(menuSidebar).toContain('storageAppId="partes"')
+  })
 })

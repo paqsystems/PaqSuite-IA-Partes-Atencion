@@ -115,3 +115,21 @@ Framework: [adopcion-menu-i18n.md](https://github.com/paqsystems/PaqSuite-IA-FRA
 Tras subir pin: diff `@paqsuite/create-app`, `registerGridI18nResources`, `registerEmpresasAdminI18nResources`, `syncDevExtremeLocale` (regla **43**).
 
 O1 cerrada en **D** (runtime). O2: sección anterior + verificación host fila **5** (subset A1-02).
+
+---
+
+## Oleada O3 — grillas y maestros (GEN-11 / 43 / 44)
+
+| Paso | Acción |
+|------|--------|
+| FE helper | `resolveMaestroGridColumnProps` — maestros `type: check` → `dataType="boolean"` |
+| FE hook | `usePartesAuthPlatformHeaders()` — memo platform alineado a `ShellPage` |
+| Inventario | `ProcessDataGrid` en `features/partes/**` + `partesUsuariosAdminPage.tsx`: hook + `key={\`${gridId}-${i18n.language}\`}` |
+| Carga remota | Grillas `CustomStore` / remoto: **`LoadPanel`** hijo de `ProcessDataGrid` (`shading={false}`, `showPane={false}`); **no** `loading={true}` en `ProcessDataGrid` (overlay SDK bloquea pantalla — maestros, masivo, `ClienteTiposTareaPage`) |
+| Anti-fork CSS | Sin `background` en `.dx-datagrid-rowsview` en CSS host (`rg` en PR) |
+| Tests | `cd frontend` → `npm run test` (274 tests; subset O3: `maestroGrid`, `usePartesAuthPlatform`, `partesProcessDataGridO3Host`) |
+| Humo **6** | `http://127.0.0.1:3102` (no `:3000`): Asistentes + consulta detallada; `.\scripts\dev\partes-lab-urls.ps1` |
+
+Framework: [adopcion-gen-11-process-datagrid-refresh.md](https://github.com/paqsystems/PaqSuite-IA-FRAMEWORK/blob/develop/docs/06-operacion/adopcion-gen-11-process-datagrid-refresh.md).
+
+TR: [TR O3 update](../04-tareas/updates/100-SistemaPartes/TR-UI-PROF-partes-oleada-03-grillas-maestros-update.md) · D1 [plan](../04-tareas/updates/100-SistemaPartes/TR-UI-PROF-partes-oleada-03-grillas-maestros-update-D1-plan.md).

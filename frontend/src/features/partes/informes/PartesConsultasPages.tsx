@@ -12,7 +12,7 @@ import {
   ProcessPageLayout,
 } from '@paqsuite/react-core'
 import { getAuthSession, getAuthToken } from '../../auth/authSessionStore'
-import { buildAuthPlatformHeaders } from '../../auth/platformContext'
+import { usePartesAuthPlatformHeaders } from '../../auth/usePartesAuthPlatformHeaders'
 import { resolveAuthMessage } from '../../auth/authMessages'
 import {
   resolvePartesDateDisplayFormat,
@@ -68,7 +68,7 @@ export function ConsultaDetalladaPage() {
   const esSupervisor = Boolean(session?.partes?.esSupervisor)
   const isCliente = session?.partes?.tipoFuncional === 'cliente'
   const accessToken = getAuthToken()
-  const platform = useMemo(() => buildAuthPlatformHeaders(), [])
+  const platform = usePartesAuthPlatformHeaders()
   const defaultRange = monthRange(currentMonthValue())
   const [fechaDesde, setFechaDesde] = useState(defaultRange.fechaDesde)
   const [fechaHasta, setFechaHasta] = useState(defaultRange.fechaHasta)
@@ -276,6 +276,7 @@ export function ConsultaDetalladaPage() {
     (toolbarLeading: ReactNode) => (
       <div data-testid="partesConsultaDetalladaGrid">
         <ProcessDataGrid
+          key={`consultaDetallada-${i18n.language}`}
           dataSource={rows}
           keyExpr="id"
           showBorders
@@ -330,7 +331,18 @@ export function ConsultaDetalladaPage() {
         </ProcessDataGrid>
       </div>
     ),
-    [accessToken, duracionSummaryItems, load, loading, onConsultaDetalladaSelectionChanged, platform, rows, selectedTareaIds, t],
+    [
+      accessToken,
+      duracionSummaryItems,
+      i18n.language,
+      load,
+      loading,
+      onConsultaDetalladaSelectionChanged,
+      platform,
+      rows,
+      selectedTareaIds,
+      t,
+    ],
   )
 
   return (
@@ -484,7 +496,7 @@ export function ConsultasAgrupadasPage() {
   )
   const native = isNativeApp()
   const accessToken = getAuthToken()
-  const platform = useMemo(() => buildAuthPlatformHeaders(), [])
+  const platform = usePartesAuthPlatformHeaders()
   const defaultRange = monthRange(currentMonthValue())
   const [fechaDesde, setFechaDesde] = useState(defaultRange.fechaDesde)
   const [fechaHasta, setFechaHasta] = useState(defaultRange.fechaHasta)
@@ -579,6 +591,7 @@ export function ConsultasAgrupadasPage() {
     (toolbarLeading: ReactNode) => (
       <div data-testid="partesConsultaAgrupadaGrid">
         <ProcessDataGrid
+          key={`consultasAgrupadas-${i18n.language}`}
           dataSource={rows}
           keyExpr="ejeKey"
           showBorders
@@ -625,7 +638,7 @@ export function ConsultasAgrupadasPage() {
         </ProcessDataGrid>
       </div>
     ),
-    [accessToken, duracionSummaryItems, durationSummaryFormatter, load, loading, platform, rows, t],
+    [accessToken, duracionSummaryItems, durationSummaryFormatter, i18n.language, load, loading, platform, rows, t],
   )
 
   return (

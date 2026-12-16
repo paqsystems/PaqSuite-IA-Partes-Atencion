@@ -334,6 +334,7 @@
   "shell.blockedNoCompany": "Vous n'avez aucune société activée.",
   "infra.transport": "Erreur de connexion. Veuillez réessayer.",
   "dashboard.title": "Tableau de bord Partes",
+  "dashboard.loading": "Chargement…",
   "dashboard.refresh": "Actualiser",
   "dashboard.linkPaqueteHoras": "Forfait d'heures",
   "dashboard.totalMinutos": "Durée totale",

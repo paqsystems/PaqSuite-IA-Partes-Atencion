@@ -46,7 +46,7 @@ export function PartesUsuariosAdminPage({
   i18nNamespace = 'common',
   menuRouteName = '/admin/usuarios',
 }: PartesUsuariosAdminPageProps) {
-  const { t: i18nT } = useTranslation(i18nNamespace)
+  const { t: i18nT, i18n } = useTranslation(i18nNamespace)
   const translate = useCallback(
     (key: string) => {
       if (t) {
@@ -161,9 +161,11 @@ export function PartesUsuariosAdminPage({
       {rows.length === 0 && !loadError ? <div>{translate('admin.usuarios.empty')}</div> : null}
 
       <ProcessDataGrid
+        key={`partesAdminUsuarios-${i18n.language}`}
         {...ADMIN_ABM_GRID_DEFAULTS}
         dataSource={rows}
         keyExpr="id"
+        gridId="partesAdminUsuarios"
         menuRouteName={menuRouteName}
         t={translate}
         allowCreate={canCreate}

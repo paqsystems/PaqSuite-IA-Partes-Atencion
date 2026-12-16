@@ -4,12 +4,14 @@
 
 SET NOCOUNT ON;
 
--- Agrupadores (TR-D-07): folder SDK si icon_name NULL
-UPDATE dbo.pq_menus
-SET process_type = N'F', icon_name = NULL
-WHERE codigo IN (
-    N'inicio', N'archivos', N'partes', N'informes', N'seguridad', N'parametros', N'soporte_tecnico'
-);
+-- Agrupadores (prototipo Partes): icon_name explícito; process_type F
+UPDATE dbo.pq_menus SET process_type = N'F', icon_name = N'home' WHERE codigo = N'inicio';
+UPDATE dbo.pq_menus SET process_type = N'F', icon_name = N'folder' WHERE codigo = N'archivos';
+UPDATE dbo.pq_menus SET process_type = N'F', icon_name = N'paste' WHERE codigo = N'partes';
+UPDATE dbo.pq_menus SET process_type = N'F', icon_name = N'chart' WHERE codigo = N'informes';
+UPDATE dbo.pq_menus SET process_type = N'F', icon_name = N'security' WHERE codigo = N'seguridad';
+UPDATE dbo.pq_menus SET process_type = N'F', icon_name = N'preferences' WHERE codigo = N'parametros';
+UPDATE dbo.pq_menus SET process_type = N'F', icon_name = N'clock' WHERE codigo = N'soporte_tecnico';
 
 UPDATE dbo.pq_menus SET icon_name = N'trendingup', process_type = N'C',
     descripcion = N'Horas de atención registradas por cliente, asistente y tipo de tarea en el período.',

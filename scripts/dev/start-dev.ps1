@@ -8,7 +8,8 @@ param(
     [switch]$All,
     [switch]$SkipSqlSync,
     [int]$BackendPort = 8010,
-    [int]$FrontendPort = 3000,
+    # Debe coincidir con frontend/vite.config.ts → server.port (3102). No usar 3000: Vite no escucha ahí.
+    [int]$FrontendPort = 3102,
     [string]$TenantCliente = 'DEV'
 )
 
@@ -61,7 +62,7 @@ else {
     else {
         $viteEnv = "set PAQ_REPO_LAB=1&& set VITE_TENANT_DEFAULT_CLIENT=$TenantCliente&& npm run dev"
         Start-Process -FilePath 'cmd.exe' -ArgumentList @('/c', $viteEnv) -WorkingDirectory $frontend -WindowStyle Minimized
-        Write-Host "[$projectLabel] Frontend http://localhost:$FrontendPort (tenant $TenantCliente)"
+        Write-Host "[$projectLabel] Frontend http://127.0.0.1:$FrontendPort (tenant $TenantCliente; vite host 127.0.0.1)"
     }
 }
 
@@ -78,10 +79,11 @@ else {
 
 Write-Host ''
 Write-Host "Entorno ${projectLabel}:"
-Write-Host "  Frontend  http://localhost:$FrontendPort"
+Write-Host "  Frontend  http://127.0.0.1:$FrontendPort/?cliente=$TenantCliente"
 Write-Host "  Backend   http://127.0.0.1:$BackendPort"
 Write-Host "  OpenAPI   http://127.0.0.1:$BackendPort/api/documentation"
 if ($All) {
     Write-Host "  Tenant    $TenantCliente (VITE_TENANT_DEFAULT_CLIENT; lab SQL _dev)"
-    Write-Host "  Login     http://localhost:$FrontendPort/login?cliente=$TenantCliente"
+    Write-Host "  Login     http://127.0.0.1:$FrontendPort/login?cliente=$TenantCliente"
+    Write-Host "  Humo O3   http://127.0.0.1:$FrontendPort/archivos/partes/asistentes"
 }

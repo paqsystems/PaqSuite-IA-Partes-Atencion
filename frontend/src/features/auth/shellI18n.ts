@@ -41,7 +41,7 @@ const menuSidebarLabelKeys: Record<keyof MenuSidebarLabels, string> = {
   empty: 'menu.empty',
   loadError: 'menu.loadError',
   retry: 'menu.retry',
-  title: 'product.title',
+  title: 'menu.brandTitle',
   tag: 'menu.brandTag',
   brand: 'menu.footBrand',
   tagline: 'menu.footTagline',
@@ -54,12 +54,16 @@ const menuSidebarLabelKeys: Record<keyof MenuSidebarLabels, string> = {
  */
 export function menuSidebarLabelsFromT(
   t: (key: string, fallback?: string) => string,
+  options?: { menuDisplayMode?: 'operationalOnly' | 'allBranches' },
 ): MenuSidebarLabels {
   return {
     controls: t(menuSidebarLabelKeys.controls),
     toggleVisible: t(menuSidebarLabelKeys.toggleVisible),
     toggleExpand: t(menuSidebarLabelKeys.toggleExpand),
-    expandAll: t(menuSidebarLabelKeys.expandAll),
+    expandAll:
+      options?.menuDisplayMode === 'operationalOnly'
+        ? t(menuSidebarLabelKeys.viewAllBranches)
+        : t(menuSidebarLabelKeys.expandAll),
     collapseAll: t(menuSidebarLabelKeys.collapseAll),
     toggleDisplayMode: t(menuSidebarLabelKeys.toggleDisplayMode),
     viewOperational: t(menuSidebarLabelKeys.viewOperational),

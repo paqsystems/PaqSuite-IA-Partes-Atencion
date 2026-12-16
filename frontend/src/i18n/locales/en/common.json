@@ -351,6 +351,7 @@
   "shell.blockedNoCompany": "You have no companies enabled.",
   "infra.transport": "Connection error. Please try again.",
   "dashboard.title": "Partes dashboard",
+  "dashboard.loading": "Loading…",
   "dashboard.refresh": "Refresh",
   "dashboard.linkPaqueteHoras": "Hours package",
   "dashboard.totalMinutos": "Total duration",

@@ -15,7 +15,7 @@ import {
   ProcessPageLayout,
 } from '@paqsuite/react-core'
 import { getAuthSession, getAuthToken } from '../../auth/authSessionStore'
-import { buildAuthPlatformHeaders } from '../../auth/platformContext'
+import { usePartesAuthPlatformHeaders } from '../../auth/usePartesAuthPlatformHeaders'
 import { resolveAuthMessage } from '../../auth/authMessages'
 import { listCatalogo } from '../maestros/partesMaestrosApi'
 import {
@@ -83,6 +83,7 @@ const PAQUETE_HORAS_PROCESS = 'partes.informes.paqueteHoras'
 
 export function PaqueteHorasPage() {
   const { t, i18n } = useTranslation()
+  const platform = usePartesAuthPlatformHeaders()
   const dateFormat = resolvePartesDateDisplayFormat(i18n.language)
   const { layoutProps: processChrome } = usePartesProcessPageChrome(
     t('partes.informe.page.paqueteHoras'),
@@ -309,7 +310,7 @@ export function PaqueteHorasPage() {
     (toolbarLeading: ReactNode) => (
       <div data-testid="partesPaqueteHorasGrid">
         <ProcessDataGrid
-          key={`paqueteHorasGrid-${clienteId ?? 'none'}-${fechaDesde}-${fechaHasta}-${tipoClienteId ?? 'all'}-${gridResetKey}`}
+          key={`paqueteHorasDetalle-${i18n.language}-${clienteId ?? 'none'}-${fechaDesde}-${fechaHasta}-${tipoClienteId ?? 'all'}-${gridResetKey}`}
           dataSource={rows}
           keyExpr="id"
           showBorders
@@ -319,7 +320,7 @@ export function PaqueteHorasPage() {
           proceso="partes.informes.paqueteHoras"
           gridId="paqueteHorasDetalle"
           accessToken={getAuthToken()}
-          platform={buildAuthPlatformHeaders()}
+          platform={platform}
           toolbarLeading={toolbarLeading}
           selectedRowKeys={selectedTareaIds}
           onSelectionChanged={onPaqueteHorasSelectionChanged}
@@ -381,9 +382,11 @@ export function PaqueteHorasPage() {
       fechaDesde,
       fechaHasta,
       gridResetKey,
+      i18n.language,
       load,
       loading,
       onPaqueteHorasSelectionChanged,
+      platform,
       rows,
       selectedTareaIds,
       t,

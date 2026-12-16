@@ -13,6 +13,17 @@ use Illuminate\Support\Facades\Schema;
 class PqMenuSeeder extends Seeder
 {
     /** Textos ES + icono + tipo (prototipo `PaqSuite · Prototipo navegable.html`). */
+    /** Iconos de agrupadores raíz según prototipo UI Partes (GEN-101 O2). */
+    private const FOLDER_ICON = [
+        'inicio' => 'home',
+        'archivos' => 'folder',
+        'partes' => 'paste',
+        'informes' => 'chart',
+        'seguridad' => 'security',
+        'parametros' => 'preferences',
+        'soporte_tecnico' => 'clock',
+    ];
+
     private const PROCESS_META = [
         'partes_dashboard' => [
             'descripcion' => 'Horas de atención registradas por cliente, asistente y tipo de tarea en el período.',
@@ -195,6 +206,7 @@ class PqMenuSeeder extends Seeder
             'orden' => $orden,
             'procedimiento' => $codigo,
             'process_type' => 'F',
+            'icon_name' => self::FOLDER_ICON[$codigo] ?? null,
         ];
     }
 
