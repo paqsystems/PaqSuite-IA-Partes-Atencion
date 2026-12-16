@@ -3,6 +3,7 @@ import CustomStore from 'devextreme/data/custom_store'
 import DataSource from 'devextreme/data/data_source'
 import type { LoadOptions } from 'devextreme/data'
 import { Column, RemoteOperations, type DataGridRef } from 'devextreme-react/data-grid'
+import type { InitializedEvent } from 'devextreme/ui/data_grid'
 import { PartesProcessDataGrid } from '../../../shared/grid/PartesProcessDataGrid'
 import { partesDefaultPageSizes } from '../../../shared/grid/partesDefaultPageSizes'
 import { useRemoteGridLoading } from '../../../shared/grid/useRemoteGridLoading'
@@ -41,7 +42,6 @@ import {
   type PartesTareaItem,
 } from './partesTareaApi'
 import {
-  coerceHeaderFilterKey,
   masivoGridLoadOptionsToQuery,
 } from '../masivo/masivoTareasPaging'
 import {
@@ -65,6 +65,10 @@ import { usePartesEstadoCerradoOptions } from '../partesFiltroEstado'
 import { usePartesTareaGridCaptions } from '../partesTareaGridI18n'
 import { usePartesDuracionHorasSummaryItemsForRemoteGrid } from '../partesGridSummary'
 import { repaintProcessDataGridWithin } from '../../../shared/grid/repaintProcessDataGrid'
+import {
+  sanitizeCargaDiariaLayoutState,
+  stripSavedGroupingFromCargaGrid,
+} from './cargaDiariaGridLayout'
 
 type CargaDiariaGridRow = PartesTareaItem & {
   /** Horas decimales para sumatoria DevExtreme (persistencia = minutos). */
@@ -124,7 +128,6 @@ export function CargaDiariaPage() {
   const gridLoadOpsRef = useRef({ beginLoad, endLoad })
   gridLoadOpsRef.current = { beginLoad, endLoad }
   const [total, setTotal] = useState(0)
-  const gridLoadSeqRef = useRef(0)
   const [listError, setListError] = useState<string | null>(null)
   const [formError, setFormError] = useState<string | null>(null)
   const [tramo, setTramo] = useState(15)
@@ -223,32 +226,67 @@ export function CargaDiariaPage() {
     }))
   }
 
-  const refreshGrid = useCallback((options?: { keepColumnState?: boolean }) => {
-    gridLoadSeqRef.current += 1
-    const instance = gridRef.current?.instance()
-    if (!instance) {
-      return
-    }
-    if (!options?.keepColumnState) {
-      instance.beginUpdate()
-      try {
-        if (typeof instance.clearFilter === 'function') {
-          instance.clearFilter()
-        }
-        if (typeof instance.clearGrouping === 'function') {
-          instance.clearGrouping()
-        }
-      } finally {
-        instance.endUpdate()
+  const reloadCargaGridDataSource = useCallback(
+    async (instance: NonNullable<ReturnType<DataGridRef['instance']>>) => {
+      const dataSource = instance.getDataSource?.()
+      if (dataSource && typeof dataSource.reload === 'function') {
+        await dataSource.reload()
+        return
       }
-    }
-    const dataSource = instance.getDataSource?.()
-    if (dataSource && typeof dataSource.reload === 'function') {
-      void dataSource.reload()
-      return
-    }
-    instance.refresh()
+      instance.refresh()
+    },
+    [],
+  )
+
+  const refreshGrid = useCallback(
+    async (options?: { keepColumnState?: boolean }) => {
+      const instance = gridRef.current?.instance()
+      if (!instance) {
+        return
+      }
+      if (!options?.keepColumnState) {
+        stripSavedGroupingFromCargaGrid(instance)
+        instance.beginUpdate()
+        try {
+          if (typeof instance.clearFilter === 'function') {
+            instance.clearFilter()
+          }
+        } finally {
+          instance.endUpdate()
+        }
+      }
+      await reloadCargaGridDataSource(instance)
+    },
+    [reloadCargaGridDataSource],
+  )
+
+  const handleCargaGridInitialized = useCallback((event: InitializedEvent) => {
+    const instance = event.component
+    const nativeState = instance.state.bind(instance)
+    instance.state = ((newState?: Record<string, unknown> | null) => {
+      if (newState !== undefined) {
+        const normalized =
+          newState === null ? null : sanitizeCargaDiariaLayoutState(newState)
+        return nativeState(normalized as never)
+      }
+      return nativeState()
+    }) as typeof instance.state
   }, [])
+
+  const reloadCatalogs = useCallback(() => {
+    void listCatalogo('clientes').then((result) => {
+      if (result.kind === 'ok') {
+        setClientes(normalizeCatalogItems(result.envelope.resultado.items ?? []))
+      }
+    })
+    if (esSupervisor) {
+      void listCatalogo('asistentes').then((result) => {
+        if (result.kind === 'ok') {
+          setAsistentes(normalizeCatalogItems(result.envelope.resultado.items ?? []))
+        }
+      })
+    }
+  }, [esSupervisor])
 
   const loadCargaStore = useRef(async (loadOptions: LoadOptions) => {
     const {
@@ -257,57 +295,36 @@ export function CargaDiariaPage() {
       clienteId,
       usuarioId,
       estadoCerrado: estado,
-      esSupervisor: supervisor,
     } = listFiltersRef.current
     if (!desde || !hasta) {
       setListError(resolveAuthMessage('partes.tarea.fechasRequeridas'))
       return { data: [] as CargaDiariaGridRow[], totalCount: 0 }
     }
     setListError(null)
-    const seqAtLoad = gridLoadSeqRef.current
     gridLoadOpsRef.current.beginLoad()
     try {
-      const pagingQuery = masivoGridLoadOptionsToQuery({
-        skip: loadOptions.skip,
-        take: loadOptions.take,
-        filter: loadOptions.filter,
-        sort: loadOptions.sort,
-        group: loadOptions.group,
-      })
+      const pagingQuery = masivoGridLoadOptionsToQuery(
+        {
+          skip: loadOptions.skip,
+          take: loadOptions.take,
+          filter: loadOptions.filter,
+          sort: loadOptions.sort,
+          group: loadOptions.group,
+        },
+        { ignoreGroupDistinct: true },
+      )
       const result = await listTareas({
         fechaDesde: desde,
         fechaHasta: hasta,
         clienteId,
-        usuarioId: supervisor ? usuarioId : null,
+        usuarioId,
         estadoCerrado: estado,
         ...pagingQuery,
       })
-      if (seqAtLoad !== gridLoadSeqRef.current) {
-        return { data: [] as CargaDiariaGridRow[], totalCount: 0 }
-      }
       if (result.kind === 'ok') {
         const items = result.envelope.resultado.items ?? []
         const totalCount = result.envelope.resultado.total ?? 0
-        if (pagingQuery.distinctField) {
-          pageMinutosSumRef.current = 0
-          setTotal((prev) => (prev === totalCount ? prev : totalCount))
-          scheduleCargaGridFooterRepaint()
-          return {
-            data: items.map((item) => {
-              const raw = item as PartesTareaItem & { value?: unknown; count?: number }
-              return {
-                key: coerceHeaderFilterKey(
-                  pagingQuery.distinctField as string,
-                  raw.value ?? raw.fecha ?? raw.clienteNombre,
-                ),
-                items: null,
-                count: Number(raw.count ?? 1),
-              }
-            }),
-            totalCount,
-          }
-        }
-        const mapped = mapGridRows(items)
+        const mapped = mapGridRows(items as PartesTareaItem[])
         pageMinutosSumRef.current = mapped.reduce((acc, row) => acc + row.duracionMinutos, 0)
         setTotal((prev) => (prev === totalCount ? prev : totalCount))
         scheduleCargaGridFooterRepaint()
@@ -323,9 +340,7 @@ export function CargaDiariaPage() {
     } catch {
       setListError(resolveAuthMessage('infra.unexpected'))
       pageMinutosSumRef.current = 0
-      if (seqAtLoad === gridLoadSeqRef.current) {
-        setTotal(0)
-      }
+      setTotal(0)
       scheduleCargaGridFooterRepaint()
       return { data: [] as CargaDiariaGridRow[], totalCount: 0 }
     } finally {
@@ -352,22 +367,11 @@ export function CargaDiariaPage() {
         setTramo(result.envelope.resultado.tramoMinutos || 15)
       }
     })
-    void listCatalogo('clientes').then((result) => {
-      if (result.kind === 'ok') {
-        setClientes(normalizeCatalogItems(result.envelope.resultado.items ?? []))
-      }
-    })
-    if (esSupervisor) {
-      void listCatalogo('asistentes').then((result) => {
-        if (result.kind === 'ok') {
-          setAsistentes(normalizeCatalogItems(result.envelope.resultado.items ?? []))
-        }
-      })
-    }
-  }, [esSupervisor])
+    reloadCatalogs()
+  }, [reloadCatalogs])
 
   useEffect(() => {
-    refreshGrid()
+    void refreshGrid()
   }, [fechaDesde, fechaHasta, filtroClienteId, filtroUsuarioId, estadoCerrado, refreshGrid])
 
   async function loadUniverso(clienteId: number | null) {
@@ -483,7 +487,8 @@ export function CargaDiariaPage() {
       }
       if (result.kind === 'ok') {
         closeForm()
-        refreshGrid()
+        await refreshGrid({ keepColumnState: true })
+        reloadCatalogs()
         return
       }
       if (result.kind === 'envelopeError') {
@@ -608,7 +613,9 @@ export function CargaDiariaPage() {
         </div>
         <Button
           text={t('partes.common.buscar')}
-          onClick={() => refreshGrid()}
+          onClick={() => {
+            void refreshGrid()
+          }}
           elementAttr={{ 'data-testid': 'partesCargaSearch' }}
         />
       </div>
@@ -618,7 +625,7 @@ export function CargaDiariaPage() {
           processCode="partes.tareas.import"
           onComplete={(payload: ExcelImportCompletePayload) => {
             if (shouldRefreshCargaAfterImport(payload)) {
-              refreshGrid()
+              void refreshGrid()
             }
           }}
           t={(key, options) => t(key, options)}
@@ -641,7 +648,10 @@ export function CargaDiariaPage() {
           keyExpr="id"
           remoteOperations
           loading={loading}
-          onRefresh={() => refreshGrid({ keepColumnState: true })}
+          onInitialized={handleCargaGridInitialized}
+          onRefresh={() => {
+            void refreshGrid({ keepColumnState: true })
+          }}
           proceso="partes.carga.diaria"
           gridId="cargaDiaria"
           accessToken={getAuthToken()}
@@ -650,11 +660,11 @@ export function CargaDiariaPage() {
           allowCreate
           createHint={gridCaptions.nuevaTarea}
           createTestId="partesCargaAdd"
-          groupPanelVisible
+          groupPanelVisible={false}
           defaultTotalItems={duracionSummaryItems}
           pageSizes={partesDefaultPageSizes}
         >
-          <RemoteOperations paging filtering sorting grouping summary={false} />
+          <RemoteOperations paging filtering sorting grouping={false} summary={false} />
           <Column dataField="fecha" caption={gridCaptions.fecha} dataType="date" />
           {esSupervisor ? <Column dataField="usuarioCode" caption={gridCaptions.asistente} /> : null}
           <Column dataField="clienteNombre" caption={gridCaptions.cliente} />
