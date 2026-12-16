@@ -16,7 +16,7 @@ Checklist de humo visual del host MONO. Un punto por vez. No cambia negocio, API
 | 2 | Olvidé la contraseña | GEN-04 | `/forgot-password` | Pendiente |
 | 3 | Nueva contraseña | GEN-04 | `/reset-password` | Pendiente |
 | 4 | Cambiar la contraseña | GEN-04 | `/change-password` | Pendiente |
-| 5 | UI principal (shell + menú avatar) | GEN-01, GEN-07, GEN-08, GEN-19 | `/partes` (dashboard Partes) | **Pendiente humo auth** (wiring O1 OK — F1 doc) |
+| 5 | UI principal (shell + menú avatar) | GEN-01, GEN-07, GEN-08, GEN-19 | `/partes` (dashboard Partes) | **Visto O2 (parcial)** — API menú + tests migas/i18n FR; F1 [D-VERIFICACION](../04-tareas/updates/100-SistemaPartes/D-VERIFICACION-TR-UI-PROF-partes-oleada-02-menu-i18n-F1.md); humo browser shell pendiente breve |
 | 6 | Grillas de proceso / consulta | GEN-11 | `/partes/informes/consulta-detallada` o maestro `/archivos/partes/asistentes` | **Pendiente humo auth** (O1) |
 | 7 | Pivots | GEN-12 | Consulta con toggle Pivot si el proceso lo monta (p. ej. informes con pivot) | Pendiente |
 | 8 | Parámetros generales | GEN-10 | `/parametros/{programa}` | Pendiente |

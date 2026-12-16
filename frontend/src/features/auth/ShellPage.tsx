@@ -5,7 +5,9 @@ import {
   LanguageSelector,
   MenuAuthProvider,
   ShellLayout,
+  ShellHeaderCrumb,
   ShellEmpresaChip,
+  resolveShellHeaderCrumb,
   UserAvatarMenu,
   apiRequest,
   changeActiveEmpresa,
@@ -21,7 +23,7 @@ import {
 } from '@paqsuite/react-core'
 import Button from 'devextreme-react/button'
 import { useTranslation } from 'react-i18next'
-import { Outlet, useNavigate } from 'react-router-dom'
+import { Outlet, useLocation, useNavigate } from 'react-router-dom'
 import { applyGuestLocale } from '../../i18n/i18n'
 import { logoutAndRedirect } from './authBootstrap'
 import { getAuthSession, patchAuthSession } from './authSessionStore'
@@ -70,6 +72,7 @@ export function AuthenticatedShell() {
   const { t } = useTranslation()
   const session = getAuthSession()
   const navigate = useNavigate()
+  const location = useLocation()
   const platform = useMemo(() => buildAuthPlatformHeaders(), [
     session?.activeCompanyId,
     session?.empresas[0]?.id,
@@ -109,6 +112,14 @@ export function AuthenticatedShell() {
   const handleMenuItemsLoaded = useCallback((items: MenuNode[]) => {
     setMenuItems(items)
   }, [])
+
+  const shellHeaderCrumb = useMemo(
+    () =>
+      resolveShellHeaderCrumb(menuItems, location.pathname, (key, fallback) =>
+        appT(key, fallback),
+      ),
+    [appT, location.pathname, locale, menuItems],
+  )
 
   const empresaNombre = useMemo(() => {
     const activeId = session?.activeCompanyId
@@ -209,6 +220,11 @@ export function AuthenticatedShell() {
     <MenuAuthProvider value={menuAuthValue}>
       <ShellLayout
         brand={<strong>{productTitle}</strong>}
+        navigationCrumb={
+          shellHeaderCrumb ? (
+            <ShellHeaderCrumb>{shellHeaderCrumb}</ShellHeaderCrumb>
+          ) : null
+        }
         empresaSlot={<ShellEmpresaChip label={empresaNombre} />}
         sidebarVisible={menuPresentation.sidebarVisible}
         onToggleSidebarVisible={menuPresentation.toggleSidebarVisible}

@@ -41,7 +41,7 @@ const menuSidebarLabelKeys: Record<keyof MenuSidebarLabels, string> = {
   empty: 'menu.empty',
   loadError: 'menu.loadError',
   retry: 'menu.retry',
-  title: 'menu.brandTitle',
+  title: 'product.title',
   tag: 'menu.brandTag',
   brand: 'menu.footBrand',
   tagline: 'menu.footTagline',

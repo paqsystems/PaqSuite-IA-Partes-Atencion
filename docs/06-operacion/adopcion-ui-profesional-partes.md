@@ -4,7 +4,7 @@ SoT épica: Framework [SPEC-001-ui-profesional](https://github.com/paqsystems/Pa
 
 SoT operativo transversal: Framework [adopcion-ui-profesional.md](https://github.com/paqsystems/PaqSuite-IA-FRAMEWORK/blob/develop/docs/06-operacion/adopcion-ui-profesional.md).
 
-**Maestro oleadas host:** [GEN-101-ui-profesional-partes-maestro.md](../02-producto/GEN-101-ui-profesional-partes-maestro.md) · **Oleada activa O1:** [TR-UI-PROF-partes-oleada-01](../04-tareas/updates/100-SistemaPartes/TR-UI-PROF-partes-oleada-01-runtime-update.md).
+**Maestro oleadas host:** [GEN-101-ui-profesional-partes-maestro.md](../02-producto/GEN-101-ui-profesional-partes-maestro.md) · **Oleada activa O2:** [TR-UI-PROF-partes-oleada-02](../04-tareas/updates/100-SistemaPartes/TR-UI-PROF-partes-oleada-02-menu-i18n-update.md).
 
 **Piloto de referencia:** PedidosWeb [TR-SPEC-101-071](https://github.com/paqsystems/PaqSuite-IA-PedidosWeb/blob/develop/docs/04-tareas/updates/101-PedidosWeb/TR-SPEC-101-071-ui-profesional-adopcion-sdk.md).
 
@@ -95,8 +95,23 @@ Detalle: [verificación GEN-101 Partes](../02-producto/GEN-101-ui-profesional-pa
 
 ---
 
+## Oleada O2 — menú e i18n (GEN-07 / 42)
+
+| Paso | Acción |
+|------|--------|
+| Migrate | `php artisan migrate` — columnas `descripcion` / `description_key` en `pq_menus` si faltan |
+| DML menú | Ejecutar `backend/scripts/sql/pq_menus_gen101_o2_iconos_descripcion.sql` en BD empresa (idempotente) |
+| SP menú | Redesplegar `database/sp/pq_sp_user_menu.sql` **y** `database/sp/pq_sp_admin_menu_list_enabled.sql` (`installation:update` o `php scripts/dev/run-sp-file.php`) |
+| FE | `ShellPage` → `navigationCrumb`; catálogo `productI18n` + `menu.desc.*` |
+| Validate | Desde `backend/`: `php artisan paqsuite:menu-i18n:validate` (repo root vía `PAQSUITE_MENU_I18N_REPO_ROOT` si aplica) |
+| Humo | ES + **FR**: menú, miga `/archivos/partes/asistentes`, subtítulo proceso, riel colapsado |
+
+Framework: [adopcion-menu-i18n.md](https://github.com/paqsystems/PaqSuite-IA-FRAMEWORK/blob/develop/docs/06-operacion/adopcion-menu-i18n.md).
+
+---
+
 ## Ritual bump
 
 Tras subir pin: diff `@paqsuite/create-app`, `registerGridI18nResources`, `registerEmpresasAdminI18nResources`, `syncDevExtremeLocale` (regla **43**).
 
-Este documento se completa al cerrar **D** de oleada O1.
+O1 cerrada en **D** (runtime). O2: sección anterior + verificación host fila **5** (subset A1-02).

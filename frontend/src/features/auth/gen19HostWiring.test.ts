@@ -49,4 +49,11 @@ describe('GEN-19 host wiring PA-09 / PA-10', () => {
     expect(source).toContain('openInNewTab={false}')
     expect(source).toContain('readOpenInNewTabPreference')
   })
+
+  it('ShellPage O2: migas GEN-07 (5.C1)', () => {
+    const source = readFileSync(join(dir, 'ShellPage.tsx'), 'utf8')
+    expect(source).toContain('resolveShellHeaderCrumb')
+    expect(source).toContain('ShellHeaderCrumb')
+    expect(source).toContain('navigationCrumb')
+  })
 })

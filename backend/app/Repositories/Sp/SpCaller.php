@@ -221,9 +221,13 @@ final class SpCaller
     {
         return match ($procedure) {
             'pq_sp_user_menu' => DB::select(
-                'SELECT m.id, m.parent_id AS parentId, m.codigo AS menuKey, m.titulo AS text,
+                'SELECT m.id, m.parent_id AS parentId, m.codigo AS menuKey,
+                        COALESCE(NULLIF(TRIM(m.label_key), \'\'), \'menu.\' || m.codigo) AS labelKey,
+                        m.titulo AS text,
                         m.ruta AS routeName, m.orden AS "order", m.procedimiento,
-                        m.process_type AS processType, m.icon_name AS iconName
+                        m.process_type AS processType, m.icon_name AS iconName,
+                        NULLIF(TRIM(m.description_key), \'\') AS descriptionKey,
+                        NULLIF(TRIM(m.descripcion), \'\') AS descriptionText
                  FROM pq_menus m
                  WHERE m.activo = 1 AND m.enabled = 1
                  ORDER BY m.orden, m.id'
@@ -233,6 +237,8 @@ final class SpCaller
                         NULLIF(TRIM(m.label_key), \'\') AS labelKey,
                         m.titulo AS text, m.ruta AS routeName, m.orden AS "order",
                         m.procedimiento, m.process_type AS processType, m.icon_name AS iconName,
+                        NULLIF(TRIM(m.description_key), \'\') AS descriptionKey,
+                        NULLIF(TRIM(m.descripcion), \'\') AS descriptionText,
                         m.enabled AS enabled
                  FROM pq_menus m
                  WHERE m.activo = 1 AND m.enabled = 1
