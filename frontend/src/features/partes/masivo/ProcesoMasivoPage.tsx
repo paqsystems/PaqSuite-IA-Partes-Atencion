@@ -20,7 +20,15 @@ import { confirm } from 'devextreme/ui/dialog'
 import { Navigate } from 'react-router-dom'
 import { useTranslation } from 'react-i18next'
 import { usePartesProcessPageChrome } from '../../auth/usePartesProcessPageChrome'
-import { isNativeApp, ProcessDataGrid, ProcessPageLayout } from '@paqsuite/react-core'
+import {
+  isNativeApp,
+  ProcessBulkPanel,
+  ProcessDataGrid,
+  ProcessFilterField,
+  ProcessFiltersBar,
+  ProcessPageLayout,
+  useProcessGridFilters,
+} from '@paqsuite/react-core'
 import { getAuthSession, getAuthToken } from '../../auth/authSessionStore'
 import { usePartesAuthPlatformHeaders } from '../../auth/usePartesAuthPlatformHeaders'
 import { resolveAuthMessage } from '../../auth/authMessages'
@@ -65,6 +73,7 @@ import {
   usePartesDuracionHorasSummaryItems,
 } from '../partesGridSummary'
 import { coerceHeaderFilterKey, masivoGridLoadOptionsToQuery } from './masivoTareasPaging'
+import { buildPartesTareaFiltrosFields } from '../filters/partesTareaFilterFields'
 
 const PAGE_SIZE = 20
 
@@ -99,7 +108,6 @@ function ProcesoMasivoView() {
   const [total, setTotal] = useState(0)
   const gridRef = useRef<DataGridRef>(null)
   const currentPageIdsRef = useRef<number[]>([])
-  const skipFilterRefreshRef = useRef(true)
   const listFiltersRef = useRef({
     fechaDesde,
     fechaHasta,
@@ -192,6 +200,40 @@ function ProcesoMasivoView() {
     gridRef.current?.instance()?.refresh()
   }, [])
 
+  const { applyFilters, onGridRefresh } = useProcessGridFilters({ refreshGrid })
+
+  const masivoFiltroFields = useMemo(
+    () =>
+      buildPartesTareaFiltrosFields({
+        t,
+        fechaDesde,
+        fechaHasta,
+        setFechaDesde,
+        setFechaHasta,
+        clientes,
+        filtroClienteId,
+        setFiltroClienteId,
+        estadoOpciones,
+        estadoCerrado,
+        setEstadoCerrado,
+        esSupervisor: true,
+        asistentes,
+        filtroUsuarioId,
+        setFiltroUsuarioId,
+      }),
+    [
+      asistentes,
+      clientes,
+      estadoCerrado,
+      estadoOpciones,
+      fechaDesde,
+      fechaHasta,
+      filtroClienteId,
+      filtroUsuarioId,
+      t,
+    ],
+  )
+
   const loadMasivoStore = useRef(async (loadOptions: LoadOptions) => {
     const { fechaDesde: desde, fechaHasta: hasta, clienteId, usuarioId, estadoCerrado: estado } =
       listFiltersRef.current
@@ -273,15 +315,6 @@ function ProcesoMasivoView() {
     []
   )
 
-  useEffect(() => {
-    if (skipFilterRefreshRef.current) {
-      skipFilterRefreshRef.current = false
-      return
-    }
-    clearSelection()
-    refreshGrid()
-  }, [fechaDesde, fechaHasta, filtroClienteId, filtroUsuarioId, estadoCerrado, refreshGrid])
-
   function currentInformarFilters(): MasivoInformarFilters {
     return {
       fechaDesde,
@@ -332,6 +365,11 @@ function ProcesoMasivoView() {
     setSelectedKeys([])
     setSelectedMap({})
   }
+
+  const runMasivoSearch = useCallback(() => {
+    clearSelection()
+    applyFilters()
+  }, [applyFilters])
 
   function selectedItems(): TareaIdItem[] {
     return selectedKeys
@@ -627,132 +665,53 @@ function ProcesoMasivoView() {
   return (
     <ProcessPageLayout {...processChrome}>
     <div data-testid="partesMasivoPage" style={{ padding: 16 }}>
-      <div
-        data-testid="partesMasivoFiltros"
-        style={{ display: 'flex', flexWrap: 'wrap', gap: 12, marginBottom: 12, alignItems: 'end' }}
-      >
-        <div>
-          <label>{t('partes.common.desde')}</label>
-          <DateBox
-            value={fechaDesde}
-            type="date"
-            displayFormat={dateFormat}
-            dateSerializationFormat={dateSerializationFormat}
-            onValueChanged={(e) => {
-              const next = isoDateFromDateBox(e)
-              if (next !== null) {
-                setFechaDesde(next)
-              }
-            }}
-          />
-        </div>
-        <div>
-          <label>{t('partes.common.hasta')}</label>
-          <DateBox
-            value={fechaHasta}
-            type="date"
-            displayFormat={dateFormat}
-            dateSerializationFormat={dateSerializationFormat}
-            onValueChanged={(e) => {
-              const next = isoDateFromDateBox(e)
-              if (next !== null) {
-                setFechaHasta(next)
-              }
-            }}
-          />
-        </div>
-        <div style={{ minWidth: 200 }}>
-          <label>{t('partes.informe.filtro.cliente')}</label>
-          <SelectBox
-            dataSource={clientes}
-            value={filtroClienteId}
-            valueExpr="id"
-            displayExpr={(item) => (item ? `${item.code} — ${item.nombre}` : '')}
-            showClearButton
-            searchEnabled
-            onValueChanged={(e) => setFiltroClienteId((e.value as number | null) ?? null)}
-          />
-        </div>
-        <div style={{ minWidth: 200 }}>
-          <label>{t('partes.informe.filtro.asistente')}</label>
-          <SelectBox
-            dataSource={asistentes}
-            value={filtroUsuarioId}
-            valueExpr="id"
-            displayExpr={(item) => (item ? `${item.code} — ${item.nombre}` : '')}
-            showClearButton
-            searchEnabled
-            onValueChanged={(e) => setFiltroUsuarioId((e.value as number | null) ?? null)}
-          />
-        </div>
-        <div style={{ minWidth: 160 }}>
-          <label>{t('partes.informe.filtro.estadoCerrado')}</label>
-          <SelectBox
-            dataSource={estadoOpciones}
-            value={estadoCerrado}
-            valueExpr="id"
-            displayExpr="text"
-            onValueChanged={(e) =>
-              setEstadoCerrado((e.value as 'todas' | 'abiertas' | 'cerradas') ?? 'todas')
-            }
-          />
-        </div>
-        <Button
-          text={t('partes.common.buscar')}
-          onClick={() => {
-            clearSelection()
-            refreshGrid()
-          }}
-          elementAttr={{ 'data-testid': 'partesMasivoSearch' }}
+      <div style={{ marginBottom: 12 }}>
+        <ProcessFiltersBar
+          data-testid="partesMasivoFiltros"
+          searchTestId="partesMasivoSearch"
+          searchHint={t('partes.common.buscar')}
+          fields={masivoFiltroFields}
+          onSearch={runMasivoSearch}
         />
       </div>
 
-      <div style={{ display: 'flex', flexWrap: 'wrap', gap: 8, marginBottom: 12, alignItems: 'center' }}>
-        <Button
-          text={t('partes.masivo.selectAllFiltered')}
-          onClick={() => void handleSelectAllFiltered()}
-          elementAttr={{ 'data-testid': 'partesMasivoSelectAll' }}
-        />
-        <Button
-          text={t('partes.masivo.cerrarSeleccion')}
-          type="default"
-          onClick={() => void runAccion('cerrar')}
-          elementAttr={{ 'data-testid': 'partesMasivoConfirmAction' }}
-        />
-        <Button
-          text={t('partes.masivo.reabrirSeleccion')}
-          onClick={() => void runAccion('reabrir')}
-          elementAttr={{ 'data-testid': 'partesMasivoReabrir' }}
-        />
-        <span data-testid="partesMasivoSelectionCount">
-          {t('partes.masivo.seleccionados', { count: selectedKeys.length })}
-        </span>
-        {!nativeApp ? (
-          <Button
-            icon="email"
-            hint={t('partes.masivo.informarClientes')}
-            disabled={informarSubmitting || total <= 0}
-            onClick={() => openInformarConfirm()}
-            elementAttr={{ 'data-testid': 'partesMasivoInformarClientes' }}
-          />
-        ) : null}
-      </div>
-
-      <div
-        data-testid="partesMasivoApplyCampos"
-        style={{
-          display: 'flex',
-          flexWrap: 'wrap',
-          gap: 12,
-          marginBottom: 12,
-          alignItems: 'end',
-          padding: 12,
-          border: '1px solid var(--dx-color-border, #ddd)',
-          borderRadius: 4,
-        }}
+      <ProcessBulkPanel
+        data-testid="partesMasivoBulk"
+        toolbar={
+          <>
+            <Button
+              text={t('partes.masivo.selectAllFiltered')}
+              onClick={() => void handleSelectAllFiltered()}
+              elementAttr={{ 'data-testid': 'partesMasivoSelectAll' }}
+            />
+            <Button
+              text={t('partes.masivo.cerrarSeleccion')}
+              type="default"
+              onClick={() => void runAccion('cerrar')}
+              elementAttr={{ 'data-testid': 'partesMasivoConfirmAction' }}
+            />
+            <Button
+              text={t('partes.masivo.reabrirSeleccion')}
+              onClick={() => void runAccion('reabrir')}
+              elementAttr={{ 'data-testid': 'partesMasivoReabrir' }}
+            />
+            <span className="ps-pill is-chip" data-testid="partesMasivoSelectionCount">
+              {t('partes.masivo.seleccionados', { count: selectedKeys.length })}
+            </span>
+            {!nativeApp ? (
+              <Button
+                icon="email"
+                hint={t('partes.masivo.informarClientes')}
+                disabled={informarSubmitting || total <= 0}
+                onClick={() => openInformarConfirm()}
+                elementAttr={{ 'data-testid': 'partesMasivoInformarClientes' }}
+              />
+            ) : null}
+          </>
+        }
       >
-        <div style={{ minWidth: 260 }}>
-          <label>{t('partes.masivo.loteTipoTarea')}</label>
+        <p className="ps-section-label">{t('partes.masivo.cambiosEnLote')}</p>
+        <ProcessFilterField label={t('partes.masivo.loteTipoTarea')} style={{ minWidth: 260 }}>
           <SelectBox
             dataSource={tiposTarea}
             value={applyTipoTareaId}
@@ -765,7 +724,7 @@ function ProcesoMasivoView() {
             elementAttr={{ 'data-testid': 'partesMasivoTipoTarea' }}
             onValueChanged={(e) => setApplyTipoTareaId((e.value as number | null) ?? null)}
           />
-        </div>
+        </ProcessFilterField>
         <div style={{ display: 'flex', flexDirection: 'column', gap: 6 }}>
           <CheckBox
             text={t('partes.masivo.cambiarSinCargo')}
@@ -843,7 +802,7 @@ function ProcesoMasivoView() {
           onClick={() => void runActualizarCampos()}
           elementAttr={{ 'data-testid': 'partesMasivoApplyCamposBtn' }}
         />
-      </div>
+      </ProcessBulkPanel>
 
       {error ? (
         <div role="alert" data-testid="partesMasivoError">
@@ -1013,7 +972,7 @@ function ProcesoMasivoView() {
             GridPageSize2: 40,
             GridPageSize3: 80,
           }}
-          onRefresh={() => refreshGrid()}
+          onRefresh={onGridRefresh}
           proceso="partes.masivo"
           gridId="procesoMasivo"
           accessToken={getAuthToken()}

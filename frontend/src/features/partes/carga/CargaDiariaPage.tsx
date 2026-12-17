@@ -1,11 +1,13 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react'
 import {
   ProcessDataGrid,
+  ProcessFiltersBar,
   ProcessPageLayout,
   ExcelImportToolbar,
   isNativeApp,
   SmartCapturePanel,
   useLlmCredentialSelection,
+  useProcessGridFilters,
   useSmartCapturePendingChoice,
   type SmartCaptureThreadMessage,
 } from '@paqsuite/react-core'
@@ -57,6 +59,7 @@ import { usePartesTareaGridCaptions } from '../partesTareaGridI18n'
 import {
   usePartesDuracionHorasSummaryItems,
 } from '../partesGridSummary'
+import { buildPartesTareaFiltrosFields } from '../filters/partesTareaFilterFields'
 
 type CargaDiariaGridRow = PartesTareaItem & {
   /** Horas decimales para sumatoria DevExtreme (persistencia = minutos). */
@@ -98,6 +101,20 @@ export function CargaDiariaPage() {
   const [filtroClienteId, setFiltroClienteId] = useState<number | null>(null)
   const [filtroUsuarioId, setFiltroUsuarioId] = useState<number | null>(null)
   const [estadoCerrado, setEstadoCerrado] = useState<'todas' | 'abiertas' | 'cerradas'>('todas')
+  const listFiltersRef = useRef({
+    fechaDesde,
+    fechaHasta,
+    filtroClienteId,
+    filtroUsuarioId,
+    estadoCerrado,
+  })
+  listFiltersRef.current = {
+    fechaDesde,
+    fechaHasta,
+    filtroClienteId,
+    filtroUsuarioId,
+    estadoCerrado,
+  }
   const [rows, setRows] = useState<CargaDiariaGridRow[]>([])
   const [loading, setLoading] = useState(true)
   const [total, setTotal] = useState(0)
@@ -196,7 +213,14 @@ export function CargaDiariaPage() {
   }
 
   const load = useCallback(async () => {
-    if (!fechaDesde || !fechaHasta) {
+    const {
+      fechaDesde: desde,
+      fechaHasta: hasta,
+      filtroClienteId: clienteId,
+      filtroUsuarioId: usuarioId,
+      estadoCerrado: estado,
+    } = listFiltersRef.current
+    if (!desde || !hasta) {
       setListError(resolveAuthMessage('partes.tarea.fechasRequeridas'))
       setRows([])
       setLoading(false)
@@ -206,11 +230,11 @@ export function CargaDiariaPage() {
     setListError(null)
     try {
       const result = await listTareas({
-        fechaDesde,
-        fechaHasta,
-        clienteId: filtroClienteId,
-        usuarioId: esSupervisor ? filtroUsuarioId : null,
-        estadoCerrado,
+        fechaDesde: desde,
+        fechaHasta: hasta,
+        clienteId,
+        usuarioId: esSupervisor ? usuarioId : null,
+        estadoCerrado: estado,
       })
       if (result.kind === 'ok') {
         setRows(mapGridRows(result.envelope.resultado.items ?? []))
@@ -221,7 +245,43 @@ export function CargaDiariaPage() {
     } finally {
       setLoading(false)
     }
-  }, [fechaDesde, fechaHasta, filtroClienteId, filtroUsuarioId, estadoCerrado, esSupervisor])
+  }, [esSupervisor])
+
+  const { applyFilters, onGridRefresh } = useProcessGridFilters({
+    refreshGrid: () => void load(),
+  })
+
+  const cargaFiltroFields = useMemo(
+    () =>
+      buildPartesTareaFiltrosFields({
+        t,
+        fechaDesde,
+        fechaHasta,
+        setFechaDesde,
+        setFechaHasta,
+        clientes,
+        filtroClienteId,
+        setFiltroClienteId,
+        estadoOpciones,
+        estadoCerrado,
+        setEstadoCerrado,
+        esSupervisor,
+        asistentes,
+        filtroUsuarioId,
+        setFiltroUsuarioId,
+      }),
+    [
+    asistentes,
+    clientes,
+    esSupervisor,
+    estadoCerrado,
+    estadoOpciones,
+    fechaDesde,
+    fechaHasta,
+    filtroClienteId,
+    filtroUsuarioId,
+    t,
+  ])
 
   useEffect(() => {
     void fetchDuracionTramo().then((result) => {
@@ -245,7 +305,8 @@ export function CargaDiariaPage() {
 
   useEffect(() => {
     void load()
-  }, [load])
+    // eslint-disable-next-line react-hooks/exhaustive-deps -- carga inicial con filtros por defecto
+  }, [])
 
   async function loadUniverso(clienteId: number | null) {
     const query = clienteId ? `?clienteId=${clienteId}` : ''
@@ -411,84 +472,13 @@ export function CargaDiariaPage() {
     >
     <div data-testid="partesCargaPage">
 
-      <div
+      <ProcessFiltersBar
         data-testid="partesCargaFiltros"
-        style={{ display: 'flex', flexWrap: 'wrap', gap: 12, marginBottom: 12, alignItems: 'end' }}
-      >
-        <div>
-          <label>{t('partes.common.desde')}</label>
-          <DateBox
-            value={fechaDesde}
-            type="date"
-            displayFormat={dateFormat}
-            dateSerializationFormat={dateSerializationFormat}
-            onValueChanged={(e) => {
-              const next = isoDateFromDateBox(e)
-              if (next !== null) {
-                setFechaDesde(next)
-              }
-            }}
-          />
-        </div>
-        <div>
-          <label>{t('partes.common.hasta')}</label>
-          <DateBox
-            value={fechaHasta}
-            type="date"
-            displayFormat={dateFormat}
-            dateSerializationFormat={dateSerializationFormat}
-            onValueChanged={(e) => {
-              const next = isoDateFromDateBox(e)
-              if (next !== null) {
-                setFechaHasta(next)
-              }
-            }}
-          />
-        </div>
-        <div style={{ minWidth: 200 }}>
-          <label>{t('partes.informe.filtro.cliente')}</label>
-          <SelectBox
-            dataSource={clientes}
-            value={filtroClienteId}
-            valueExpr="id"
-            displayExpr={(item) => (item ? `${item.code} — ${item.nombre}` : '')}
-            showClearButton
-            searchEnabled
-            onValueChanged={(e) => setFiltroClienteId((e.value as number | null) ?? null)}
-          />
-        </div>
-        {esSupervisor ? (
-          <div style={{ minWidth: 200 }}>
-            <label>{t('partes.informe.filtro.asistente')}</label>
-            <SelectBox
-              dataSource={asistentes}
-              value={filtroUsuarioId}
-              valueExpr="id"
-              displayExpr={(item) => (item ? `${item.code} — ${item.nombre}` : '')}
-              showClearButton
-              searchEnabled
-              onValueChanged={(e) => setFiltroUsuarioId((e.value as number | null) ?? null)}
-            />
-          </div>
-        ) : null}
-        <div style={{ minWidth: 160 }}>
-          <label>{t('partes.informe.filtro.estadoCerrado')}</label>
-          <SelectBox
-            dataSource={estadoOpciones}
-            value={estadoCerrado}
-            valueExpr="id"
-            displayExpr="text"
-            onValueChanged={(e) =>
-              setEstadoCerrado((e.value as 'todas' | 'abiertas' | 'cerradas') ?? 'todas')
-            }
-          />
-        </div>
-        <Button
-          text={t('partes.common.buscar')}
-          onClick={() => void load()}
-          elementAttr={{ 'data-testid': 'partesCargaSearch' }}
-        />
-      </div>
+        searchTestId="partesCargaSearch"
+        searchHint={t('partes.common.buscar')}
+        fields={cargaFiltroFields}
+        onSearch={applyFilters}
+      />
 
       {!isNativeApp() && session?.partes?.tipoFuncional !== 'cliente' ? (
         <ExcelImportToolbar
@@ -517,7 +507,7 @@ export function CargaDiariaPage() {
           dataSource={rows}
           keyExpr="id"
           loading={loading}
-          onRefresh={() => void load()}
+          onRefresh={onGridRefresh}
           proceso="partes.carga.diaria"
           gridId="cargaDiaria"
           accessToken={getAuthToken()}

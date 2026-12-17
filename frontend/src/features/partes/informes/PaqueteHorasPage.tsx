@@ -12,7 +12,10 @@ import {
   getEmissionProcess,
   isNativeApp,
   ProcessDataGrid,
+  ProcessFiltersBar,
   ProcessPageLayout,
+  useProcessGridFilters,
+  type ProcessFilterFieldDescriptor,
 } from '@paqsuite/react-core'
 import { getAuthSession, getAuthToken } from '../../auth/authSessionStore'
 import { usePartesAuthPlatformHeaders } from '../../auth/usePartesAuthPlatformHeaders'
@@ -306,6 +309,111 @@ export function PaqueteHorasPage() {
     [emitDisabled, openEmitDialog, showEmit, t],
   )
 
+  const refreshPaquete = useCallback(() => {
+    void load()
+  }, [load])
+
+  const { applyFilters, onGridRefresh } = useProcessGridFilters({
+    refreshGrid: refreshPaquete,
+  })
+
+  const paqueteFiltroFields = useMemo((): ProcessFilterFieldDescriptor[] => {
+    const fields: ProcessFilterFieldDescriptor[] = [
+      {
+        kind: 'custom',
+        id: 'partesPaqueteFechaDesde',
+        label: t('partes.common.desde'),
+        render: () => (
+          <DateBox
+            value={fechaDesde}
+            type="date"
+            displayFormat={dateFormat}
+            dateSerializationFormat={dateSerializationFormat}
+            stylingMode="outlined"
+            elementAttr={{ 'data-testid': 'partesPaqueteFechaDesde' }}
+            onValueChanged={(e) => {
+              const next = isoDateFromDateBox(e)
+              if (next !== null) {
+                setFechaDesde(next)
+              }
+            }}
+          />
+        ),
+      },
+      {
+        kind: 'custom',
+        id: 'partesPaqueteFechaHasta',
+        label: t('partes.common.hasta'),
+        render: () => (
+          <DateBox
+            value={fechaHasta}
+            type="date"
+            displayFormat={dateFormat}
+            dateSerializationFormat={dateSerializationFormat}
+            stylingMode="outlined"
+            elementAttr={{ 'data-testid': 'partesPaqueteFechaHasta' }}
+            onValueChanged={(e) => {
+              const next = isoDateFromDateBox(e)
+              if (next !== null) {
+                setFechaHasta(next)
+              }
+            }}
+          />
+        ),
+      },
+    ]
+    if (!esCliente) {
+      fields.push({
+        kind: 'select',
+        id: 'partesPaqueteCliente',
+        label: t('partes.informe.filtro.cliente'),
+        value: clienteId,
+        dataSource: clientes,
+        valueExpr: 'id',
+        displayExpr: (item) => {
+          if (!item || typeof item !== 'object') {
+            return ''
+          }
+          const row = item as Record<string, unknown>
+          return `${String(row.code ?? '')} — ${String(row.nombre ?? '')}`
+        },
+        onValueChanged: (value) => setClienteId((value as number | null) ?? null),
+        minWidth: 280,
+      })
+    }
+    fields.push({
+      kind: 'select',
+      id: 'partesPaqueteTipoCliente',
+      label: t('partes.informe.filtro.tipoCliente'),
+      value: tipoClienteId,
+      dataSource: tiposCliente,
+      valueExpr: 'id',
+      displayExpr: (item) => {
+        if (!item || typeof item !== 'object') {
+          return ''
+        }
+        const row = item as Record<string, unknown>
+        return `${String(row.code ?? '')} — ${String(row.descripcion ?? '')}`
+      },
+      disabled: tiposClienteLoading,
+      noDataText: tiposClienteLoading ? t('catalog.loading') : undefined,
+      onValueChanged: (value) => setTipoClienteId((value as number | null) ?? null),
+      minWidth: 240,
+    })
+    return fields
+  }, [
+    clienteId,
+    clientes,
+    dateFormat,
+    esCliente,
+    fechaDesde,
+    fechaHasta,
+    t,
+    tipoClienteId,
+    tiposCliente,
+    tiposClienteLoading,
+  ])
+
   const renderPaqueteGridView = useCallback(
     (toolbarLeading: ReactNode) => (
       <div data-testid="partesPaqueteHorasGrid">
@@ -315,7 +423,7 @@ export function PaqueteHorasPage() {
           keyExpr="id"
           showBorders
           loading={loading}
-          onRefresh={() => void load()}
+          onRefresh={onGridRefresh}
           onCellPrepared={onPaqueteHorasCellPrepared}
           proceso="partes.informes.paqueteHoras"
           gridId="paqueteHorasDetalle"
@@ -383,8 +491,8 @@ export function PaqueteHorasPage() {
       fechaHasta,
       gridResetKey,
       i18n.language,
-      load,
       loading,
+      onGridRefresh,
       onPaqueteHorasSelectionChanged,
       platform,
       rows,
@@ -516,76 +624,14 @@ export function PaqueteHorasPage() {
   return (
     <ProcessPageLayout {...processChrome}>
     <div data-testid="partesPaqueteHorasPage" style={{ padding: 16 }}>
-      <div style={{ display: 'flex', gap: 12, marginBottom: 12, alignItems: 'end', flexWrap: 'wrap' }}>
-        <DateBox
-          value={fechaDesde}
-          type="date"
-          displayFormat={dateFormat}
-          dateSerializationFormat={dateSerializationFormat}
-          elementAttr={{ 'data-testid': 'partesPaqueteFechaDesde' }}
-          onValueChanged={(e) => {
-            const next = isoDateFromDateBox(e)
-            if (next !== null) {
-              setFechaDesde(next)
-            }
-          }}
-        />
-        <DateBox
-          value={fechaHasta}
-          type="date"
-          displayFormat={dateFormat}
-          dateSerializationFormat={dateSerializationFormat}
-          elementAttr={{ 'data-testid': 'partesPaqueteFechaHasta' }}
-          onValueChanged={(e) => {
-            const next = isoDateFromDateBox(e)
-            if (next !== null) {
-              setFechaHasta(next)
-            }
-          }}
-        />
-        {!esCliente ? (
-          <SelectBox
-            dataSource={clientes}
-            value={clienteId}
-            displayExpr={(item: Record<string, unknown> | null) =>
-              item ? `${String(item.code ?? '')} — ${String(item.nombre ?? '')}` : ''
-            }
-            valueExpr="id"
-            searchEnabled
-            showClearButton
-            placeholder={t('partes.informe.filtro.cliente')}
-            width={280}
-            onValueChanged={(e) => {
-              setClienteId((e.value as number | null) ?? null)
-            }}
-            elementAttr={{ 'data-testid': 'partesPaqueteCliente' }}
-          />
-        ) : null}
-        <SelectBox
-          dataSource={tiposCliente}
-          value={tipoClienteId}
-          displayExpr={(item: Record<string, unknown> | null) =>
-            item ? `${String(item.code ?? '')} — ${String(item.descripcion ?? '')}` : ''
-          }
-          valueExpr="id"
-          searchEnabled
-          showClearButton
-          placeholder={
-            tiposClienteLoading ? t('catalog.loading') : t('partes.informe.filtro.tipoCliente')
-          }
-          noDataText={tiposClienteLoading ? t('catalog.loading') : undefined}
-          disabled={tiposClienteLoading}
-          width={240}
-          onValueChanged={(e) => {
-            setTipoClienteId((e.value as number | null) ?? null)
-          }}
-          elementAttr={{ 'data-testid': 'partesPaqueteTipoCliente' }}
-        />
-        <Button
-          text={t('partes.common.buscar')}
-          onClick={() => void load()}
-          disabled={loading || (!esCliente && clienteId == null)}
-          elementAttr={{ 'data-testid': 'partesPaqueteBuscar' }}
+      <div style={{ marginBottom: 12 }}>
+        <ProcessFiltersBar
+          data-testid="partesPaqueteFiltros"
+          searchTestId="partesPaqueteBuscar"
+          searchHint={t('partes.common.buscar')}
+          searchDisabled={loading || (!esCliente && clienteId == null)}
+          fields={paqueteFiltroFields}
+          onSearch={applyFilters}
         />
       </div>
       <div style={{ marginBottom: 12 }}>

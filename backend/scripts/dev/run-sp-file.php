@@ -25,9 +25,18 @@ if ($sql === false) {
     exit(1);
 }
 
-$sql = preg_replace('/^\s*GO\s*$/mi', '', $sql);
-$sql = trim($sql);
+$normalized = preg_replace("/\r\n|\r/", "\n", $sql);
+$batches = preg_split('/^\s*GO\s*$/mi', $normalized) ?: [];
+$batches = array_values(array_filter(array_map('trim', $batches), static fn (string $batch) => $batch !== ''));
 
-Illuminate\Support\Facades\DB::connection()->unprepared($sql);
+if ($batches === []) {
+    fwrite(STDERR, "Empty SQL file: {$relative}\n");
+    exit(1);
+}
 
-echo "SP deployed: {$relative}\n";
+$connection = Illuminate\Support\Facades\DB::connection();
+foreach ($batches as $index => $batch) {
+    $connection->unprepared($batch);
+}
+
+echo 'SP deployed: '.$relative.' ('.count($batches)." batch/es)\n";

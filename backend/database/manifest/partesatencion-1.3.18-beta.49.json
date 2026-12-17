@@ -388,7 +388,7 @@
             "kind": "sql",
             "target": "dictionary",
             "path": "database/sp/pq_sp_admin_menu_list_enabled.sql",
-            "checksum": "71399df3cab3fdf573da5da120676f89e1070ea4c3786701e4c03442ce13660f",
+            "checksum": "a83beebe7e07dea7a237f602b0e70bc57a00a20157cb8a98efa32e46a7e22883",
             "dependsOn": []
         },
         {

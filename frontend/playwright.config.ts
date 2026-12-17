@@ -45,6 +45,7 @@ export default defineConfig({
           timeout: 180_000,
           env: {
             ...process.env,
+            PAQ_REPO_LAB: process.env.PAQ_REPO_LAB ?? '1',
             VITE_API_PROXY_TARGET: process.env.VITE_API_PROXY_TARGET ?? 'http://127.0.0.1:8010',
             VITE_DX_REPORTING_HOST: process.env.VITE_DX_REPORTING_HOST ?? 'http://127.0.0.1:5055',
             VITE_TENANT_DEFAULT_CLIENT:

@@ -5,6 +5,8 @@ import {
   normalizeLocale,
   registerEmpresasAdminI18nResources,
   registerGridI18nResources,
+  registerMenuSidebarBrandI18nResources,
+  registerProcessFiltersI18nResources,
   registerPermisosAdminI18nResources,
   registerSecurityRolesI18nResources,
   registerUsuariosAdminI18nResources,
@@ -40,6 +42,8 @@ void i18n.use(initReactI18next).init({
 })
 
 registerGridI18nResources(i18n, 'common')
+registerMenuSidebarBrandI18nResources(i18n, 'common')
+registerProcessFiltersI18nResources(i18n, 'common')
 registerEmpresasAdminI18nResources(i18n, 'common')
 registerSecurityRolesI18nResources(i18n, 'common')
 registerUsuariosAdminI18nResources(i18n, 'common')

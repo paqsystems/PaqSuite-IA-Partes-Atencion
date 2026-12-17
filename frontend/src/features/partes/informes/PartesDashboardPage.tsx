@@ -9,7 +9,11 @@ import {
   DashboardContainer,
   isNativeApp,
   ProcessDataGrid,
+  ProcessFilterMeta,
+  ProcessFiltersBar,
   ProcessPageLayout,
+  useProcessGridFilters,
+  type ProcessFilterFieldDescriptor,
 } from '@paqsuite/react-core'
 import { getAuthToken } from '../../auth/authSessionStore'
 import { usePartesProcessPageChrome } from '../../auth/usePartesProcessPageChrome'
@@ -47,6 +51,9 @@ export function PartesDashboardPage() {
   const [loading, setLoading] = useState(true)
   const seqRef = useRef(0)
 
+  const mesRef = useRef(mes)
+  mesRef.current = mes
+
   const load = useCallback(async (showOverlay = true) => {
     const seq = ++seqRef.current
     if (showOverlay) {
@@ -54,7 +61,7 @@ export function PartesDashboardPage() {
     }
     setError(null)
     try {
-      const result = await fetchDashboard({ mes })
+      const result = await fetchDashboard({ mes: mesRef.current })
       if (seq !== seqRef.current) {
         return
       }
@@ -72,7 +79,41 @@ export function PartesDashboardPage() {
         setLoading(false)
       }
     }
-  }, [mes])
+  }, [])
+
+  const refreshDashboardGrid = useCallback(() => {
+    void load()
+  }, [load])
+
+  const { applyFilters, onGridRefresh } = useProcessGridFilters({
+    refreshGrid: refreshDashboardGrid,
+  })
+
+  const dashboardFiltroFields = useMemo((): ProcessFilterFieldDescriptor[] => {
+    return [
+      {
+        kind: 'custom',
+        id: 'dashboardMes',
+        label: t('dashboard.periodo'),
+        minWidth: 200,
+        render: () => (
+          <DateBox
+            value={mes}
+            type="date"
+            stylingMode="outlined"
+            displayFormat="yyyy-MM"
+            calendarOptions={{ zoomLevel: 'year', maxZoomLevel: 'year', minZoomLevel: 'century' }}
+            inputAttr={{ 'data-testid': 'partesDashboardMesFilter' }}
+            onValueChanged={(e) => {
+              if (e.value) {
+                setMes(currentMonthValue(new Date(e.value as Date)))
+              }
+            }}
+          />
+        ),
+      },
+    ]
+  }, [mes, t])
 
   useEffect(() => {
     void fetchDashboardParametros().then((result) => {
@@ -84,7 +125,8 @@ export function PartesDashboardPage() {
 
   useEffect(() => {
     void load()
-  }, [load])
+    // eslint-disable-next-line react-hooks/exhaustive-deps -- carga inicial
+  }, [])
 
   useEffect(() => {
     if (native || refreshSeg <= 0) {
@@ -186,33 +228,30 @@ export function PartesDashboardPage() {
   }
 
   return (
-    <ProcessPageLayout
-      {...processChrome}
-      toolbar={
-        <>
-          <DateBox
-            value={mes}
-            type="date"
-            displayFormat="yyyy-MM"
-            calendarOptions={{ zoomLevel: 'year', maxZoomLevel: 'year', minZoomLevel: 'century' }}
-            onValueChanged={(e) => {
-              if (e.value) {
-                setMes(currentMonthValue(new Date(e.value as Date)))
-              }
-            }}
-          />
-          <Button
-            text={t('dashboard.refresh')}
-            onClick={() => void load()}
-            elementAttr={{ 'data-testid': 'partesDashboardRefresh' }}
-          />
-          <Link to="/partes/informes/paquete-horas" data-testid="partesDashboardLinkPaquete">
-            {t('dashboard.linkPaqueteHoras')}
-          </Link>
-        </>
-      }
-    >
+    <ProcessPageLayout {...processChrome}>
     <div className="partes-dashboard pqProcessPage" data-testid="partesDashboardRoot">
+      <div style={{ marginBottom: 12 }}>
+        <ProcessFiltersBar
+          data-testid="partesDashboardFiltros"
+          searchTestId="partesDashboardSearch"
+          searchHint={t('dashboard.refresh')}
+          searchDisabled={loading}
+          fields={dashboardFiltroFields}
+          onSearch={applyFilters}
+          afterCard={
+            <ProcessFilterMeta>
+              <Link to="/partes/informes/paquete-horas" data-testid="partesDashboardLinkPaquete">
+                {t('dashboard.linkPaqueteHoras')}
+              </Link>
+              {refreshSeg > 0 ? (
+                <span>
+                  {t('dashboard.autoRefresh', { seconds: refreshSeg })}
+                </span>
+              ) : null}
+            </ProcessFilterMeta>
+          }
+        />
+      </div>
       {error ? (
         <div role="alert" className="error">
           {error}
@@ -227,7 +266,6 @@ export function PartesDashboardPage() {
         <>
           <p className="partes-dashboard__meta">
             {t('dashboard.periodo')}: {range.fechaDesde} → {range.fechaHasta}
-            {refreshSeg > 0 ? ` · ${t('dashboard.autoRefresh', { seconds: refreshSeg })}` : ''}
           </p>
 
           <div className="ps-kpis">
@@ -264,7 +302,7 @@ export function PartesDashboardPage() {
         keyExpr="codigo"
         showBorders
         loading={gridRefreshing}
-        onRefresh={() => void load()}
+        onRefresh={onGridRefresh}
         proceso="partes.dashboard"
         gridId="dashboardTop"
         accessToken={getAuthToken()}

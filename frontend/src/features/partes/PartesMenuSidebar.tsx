@@ -9,6 +9,21 @@ import {
 } from '@paqsuite/react-core'
 import { getAuthSession, getAuthToken } from '../auth/authSessionStore'
 import { partesMobilePolicy } from './mobile/partesMobilePolicy'
+import { PARTES_MENU_ICON_BY_KEY } from './partesMenuIconCatalog'
+
+function enrichPartesMenuIcons(nodes: MenuNode[]): MenuNode[] {
+  return nodes.map((node) => {
+    const iconName =
+      node.iconName ??
+      (node.menuKey ? PARTES_MENU_ICON_BY_KEY[node.menuKey] : undefined) ??
+      null
+    return {
+      ...node,
+      iconName,
+      children: enrichPartesMenuIcons(node.children ?? []),
+    }
+  })
+}
 
 /** Exportado para tests unitarios. */
 export function filterMenuForCliente(nodes: MenuNode[]): MenuNode[] {
@@ -93,7 +108,7 @@ export function transformPartesMenuItems(
   if (input.native) {
     next = partesMobilePolicy.filterItems(next)
   }
-  return next
+  return enrichPartesMenuIcons(next)
 }
 
 /** Menú shell GEN-07 + filtros AC cliente / supervisor / mobile. */

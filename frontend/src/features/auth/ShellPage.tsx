@@ -4,10 +4,13 @@ import {
   EmpresaSelectorPage,
   LanguageSelector,
   MenuAuthProvider,
+  menuSidebarLabelsFromT,
   ShellLayout,
+  ShellBrand,
   ShellHeaderCrumb,
   ShellEmpresaChip,
   ShellHeaderToolbarButton,
+  NotificationsBell,
   formatUserMenuAppearanceCaption,
   resolveShellHeaderCrumb,
   UserAvatarMenu,
@@ -23,7 +26,6 @@ import {
   type MenuNode,
   type PaqSuiteEnvelope,
 } from '@paqsuite/react-core'
-import Button from 'devextreme-react/button'
 import { useTranslation } from 'react-i18next'
 import { Outlet, useLocation, useNavigate } from 'react-router-dom'
 import { applyGuestLocale } from '../../i18n/i18n'
@@ -48,7 +50,6 @@ import {
 import { productI18nCatalogs } from './productI18n'
 import {
   createAppTranslator,
-  menuSidebarLabelsFromT,
   type AppTranslateFn,
   type ShellOutletContext,
 } from './shellI18n'
@@ -135,11 +136,11 @@ export function AuthenticatedShell() {
     session?.installationName?.trim() ||
     session?.empresas[0]?.nombreEmpresa?.trim() ||
     '—'
+  const shellProductTitle = appT('product.title', 'Partes de Atención')
   const menuSidebarLabels = useMemo(
     () => menuSidebarLabelsFromT(appT, { menuDisplayMode }),
     [appT, menuDisplayMode],
   )
-  const shellBrandTitle = appT('menu.brandTitle', 'PaqSuite')
   const menuTranslate = useCallback((key: string) => appT(key), [appT])
   const shellOutletContext = useMemo(
     (): ShellOutletContext => ({ locale, t: appT }),
@@ -203,6 +204,18 @@ export function AuthenticatedShell() {
 
   const showChangeEmpresa =
     session?.tenancy === 'multi' && (session?.empresas?.length ?? 0) > 1
+
+  const accessToken = session?.token ?? null
+
+  const avatarUserRole = useMemo(() => {
+    if (session?.partes?.tipoFuncional === 'asistente') {
+      return t('partes.profile.tipo.asistente')
+    }
+    if (session?.partes?.tipoFuncional === 'cliente') {
+      return t('partes.profile.tipo.cliente')
+    }
+    return t('shell.userRole.admin')
+  }, [session?.partes?.tipoFuncional, t])
 
   useEffect(() => {
     syncDevExtremeLocale(locale)
@@ -288,7 +301,9 @@ export function AuthenticatedShell() {
   return (
     <MenuAuthProvider value={menuAuthValue}>
       <ShellLayout
-        brand={<strong>{shellBrandTitle}</strong>}
+        brand={
+          <ShellBrand productTitle={shellProductTitle} cliente={tenantCode || '—'} />
+        }
         navigationCrumb={
           shellHeaderCrumb ? (
             <ShellHeaderCrumb>{shellHeaderCrumb}</ShellHeaderCrumb>
@@ -296,15 +311,31 @@ export function AuthenticatedShell() {
         }
         headerToolbarSlot={
           isNativeApp() ? null : (
-            <ShellHeaderToolbarButton
-              icon="favorites"
-              testId="shellHeaderAssistant"
-              hint={t('avatar.chat')}
-              onClick={() => navigate('/chat-assistant')}
-            />
+            <>
+              <ShellHeaderToolbarButton
+                icon="favorites"
+                testId="shellHeaderAssistant"
+                hint={t('avatar.chat')}
+                onClick={() => navigate('/chat-assistant')}
+              />
+              <NotificationsBell
+                platform={platform}
+                accessToken={accessToken}
+                t={(key) => t(key)}
+                onOpenLink={(url) => {
+                  if (url.startsWith('http')) {
+                    window.open(url, '_blank', 'noopener,noreferrer')
+                    return
+                  }
+                  navigate(url)
+                }}
+              />
+            </>
           )
         }
-        empresaSlot={<ShellEmpresaChip label={installationLabel} />}
+        empresaSlot={
+          <ShellEmpresaChip icon="home" label={installationLabel} />
+        }
         sidebarVisible={menuPresentation.sidebarVisible}
         onToggleSidebarVisible={menuPresentation.toggleSidebarVisible}
         languageSlot={
@@ -318,47 +349,42 @@ export function AuthenticatedShell() {
           </div>
         }
         avatarSlot={
-          <div style={{ display: 'flex', alignItems: 'center', gap: 8 }}>
-            <Button
-              text={t('shell.profile')}
-              stylingMode="text"
-              elementAttr={{ 'data-testid': 'partesProfileOpen' }}
-              onClick={() => setProfileVisible(true)}
-            />
-            <UserAvatarMenu
-              userName={session?.user.usuario ?? '—'}
-              locale={locale}
-              appearanceCaption={formatUserMenuAppearanceCaption(
-                locale,
-                committedThemeKey ?? session?.theme,
-              )}
-              isNativeApp={isNativeApp()}
-              showPreferences
-              showChat
-              showHelp={false}
-              showOpenInNewTab={!isNativeApp()}
-              showChangeEmpresa={showChangeEmpresa}
-              openInNewTab={openInNewTab}
-              onOpenInNewTabChange={(value) => void handleOpenInNewTabChange(value)}
-              onPreferences={() => setLlmPreferencesVisible(true)}
-              onChat={() => navigate('/chat-assistant')}
-              onChangePassword={() => navigate('/change-password')}
-              onLogout={() => {
-                void logoutAndRedirect()
-              }}
-              onChangeEmpresa={
-                showChangeEmpresa ? () => navigate('/select-empresa') : undefined
-              }
-              labels={{
-                changePassword: t('avatar.changePassword'),
-                changeEmpresa: t('avatar.changeEmpresa'),
-                logout: t('avatar.logout'),
-                openInNewTab: t('avatar.openInNewTab'),
-                preferences: t('avatar.preferences'),
-                chat: t('avatar.chat'),
-              }}
-            />
-          </div>
+          <UserAvatarMenu
+            userName={session?.user.usuario ?? '—'}
+            userRole={avatarUserRole}
+            locale={locale}
+            appearanceCaption={formatUserMenuAppearanceCaption(
+              locale,
+              committedThemeKey ?? session?.theme,
+            )}
+            isNativeApp={isNativeApp()}
+            showPreferences
+            showChat
+            showHelp={Boolean(session?.partes)}
+            showOpenInNewTab={!isNativeApp()}
+            showChangeEmpresa={showChangeEmpresa}
+            openInNewTab={openInNewTab}
+            onOpenInNewTabChange={(value) => void handleOpenInNewTabChange(value)}
+            onPreferences={() => setLlmPreferencesVisible(true)}
+            onChat={() => navigate('/chat-assistant')}
+            onHelp={() => setProfileVisible(true)}
+            onChangePassword={() => navigate('/change-password')}
+            onLogout={() => {
+              void logoutAndRedirect()
+            }}
+            onChangeEmpresa={
+              showChangeEmpresa ? () => navigate('/select-empresa') : undefined
+            }
+            labels={{
+              changePassword: t('avatar.changePassword'),
+              changeEmpresa: t('avatar.changeEmpresa'),
+              logout: t('avatar.logout'),
+              openInNewTab: t('avatar.openInNewTab'),
+              preferences: t('avatar.preferences'),
+              chat: t('avatar.chat'),
+              help: t('shell.profile'),
+            }}
+          />
         }
         menuSlot={
           isNativeApp() ? (

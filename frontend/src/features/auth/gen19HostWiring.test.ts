@@ -57,9 +57,10 @@ describe('GEN-19 host wiring PA-09 / PA-10', () => {
     expect(source).toContain('navigationCrumb')
   })
 
-  it('ShellPage: marca GEN-101 alineada a piloto PW (PaqSuite + chip IA)', () => {
+  it('ShellPage: marca GEN-101 (product.title + ShellBrand + chip PaqSuite)', () => {
     const source = readFileSync(join(dir, 'ShellPage.tsx'), 'utf8')
-    expect(source).toContain('menu.brandTitle')
+    expect(source).toContain('ShellBrand')
+    expect(source).toContain('product.title')
     expect(source).toContain('menuSidebarLabelsFromT')
     expect(source).toContain('formatUserMenuAppearanceCaption')
     expect(source).toContain('findProcessRouteByMenuKey')

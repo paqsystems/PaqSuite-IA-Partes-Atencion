@@ -11,8 +11,6 @@ import {
 const es: Record<string, string> = {
   'product.title': 'Partes de Atención',
   'product.tagline': 'Gestión de partes y seguimiento operativo.',
-  'menu.brandTitle': 'PaqSuite',
-  'menu.brandTag': 'IA',
   'menu.inicio': 'Inicio',
   'menu.partes_dashboard': 'Dashboard',
   'menu.archivos': 'Archivos',
@@ -46,8 +44,6 @@ const es: Record<string, string> = {
 const en: Record<string, string> = {
   'product.title': 'Service Parts',
   'product.tagline': 'Work order tracking and operational follow-up.',
-  'menu.brandTitle': 'PaqSuite',
-  'menu.brandTag': 'IA',
   'menu.inicio': 'Home',
   'menu.partes_dashboard': 'Dashboard',
   'menu.archivos': 'Files',
@@ -81,8 +77,6 @@ const en: Record<string, string> = {
 const pt: Record<string, string> = {
   'product.title': 'Partes de Atendimento',
   'product.tagline': 'Gestão de partes e acompanhamento operacional.',
-  'menu.brandTitle': 'PaqSuite',
-  'menu.brandTag': 'IA',
   'menu.inicio': 'Início',
   'menu.partes_dashboard': 'Dashboard',
   'menu.archivos': 'Arquivos',
@@ -116,8 +110,6 @@ const pt: Record<string, string> = {
 const fr: Record<string, string> = {
   'product.title': 'Fiches d’intervention',
   'product.tagline': 'Suivi des interventions et de l’activité opérationnelle.',
-  'menu.brandTitle': 'PaqSuite',
-  'menu.brandTag': 'IA',
   'menu.inicio': 'Accueil',
   'menu.partes_dashboard': 'Tableau de bord',
   'menu.archivos': 'Fichiers',
@@ -151,8 +143,6 @@ const fr: Record<string, string> = {
 const it: Record<string, string> = {
   'product.title': 'Rapporti di intervento',
   'product.tagline': 'Gestione interventi e monitoraggio operativo.',
-  'menu.brandTitle': 'PaqSuite',
-  'menu.brandTag': 'IA',
   'menu.inicio': 'Home',
   'menu.partes_dashboard': 'Dashboard',
   'menu.archivos': 'Archivi',
