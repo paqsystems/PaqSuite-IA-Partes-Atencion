@@ -41,6 +41,8 @@ final class SpMenuQueryRepository implements MenuQueryRepository
             $procedimiento = $mapped['procedimiento'] ?? null;
             $processType = $mapped['processType'] ?? null;
             $iconName = $mapped['iconName'] ?? null;
+            $descriptionKey = $mapped['descriptionKey'] ?? null;
+            $descriptionText = $mapped['descriptionText'] ?? null;
 
             $items[] = [
                 'id' => (int) ($mapped['id'] ?? 0),
@@ -53,6 +55,8 @@ final class SpMenuQueryRepository implements MenuQueryRepository
                 'procedimiento' => $procedimiento === null || $procedimiento === '' ? null : (string) $procedimiento,
                 'processType' => $processType === null || trim((string) $processType) === '' ? null : (string) $processType,
                 'iconName' => $iconName === null || $iconName === '' ? null : (string) $iconName,
+                'descriptionKey' => $descriptionKey === null || $descriptionKey === '' ? null : (string) $descriptionKey,
+                'descriptionText' => $descriptionText === null || $descriptionText === '' ? null : (string) $descriptionText,
             ];
         }
 

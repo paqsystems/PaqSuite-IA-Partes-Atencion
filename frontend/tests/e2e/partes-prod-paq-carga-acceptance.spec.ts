@@ -47,31 +47,27 @@ async function runSteps1To4(page: import('@playwright/test').Page) {
 test.describe('Aceptación PAQ prod — carga diaria MB (datos globales SQL)', () => {
   test.skip(!isProdPaq, 'PW_BASE_URL + PW_E2E_PROD=1 + PW_TENANT=PAQ')
 
-  test('pasos 1–4 (cabecera MB)', async ({ page }) => {
-    test.setTimeout(240_000)
+  test('6 pasos en una sesión (1–4, plantilla, 1–4 de nuevo)', async ({ page }) => {
+    test.setTimeout(420_000)
     await openProdPaqCargaDiaria(page)
-    await runSteps1To4(page)
-  })
 
-  test('paso 5 — cambio plantilla MABy ↔ Pablo y recuenta global', async ({ page }) => {
-    test.setTimeout(240_000)
-    await openProdPaqCargaDiaria(page)
-    await clearGridColumnFilters(page).catch(() => undefined)
-    await applyHeaderFiltersMb(page)
-    await clickBuscarWaitList(page)
-    const layoutBefore = await getActiveLayoutName(page)
-    const target = /maby/i.test(layoutBefore) ? 'Pablo' : 'MABy'
-    await switchLayout(page, target)
-    await clearGridColumnFilters(page).catch(() => undefined)
-    await applyHeaderFiltersMb(page)
-    await clickBuscarWaitList(page)
-    await assertGlobalCounts(page)
-  })
+    await test.step('Pasos 1–4 (cabecera MB)', async () => {
+      await runSteps1To4(page)
+    })
 
-  test('paso 6 — sin filtro columna fecha, reiterar 1–4', async ({ page }) => {
-    test.setTimeout(240_000)
-    await openProdPaqCargaDiaria(page)
-    await clearGridColumnFilters(page).catch(() => undefined)
-    await runSteps1To4(page)
+    await test.step('Paso 5 — cambio plantilla MABy ↔ Pablo', async () => {
+      const layoutBefore = await getActiveLayoutName(page)
+      const target = /maby/i.test(layoutBefore) ? 'Pablo' : 'MABy'
+      await switchLayout(page, target)
+      await clearGridColumnFilters(page).catch(() => undefined)
+      await applyHeaderFiltersMb(page)
+      await clickBuscarWaitList(page)
+      await assertGlobalCounts(page)
+    })
+
+    await test.step('Paso 6 — sin filtro columna fecha, repetir 1–4', async () => {
+      await clearGridColumnFilters(page).catch(() => undefined)
+      await runSteps1To4(page)
+    })
   })
 })

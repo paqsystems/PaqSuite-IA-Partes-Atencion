@@ -13,6 +13,8 @@ function stubNode(
     order: partial.id,
     iconName: null,
     processType: null,
+    descriptionKey: null,
+    descriptionText: null,
     permissions: null,
     children: [],
     ...partial,
@@ -83,5 +85,11 @@ describe('localizeMenuTree (Partes productI18n)', () => {
     expect(tree[0].text).toBe('Paramètres')
     expect(tree[0].children[0].text).toBe('Support technique')
     expect(tree[0].children[0].children[1].text).toBe('Tâches planifiées')
+  })
+
+  it('subtítulo desde menu.desc en francés', () => {
+    const t = createAppTranslator('fr', productI18nCatalogs.fr)
+    const key = 'menu.desc.partes_asistentes'
+    expect(t(key)).toContain('saisissent')
   })
 })

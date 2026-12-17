@@ -10,7 +10,7 @@ import {
 } from './authSessionStore'
 import { resolvePlatformCliente } from './platformContext'
 import { startIdleSession, stopIdleSession } from './idleSessionService'
-import { applyPartesAppearance } from '../../theme/devExtremeThemeSwitcher'
+import { applyPartesAppearance } from '../../theme/applyPartesAppearance'
 import { EMPRESA_THEME_DEFAULT } from '../admin/security/empresaThemeCatalog'
 
 type NavigateFn = (path: string) => void
@@ -80,9 +80,23 @@ async function refreshPartesProfileFromMe(): Promise<void> {
   }
 
   if (result.kind === 'ok') {
-    const partes = result.envelope.resultado.partes as PartesSessionContext | undefined
+    const resultado = result.envelope.resultado as Record<string, unknown>
+    const partes = resultado.partes as PartesSessionContext | undefined
+    const patch: Parameters<typeof patchAuthSession>[0] = {}
     if (partes) {
-      patchAuthSession({ partes })
+      patch.partes = partes
+    }
+    if (typeof resultado.theme === 'string') {
+      patch.theme = resultado.theme
+    }
+    if (typeof resultado.installationName === 'string') {
+      patch.installationName = resultado.installationName
+    }
+    if (Array.isArray(resultado.empresas)) {
+      patch.empresas = resultado.empresas as typeof patch.empresas
+    }
+    if (Object.keys(patch).length > 0) {
+      patchAuthSession(patch)
     }
   }
 }

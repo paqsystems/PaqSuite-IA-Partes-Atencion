@@ -16,6 +16,12 @@ BEGIN
         m.procedimiento,
         m.process_type AS processType,
         m.icon_name AS iconName,
+        CASE WHEN COL_LENGTH('dbo.pq_menus', 'description_key') IS NOT NULL
+            THEN NULLIF(LTRIM(RTRIM(m.description_key)), '')
+            ELSE NULL END AS descriptionKey,
+        CASE WHEN COL_LENGTH('dbo.pq_menus', 'descripcion') IS NOT NULL
+            THEN NULLIF(LTRIM(RTRIM(m.descripcion)), '')
+            ELSE NULL END AS descriptionText,
         CAST(m.enabled AS BIT) AS enabled
     FROM dbo.pq_menus m WITH (NOLOCK)
     WHERE m.activo = 1 AND m.enabled = 1

@@ -7,7 +7,7 @@ export function PermisosAdminPage() {
   const defaultEmpresaId = session?.empresas[0]?.id
 
   return (
-    <div data-testid="adminPermisosPage" style={{ padding: 16 }}>
+    <div data-testid="adminPermisosPage">
       <PermisosAdminPageSdk
         accessToken={getAuthToken()}
         platform={buildAuthPlatformHeaders()}

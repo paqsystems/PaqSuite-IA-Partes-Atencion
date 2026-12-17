@@ -1,6 +1,10 @@
 import { describe, expect, it } from 'vitest'
 import type { MenuNode } from '@paqsuite/react-core'
-import { filterMenuForCliente, filterMenuForNonSupervisor } from './PartesMenuSidebar'
+import {
+  filterMenuForCliente,
+  filterMenuForNonSupervisor,
+  transformPartesMenuItems,
+} from './PartesMenuSidebar'
 
 function stubNode(
   partial: Partial<MenuNode> & Pick<MenuNode, 'id' | 'menuKey' | 'text' | 'nodeType'>,
@@ -17,6 +21,26 @@ function stubNode(
     ...partial,
   }
 }
+
+describe('transformPartesMenuItems iconos', () => {
+  it('completa iconName desde catálogo host si la API no lo envía', () => {
+    const out = transformPartesMenuItems(
+      [
+        stubNode({ id: 30000, text: 'Partes', menuKey: 'partes', nodeType: 'group' }),
+        stubNode({
+          id: 10100,
+          text: 'Dashboard',
+          menuKey: 'partes_dashboard',
+          routeName: '/partes',
+          nodeType: 'process',
+        }),
+      ],
+      { hideMaestros: false, hideMasivo: false, native: false },
+    )
+    expect(out[0].iconName).toBe('paste')
+    expect(out[1].iconName).toBe('trendingup')
+  })
+})
 
 describe('filterMenuForCliente', () => {
   it('oculta procesos /archivos/partes y padres vacíos', () => {

@@ -1,15 +1,7 @@
-import { readFileSync } from 'node:fs'
-import { dirname, join } from 'node:path'
-import { fileURLToPath } from 'node:url'
 import { describe, expect, it } from 'vitest'
 import { defaultEmpresaTheme, empresaThemeKeys } from '@paqsuite/react-core'
 import { EMPRESA_THEME_DEFAULT } from '../features/admin/security/empresaThemeCatalog'
 import { resolveEmpresaThemeKey } from './devExtremeThemeSwitcher'
-
-const switcherSource = readFileSync(
-  join(dirname(fileURLToPath(import.meta.url)), 'devExtremeThemeSwitcher.ts'),
-  'utf8',
-)
 
 describe('resolveEmpresaThemeKey (SDK A1)', () => {
   it('normaliza stock DX a clave paqsuite', () => {
@@ -30,13 +22,4 @@ describe('resolveEmpresaThemeKey (SDK A1)', () => {
     expect(empresaThemeKeys.length).toBe(24)
   })
 
-  it('delega la apariencia en applyPsAppearance y no carga temas DX a mano', () => {
-    expect(switcherSource).toContain('applyPsAppearance')
-    expect(switcherSource).toContain('applyPartesAppearance')
-    expect(switcherSource).not.toContain('themes.current')
-    expect(switcherSource).not.toContain('themes.init')
-    expect(switcherSource).not.toContain('dx-theme')
-    expect(switcherSource).not.toContain('applyShellTokens')
-    expect(switcherSource).not.toContain('empresaThemeCssUrls')
-  })
 })

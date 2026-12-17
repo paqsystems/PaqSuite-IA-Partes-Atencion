@@ -105,7 +105,7 @@ Con base absoluta, el browser hace cross-origin FE→Forge. El `backend/config/c
 
 1. Sin `VITE_API_BASE_URL` en `.env`.
 2. Backend en puerto de `VITE_API_PROXY_TARGET`.
-3. Network: `http://127.0.0.1:3000/api/v1/...`.
+3. Network: `http://127.0.0.1:3102/api/v1/...` (proxy Vite → `VITE_API_PROXY_TARGET`).
 
 ### Deploy
 
