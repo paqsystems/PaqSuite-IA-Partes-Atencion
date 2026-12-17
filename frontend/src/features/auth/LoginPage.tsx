@@ -17,10 +17,8 @@ import { applyGuestLocale } from '../../i18n/i18n'
 import { loginRequest } from './authApi'
 import { resolveAuthMessage } from './authMessages'
 import { saveLoginSession } from './authSessionStore'
-import {
-  applyPartesAppearance,
-  getActiveEmpresaThemeFromSession,
-} from '../../theme/devExtremeThemeSwitcher'
+import { applyPartesAppearance } from '../../theme/applyPartesAppearance'
+import { getActiveEmpresaThemeFromSession } from '../../theme/devExtremeThemeSwitcher'
 import { bootstrapAuthenticatedSession } from './authBootstrap'
 import { searchHasResetToken } from './guestLanding'
 import { resolvePostLoginRoute } from './postLoginRouter'
