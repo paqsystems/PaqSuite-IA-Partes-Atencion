@@ -643,7 +643,13 @@ export function CargaDiariaPage() {
         <Button
           text={t('partes.common.buscar')}
           onClick={() => {
-            void refreshGrid()
+            const active = document.activeElement
+            if (active instanceof HTMLElement) {
+              active.blur()
+            }
+            window.setTimeout(() => {
+              void refreshGrid()
+            }, 0)
           }}
           elementAttr={{ 'data-testid': 'partesCargaSearch' }}
         />
