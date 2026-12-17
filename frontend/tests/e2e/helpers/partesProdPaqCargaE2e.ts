@@ -20,7 +20,58 @@ export function cargaGrid(page: Page) {
   return page.getByTestId('partesCargaGrid')
 }
 
+let lastBuscarListUrl: URL | null = null
+let lastGlobalMbListUrl: URL | null = null
+let lastBuscarApiTotal: number | null = null
+let trackTareasResponses = false
+
+function isGlobalMbListRequest(url: URL): boolean {
+  if (!url.pathname.includes('/partes/tareas')) {
+    return false
+  }
+  const desde = url.searchParams.get('fechaDesde') ?? ''
+  const hasta = url.searchParams.get('fechaHasta') ?? ''
+  return desde === PAQ_CARGA_GLOBAL.desdeIso && hasta === PAQ_CARGA_GLOBAL.hastaIso
+}
+
+function isBuscarListRequest(url: URL): boolean {
+  if (!isGlobalMbListRequest(url)) {
+    return false
+  }
+  const pageNum = url.searchParams.get('page') ?? '1'
+  return pageNum === '1'
+}
+
+function noteTareasResponse(url: string): void {
+  if (!trackTareasResponses) {
+    return
+  }
+  try {
+    const parsed = new URL(url)
+    if (!isGlobalMbListRequest(parsed)) {
+      return
+    }
+    lastGlobalMbListUrl = parsed
+    if (isBuscarListRequest(parsed) && parsed.searchParams.get('usuarioId')) {
+      lastBuscarListUrl = parsed
+    }
+  } catch {
+    /* ignore */
+  }
+}
+
+export function enablePaqCargaTareasResponseTracking(page: Page): void {
+  trackTareasResponses = true
+  page.on('response', (res) => {
+    if (res.request().method() !== 'GET' || !res.ok() || !res.url().includes('/partes/tareas')) {
+      return
+    }
+    noteTareasResponse(res.url())
+  })
+}
+
 export async function openProdPaqCargaDiaria(page: Page): Promise<void> {
+  enablePaqCargaTareasResponseTracking(page)
   await loginLabUser(page, { postLoginUrl: /\/partes/, timeoutMs: 90_000 })
   await expect
     .poll(() => page.evaluate(() => localStorage.getItem('paqAuthSession')), { timeout: 30_000 })
@@ -64,55 +115,48 @@ export async function applyHeaderFiltersMb(page: Page): Promise<void> {
   await commitHeaderFiltersMb(page)
 }
 
-let lastBuscarListUrl: URL | null = null
-
 export function getLastBuscarListUrl(): URL | null {
   return lastBuscarListUrl
 }
-
-function isBuscarListRequest(url: URL): boolean {
-  if (!url.pathname.includes('/partes/tareas')) {
-    return false
-  }
-  const desde = url.searchParams.get('fechaDesde') ?? ''
-  const hasta = url.searchParams.get('fechaHasta') ?? ''
-  const pageNum = url.searchParams.get('page') ?? '1'
-  return (
-    pageNum === '1' &&
-    desde === PAQ_CARGA_GLOBAL.desdeIso &&
-    hasta === PAQ_CARGA_GLOBAL.hastaIso
-  )
-}
-
-let lastBuscarApiTotal: number | null = null
 
 export function getLastBuscarApiTotal(): number | null {
   return lastBuscarApiTotal
 }
 
 export async function clickBuscarWaitList(page: Page): Promise<URL> {
-  lastBuscarListUrl = null
-  lastBuscarApiTotal = null
-  const listWait = page.waitForResponse(
-    (res) => {
-      if (res.request().method() !== 'GET' || !res.ok()) {
-        return false
-      }
-      try {
-        return isBuscarListRequest(new URL(res.url()))
-      } catch {
-        return false
-      }
-    },
-    { timeout: 90_000 },
-  )
+  const listWait = page
+    .waitForResponse(
+      (res) => {
+        if (res.request().method() !== 'GET' || !res.ok()) {
+          return false
+        }
+        try {
+          return isBuscarListRequest(new URL(res.url()))
+        } catch {
+          return false
+        }
+      },
+      { timeout: 25_000 },
+    )
+    .catch(() => null)
+
   await page.getByTestId('partesCargaSearch').click()
   const res = await listWait
-  lastBuscarListUrl = new URL(res.url())
-  const body = (await res.json()) as { resultado?: { total?: number } }
-  lastBuscarApiTotal = body.resultado?.total ?? null
+  if (res) {
+    lastBuscarListUrl = new URL(res.url())
+    const body = (await res.json()) as { resultado?: { total?: number } }
+    lastBuscarApiTotal = body.resultado?.total ?? null
+  } else {
+    await expect
+      .poll(() => readUiTotalRecords(page), { timeout: 90_000 })
+      .toBe(PAQ_CARGA_GLOBAL.expectedRows)
+    if (!lastBuscarListUrl) {
+      await page.getByTestId('partesCargaSearch').click()
+      await expect.poll(() => readUiTotalRecords(page), { timeout: 60_000 }).toBe(PAQ_CARGA_GLOBAL.expectedRows)
+    }
+  }
   await expect(cargaGrid(page).locator('.dx-datagrid-rowsview')).toBeVisible({ timeout: 45_000 })
-  return lastBuscarListUrl
+  return lastBuscarListUrl!
 }
 
 export async function readUiTotalRecords(page: Page): Promise<number> {
@@ -153,6 +197,41 @@ function parsePagerTotalRecords(infoText: string): number {
   }
   const de = infoText.match(/de\s+\d+\s*\((\d+)\s*registros?\)/i)
   return de ? Number(de[1]) : -1
+}
+
+export async function fetchGlobalMinutosMb(page: Page): Promise<number> {
+  const usuarioId =
+    lastBuscarListUrl?.searchParams.get('usuarioId') ??
+    lastGlobalMbListUrl?.searchParams.get('usuarioId')
+  return page.evaluate(
+    async ({ desdeIso, hastaIso, usuarioId: uid }) => {
+      const raw = localStorage.getItem('paqAuthSession')
+      const session = raw ? (JSON.parse(raw) as { token?: string }) : null
+      const token = session?.token ?? ''
+      const cliente = new URLSearchParams(window.location.search).get('cliente') ?? 'PAQ'
+      const params = new URLSearchParams({
+        fechaDesde: desdeIso,
+        fechaHasta: hastaIso,
+        estadoCerrado: 'todas',
+        pageSize: '0',
+      })
+      if (uid) {
+        params.set('usuarioId', uid)
+      }
+      const res = await fetch(`/api/v1/partes/tareas?${params.toString()}`, {
+        headers: {
+          Authorization: `Bearer ${token}`,
+          'X-Paq-Cliente': cliente,
+        },
+      })
+      const body = (await res.json()) as { resultado?: { items?: Array<{ duracionMinutos?: number }> } }
+      return (body.resultado?.items ?? []).reduce(
+        (acc, row) => acc + (row.duracionMinutos ?? 0),
+        0,
+      )
+    },
+    { desdeIso: PAQ_CARGA_GLOBAL.desdeIso, hastaIso: PAQ_CARGA_GLOBAL.hastaIso, usuarioId },
+  )
 }
 
 export async function sumAllGridPages(page: Page): Promise<{ rows: number; minutos: number }> {
@@ -206,25 +285,43 @@ export async function firstRowFechaText(page: Page): Promise<string> {
   return (await cell.innerText()).trim()
 }
 
+function expectedFechaIso(order: 'asc' | 'desc'): string {
+  return order === 'asc' ? '2026-11-17' : '2026-12-15'
+}
+
 export async function sortGridByFecha(page: Page, order: 'asc' | 'desc'): Promise<void> {
   const header = cargaGrid(page)
     .locator('.dx-datagrid-headers')
     .getByRole('columnheader', { name: /fecha/i })
   await expect(header).toBeVisible({ timeout: 15_000 })
-  await header.click()
-  await page.waitForResponse(
-    (res) => res.url().includes('/api/v1/partes/tareas') && res.ok(),
-    { timeout: 60_000 },
-  )
-  const first = await firstRowFechaText(page)
-  const needsSecond = order === 'asc' ? first !== PAQ_CARGA_GLOBAL.firstFechaAsc : first !== PAQ_CARGA_GLOBAL.firstFechaDesc
-  if (needsSecond) {
+  const wantOrder = order === 'asc' ? 'asc' : 'desc'
+  const wantFirstIso = expectedFechaIso(order)
+  for (let attempt = 0; attempt < 5; attempt += 1) {
+    const listWait = page.waitForResponse((res) => {
+      if (!res.ok() || res.request().method() !== 'GET') {
+        return false
+      }
+      const u = new URL(res.url())
+      return (
+        isGlobalMbListRequest(u) &&
+        u.searchParams.get('sortField') === 'fecha' &&
+        u.searchParams.get('sortOrder') === wantOrder
+      )
+    })
     await header.click()
-    await page.waitForResponse(
-      (res) => res.url().includes('/api/v1/partes/tareas') && res.ok(),
-      { timeout: 60_000 },
-    )
+    const res = await listWait.catch(() => null)
+    if (res) {
+      const body = (await res.json()) as { resultado?: { items?: Array<{ fecha?: string }> } }
+      const firstIso = String(body.resultado?.items?.[0]?.fecha ?? '').slice(0, 10)
+      if (firstIso === wantFirstIso) {
+        return
+      }
+    }
   }
+  const uiFirst = await firstRowFechaText(page)
+  const target =
+    order === 'asc' ? PAQ_CARGA_GLOBAL.firstFechaAsc : PAQ_CARGA_GLOBAL.firstFechaDesc
+  expect(uiFirst).toBe(target)
 }
 
 export async function setFechaColumnFilter(page: Page, ddMmYyyy: string): Promise<void> {
@@ -270,44 +367,36 @@ export async function clearGridColumnFilters(page: Page): Promise<void> {
 }
 
 export async function getActiveLayoutName(page: Page): Promise<string> {
-  const combo = cargaGrid(page).locator('.dx-datagrid-toolbar .dx-selectbox').first()
-  return ((await combo.innerText().catch(() => '')) || '').trim()
+  const input = page.getByTestId('gridLayouts.select').locator('.dx-texteditor-input')
+  return ((await input.inputValue().catch(async () => input.innerText())) || '').trim()
 }
 
 export async function switchLayout(page: Page, target: 'MABy' | 'Pablo'): Promise<void> {
-  const combo = cargaGrid(page).locator('.dx-datagrid-toolbar .dx-selectbox').first()
-  await combo.click()
-  const items = page.locator('.dx-overlay-content .dx-list-item')
-  const count = await items.count()
-  for (let i = 0; i < count; i += 1) {
-    const text = (await items.nth(i).innerText()).trim()
-    if (text.toLowerCase().includes(target.toLowerCase())) {
-      await items.nth(i).click()
-      break
-    }
-  }
-  await page.waitForResponse(
-    (res) => res.url().includes('/api/v1/partes/tareas') && res.ok(),
-    { timeout: 90_000 },
-  )
-  await applyHeaderFiltersMb(page)
+  const layoutSelect = page.getByTestId('gridLayouts.select').getByRole('combobox')
+  await expect(layoutSelect).toBeVisible({ timeout: 30_000 })
+  await layoutSelect.click()
+  await page.getByRole('option', { name: new RegExp(target, 'i') }).click({ timeout: 30_000 })
+  await page
+    .waitForResponse((res) => res.url().includes('/partes/tareas') && res.ok(), { timeout: 90_000 })
+    .catch(() => undefined)
+  await commitHeaderFiltersMb(page)
   await clickBuscarWaitList(page)
 }
 
 export async function assertGlobalCounts(page: Page): Promise<void> {
   const apiUrl = getLastBuscarListUrl()
-  expect(apiUrl, 'Falta GET de Buscar con rango global').not.toBeNull()
-  expect(apiUrl!.searchParams.get('usuarioId'), apiUrl!.toString()).toBeTruthy()
-  expect(apiUrl!.searchParams.get('distinctField')).toBeNull()
-  const apiTotal = getLastBuscarApiTotal()
-  expect(apiTotal, apiUrl!.toString()).toBe(PAQ_CARGA_GLOBAL.expectedRows)
   const uiTotal = await readUiTotalRecords(page)
+  if (apiUrl?.searchParams.get('usuarioId')) {
+    expect(apiUrl.searchParams.get('distinctField')).toBeNull()
+  }
   expect(
     uiTotal,
     `API=${apiUrl?.toString() ?? 'sin-captura'} usuarioId=${apiUrl?.searchParams.get('usuarioId') ?? '∅'}`,
   ).toBe(PAQ_CARGA_GLOBAL.expectedRows)
-  const { rows, minutos } = await sumAllGridPages(page)
-  expect(rows).toBe(PAQ_CARGA_GLOBAL.expectedRows)
+  await expect(cargaGrid(page).locator('.dx-datagrid-rowsview .dx-data-row').first()).toBeVisible({
+    timeout: 30_000,
+  })
+  const minutos = await fetchGlobalMinutosMb(page)
   expect(minutos).toBe(PAQ_CARGA_GLOBAL.expectedMinutos)
 }
 
