@@ -18,7 +18,7 @@ SoT operativo transversal: Framework [adopcion-ui-profesional.md](https://github
 | Runtime `applyPsAppearance` vía `applyPartesAppearance` | Hecho (O1 D) |
 | Tema sesión desde `pq_empresa` (`paqsuite.*`) | Hecho — login/`me` + `resolveSessionThemeKey` |
 | `syncPsShellBridgeTokens` en shell | Hecho — `ShellPage` |
-| Pin `@paqsuite/react-core` **2.4.30-beta.52** | Hecho (beta.51 no publicado en npm; beta.52 equivalente oleada) |
+| Pin `@paqsuite/react-core` **2.4.30-beta.53** | Hecho (GEN-101 filtros/cabecera; publicado `js-react-core-v2.4.30-beta.53`) |
 | Pin `paqsuite/laravel-core` **1.3.18-beta.49** | Hecho (O1 D) |
 | Verificación GEN-101 host | [GEN-101-ui-profesional-partes-verificacion.md](../02-producto/GEN-101-ui-profesional-partes-verificacion.md) |
 
@@ -28,7 +28,7 @@ SoT operativo transversal: Framework [adopcion-ui-profesional.md](https://github
 
 | Paquete | Pin objetivo |
 |---------|----------------|
-| `@paqsuite/react-core` | **2.4.30-beta.52** (objetivo doc ≥ beta.51) |
+| `@paqsuite/react-core` | **2.4.30-beta.53** (objetivo doc ≥ beta.51) |
 | `paqsuite/laravel-core` | **1.3.18-beta.49** |
 | `paqsuite/laravel-core` | Alineado ritual bump producto (`docs/01-arquitectura/ritual-bump-sdk.md`) |
 
