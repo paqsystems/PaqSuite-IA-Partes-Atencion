@@ -26,7 +26,7 @@ export async function openProdPaqCargaDiaria(page: Page): Promise<void> {
     .poll(() => page.evaluate(() => localStorage.getItem('paqAuthSession')), { timeout: 30_000 })
     .not.toBeNull()
 
-  await page.goto('/partes/carga-diaria?cliente=PAQ', { waitUntil: 'networkidle' })
+  await page.goto('/partes/carga-diaria?cliente=PAQ', { waitUntil: 'domcontentloaded' })
   if (await page.getByTestId('loginSubmit').isVisible().catch(() => false)) {
     await page.getByTestId('loginUsuario').locator('input').fill(process.env.PW_LOGIN_USER ?? 'PQ')
     await page.getByTestId('loginPassword').locator('input').fill(process.env.PW_LOGIN_PASSWORD ?? '')
@@ -37,39 +37,67 @@ export async function openProdPaqCargaDiaria(page: Page): Promise<void> {
 
   const ready = page.getByTestId('partesCargaPage')
   if (!(await ready.isVisible().catch(() => false))) {
-    await page.getByRole('link', { name: /carga diaria/i }).click({ timeout: 30_000 })
+    await page.goto('/partes/carga-diaria?cliente=PAQ', { waitUntil: 'domcontentloaded' })
   }
   await expect(ready).toBeVisible({ timeout: 90_000 })
+  await expect(page.getByTestId('partesCargaFiltros')).toBeVisible({ timeout: 30_000 })
+}
+
+async function commitDateBoxInput(input: import('@playwright/test').Locator, value: string): Promise<void> {
+  await input.click()
+  await input.fill(value)
+  await input.press('Tab')
+}
+
+export async function commitHeaderFiltersMb(page: Page): Promise<void> {
+  const filtros = page.getByTestId('partesCargaFiltros')
+  const dateInputs = filtros.locator('.dx-datebox .dx-texteditor-input')
+  await commitDateBoxInput(dateInputs.nth(0), PAQ_CARGA_GLOBAL.desde)
+  await commitDateBoxInput(dateInputs.nth(1), PAQ_CARGA_GLOBAL.hasta)
+  const asistenteBox = filtros.locator('.dx-selectbox').nth(1)
+  await asistenteBox.click()
+  await page.getByRole('option', { name: PAQ_CARGA_GLOBAL.asistenteOption }).click({ timeout: 30_000 })
+  await asistenteBox.locator('.dx-texteditor-input').press('Tab')
 }
 
 export async function applyHeaderFiltersMb(page: Page): Promise<void> {
-  const filtros = page.getByTestId('partesCargaFiltros')
-  const dateInputs = filtros.locator('.dx-datebox .dx-texteditor-input')
-  await dateInputs.nth(0).fill(PAQ_CARGA_GLOBAL.desde)
-  await dateInputs.nth(1).fill(PAQ_CARGA_GLOBAL.hasta)
-  await filtros.locator('.dx-selectbox').nth(1).click()
-  await page.getByRole('option', { name: PAQ_CARGA_GLOBAL.asistenteOption }).click({ timeout: 30_000 })
+  await commitHeaderFiltersMb(page)
 }
 
-let lastListUrl: URL | null = null
+let lastBuscarListUrl: URL | null = null
 
-export function getLastTareasListUrl(): URL | null {
-  return lastListUrl
+export function getLastBuscarListUrl(): URL | null {
+  return lastBuscarListUrl
+}
+
+function isBuscarListRequest(url: URL): boolean {
+  if (!url.pathname.includes('/partes/tareas')) {
+    return false
+  }
+  const desde = url.searchParams.get('fechaDesde') ?? ''
+  const hasta = url.searchParams.get('fechaHasta') ?? ''
+  return desde === PAQ_CARGA_GLOBAL.desdeIso && hasta === PAQ_CARGA_GLOBAL.hastaIso
 }
 
 export async function clickBuscarWaitList(page: Page): Promise<URL> {
   const listWait = page.waitForResponse(
-    (res) =>
-      res.request().method() === 'GET' &&
-      res.url().includes('/api/v1/partes/tareas') &&
-      res.ok(),
+    (res) => {
+      if (res.request().method() !== 'GET' || !res.ok()) {
+        return false
+      }
+      try {
+        return isBuscarListRequest(new URL(res.url()))
+      } catch {
+        return false
+      }
+    },
     { timeout: 90_000 },
   )
   await page.getByTestId('partesCargaSearch').click()
   const res = await listWait
-  lastListUrl = new URL(res.url())
+  lastBuscarListUrl = new URL(res.url())
   await expect(cargaGrid(page).locator('.dx-datagrid-rowsview')).toBeVisible({ timeout: 45_000 })
-  return lastListUrl
+  return lastBuscarListUrl
 }
 
 export async function readUiTotalRecords(page: Page): Promise<number> {
@@ -252,7 +280,9 @@ export async function switchLayout(page: Page, target: 'MABy' | 'Pablo'): Promis
 }
 
 export async function assertGlobalCounts(page: Page): Promise<void> {
-  const apiUrl = getLastTareasListUrl()
+  const apiUrl = getLastBuscarListUrl()
+  expect(apiUrl, 'Falta GET de Buscar con rango global').not.toBeNull()
+  expect(apiUrl!.searchParams.get('usuarioId'), apiUrl!.toString()).toBeTruthy()
   const uiTotal = await readUiTotalRecords(page)
   expect(
     uiTotal,
