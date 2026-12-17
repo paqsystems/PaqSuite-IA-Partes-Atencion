@@ -87,6 +87,7 @@ test.describe('CC PQ #23 — carga diaria paginación remota', () => {
     const estadoBox = page.getByTestId('partesCargaFiltros').locator('.dx-selectbox').last()
     await estadoBox.click()
     await page.getByRole('option', { name: 'Abiertas' }).click()
+    await page.getByTestId('partesCargaSearch').click()
     await filterRequest
   })
 
