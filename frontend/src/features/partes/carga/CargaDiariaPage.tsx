@@ -247,6 +247,7 @@ export function CargaDiariaPage() {
       if (!instance) {
         return
       }
+      repairCargaDiariaGridAfterLayout(instance)
       if (!options?.keepColumnState) {
         stripSavedGroupingFromCargaGrid(instance)
         instance.beginUpdate()
