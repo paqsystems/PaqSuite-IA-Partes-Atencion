@@ -1,18 +1,15 @@
 import { useCallback, useEffect, useState } from 'react'
-import { ProcessPageLayout } from '@paqsuite/react-core'
-import { PartesProcessDataGrid } from '../../../shared/grid/PartesProcessDataGrid'
-import { partesDefaultPageSizes } from '../../../shared/grid/partesDefaultPageSizes'
-import { useRemoteGridLoading } from '../../../shared/grid/useRemoteGridLoading'
-import { Column } from 'devextreme-react/data-grid'
+import { ProcessDataGrid, ProcessPageLayout } from '@paqsuite/react-core'
+import { Column, Paging, Pager } from 'devextreme-react/data-grid'
 import Button from 'devextreme-react/button'
 import SelectBox from 'devextreme-react/select-box'
 import { Popup } from 'devextreme-react/popup'
 import { confirm } from 'devextreme/ui/dialog'
 import { useTranslation } from 'react-i18next'
-import { useProcessMenuTitle } from '../../auth/useProcessMenuTitle'
+import { usePartesProcessPageChrome } from '../../auth/usePartesProcessPageChrome'
 import { resolveAuthMessage } from '../../auth/authMessages'
 import { getAuthToken } from '../../auth/authSessionStore'
-import { buildAuthPlatformHeaders } from '../../auth/platformContext'
+import { usePartesAuthPlatformHeaders } from '../../auth/usePartesAuthPlatformHeaders'
 import {
   FormContextErrorAlert,
   shouldShowPageListError,
@@ -25,13 +22,13 @@ import {
 } from './partesMaestrosApi'
 
 export function ClienteTiposTareaPage() {
-  const { t } = useTranslation()
-  const pageTitle = useProcessMenuTitle(
+  const { t, i18n } = useTranslation()
+  const platform = usePartesAuthPlatformHeaders()
+  const { layoutProps: processChrome } = usePartesProcessPageChrome(
     t('partes.maestros.asignaciones.title'),
     '/archivos/partes/cliente-tipos-tarea',
   )
   const [rows, setRows] = useState<Record<string, unknown>[]>([])
-  const { loading, beginLoad, endLoad } = useRemoteGridLoading(true)
   const [clientes, setClientes] = useState<Record<string, unknown>[]>([])
   const [tipos, setTipos] = useState<Record<string, unknown>[]>([])
   const [formOpen, setFormOpen] = useState(false)
@@ -41,7 +38,6 @@ export function ClienteTiposTareaPage() {
   const [formError, setFormError] = useState<string | null>(null)
 
   const load = useCallback(async () => {
-    beginLoad()
     setListError(null)
     try {
       const result = await listPartesResource('cliente-tipos-tarea')
@@ -50,10 +46,10 @@ export function ClienteTiposTareaPage() {
       } else if (result.kind === 'envelopeError') {
         setListError(resolveAuthMessage(result.envelope.respuesta))
       }
-    } finally {
-      endLoad()
+    } catch {
+      setListError(resolveAuthMessage('infra.transport'))
     }
-  }, [beginLoad, endLoad])
+  }, [])
 
   useEffect(() => {
     void load()
@@ -117,7 +113,7 @@ export function ClienteTiposTareaPage() {
   }
 
   return (
-    <ProcessPageLayout title={pageTitle}>
+    <ProcessPageLayout {...processChrome}>
     <div data-testid="partesMaestrosAsignacionesPage" style={{ padding: 16 }}>
       {shouldShowPageListError(formOpen, listError) ? (
         <FormContextErrorAlert
@@ -126,20 +122,21 @@ export function ClienteTiposTareaPage() {
         />
       ) : null}
       <div data-testid="partesMaestrosAsignacionesGrid">
-        <PartesProcessDataGrid
+        <ProcessDataGrid
+          key={`asignaciones-${i18n.language}`}
           dataSource={rows}
           keyExpr="id"
-          loading={loading}
           onRefresh={() => void load()}
           proceso="partes.maestros.clienteTiposTarea"
           gridId="asignaciones"
           accessToken={getAuthToken()}
-          platform={buildAuthPlatformHeaders()}
+          platform={platform}
           onCreate={openCreate}
           createHint={t('partes.common.agregar')}
           createTestId="partesMaestrosAsignacionesAdd"
-          pageSizes={partesDefaultPageSizes}
         >
+          <Paging defaultPageSize={20} />
+          <Pager visible showPageSizeSelector />
           <Column dataField="clienteCode" caption={t('partes.informe.filtro.cliente')} />
           <Column dataField="clienteNombre" caption={t('partes.maestros.field.nombreCliente')} />
           <Column dataField="tipoTareaCode" caption={t('partes.maestros.field.tipoTareaCorto')} />
@@ -157,7 +154,7 @@ export function ClienteTiposTareaPage() {
               },
             ]}
           />
-        </PartesProcessDataGrid>
+        </ProcessDataGrid>
       </div>
       <Popup
         visible={formOpen}

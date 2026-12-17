@@ -2,10 +2,9 @@ import type { ReactNode } from 'react'
 import { useLayoutEffect, useState } from 'react'
 import { getAuthSession } from '../../features/auth/authSessionStore'
 import { EMPRESA_THEME_DEFAULT } from '../../features/admin/security/empresaThemeCatalog'
-import {
-  applyPartesAppearance,
-  getActiveEmpresaThemeFromSession,
-} from '../../theme/devExtremeThemeSwitcher'
+import { applyPartesAppearance } from '../../theme/applyPartesAppearance'
+import { getActiveEmpresaThemeFromSession } from '../../theme/devExtremeThemeSwitcher'
+import { resolveSessionThemeKey } from '../../theme/model/normalizeThemeKey'
 import '../../theme/dxIconsFix.css'
 
 function resolveInitialThemeKey(): string {
@@ -14,10 +13,13 @@ function resolveInitialThemeKey(): string {
     return EMPRESA_THEME_DEFAULT
   }
 
-  return getActiveEmpresaThemeFromSession({
-    activeCompanyId: session.activeCompanyId,
-    empresas: session.empresas,
-  })
+  return resolveSessionThemeKey(
+    session.theme ??
+      getActiveEmpresaThemeFromSession({
+        activeCompanyId: session.activeCompanyId,
+        empresas: session.empresas,
+      }),
+  )
 }
 
 async function applyThemeWithFallback(themeKey: string): Promise<void> {
@@ -45,9 +47,9 @@ async function applyThemeWithFallback(themeKey: string): Promise<void> {
 /**
  * Tema inicial DevExtreme (layout effect: antes del paint de hijos).
  * Licencia: `src/init-devextreme-license.ts` (importado primero en `main.tsx`).
- * Prioridad: sesión empresa → default SDK (`paqsuite.light.generic`).
+ * Prioridad: preview pendiente (reload de grupo) → sesión empresa → default SDK (`paqsuite.light.generic`).
  */
-/** Si la apariencia del SDK no responde, sin esto la SPA queda en blanco para siempre. */
+/** Si `themes.init` / `themesReady` no responde (red, CSP, 404 en `/dx-themes`), sin esto la SPA queda en blanco para siempre. */
 const THEME_BOOTSTRAP_TIMEOUT_MS = 10_000
 
 export function ThemeProvider({ children }: { children: ReactNode }) {
@@ -61,7 +63,7 @@ export function ThemeProvider({ children }: { children: ReactNode }) {
         return
       }
       console.warn(
-        '[ThemeProvider] Tiempo de espera de la apariencia agotado; se monta la UI igual.',
+        '[ThemeProvider] Tiempo de espera del tema DevExtreme agotado; se monta la UI igual. Revisá red / /dx-themes / consola.',
       )
       setThemeReady(true)
     }, THEME_BOOTSTRAP_TIMEOUT_MS)

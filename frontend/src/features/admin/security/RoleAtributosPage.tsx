@@ -19,7 +19,7 @@ export function RoleAtributosPage() {
   }
 
   return (
-    <div style={{ padding: 16 }} data-testid="adminRolesAtributosPage">
+    <div data-testid="adminRolesAtributosPage">
       <RolAtributosPage
         rolId={rolId}
         accessToken={getAuthToken()}

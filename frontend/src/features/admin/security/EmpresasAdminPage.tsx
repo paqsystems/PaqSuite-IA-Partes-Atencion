@@ -1,19 +1,26 @@
 import {
   EmpresasAdminPage as EmpresasAdminPageSdk,
-  useEmpresaAppearanceBridge,
   type EmpresaListItem,
 } from '@paqsuite/react-core'
 import { useCallback } from 'react'
 import { getAuthSession, getAuthToken, patchAuthSession } from '../../auth/authSessionStore'
 import { buildAuthPlatformHeaders } from '../../auth/platformContext'
+import { applyPartesAppearance } from '../../../theme/applyPartesAppearance'
 
 export function EmpresasAdminPage() {
-  const { previewTheme, restoreTheme, applyCommitted } = useEmpresaAppearanceBridge()
+  const previewTheme = useCallback((themeKey: string) => {
+    void applyPartesAppearance(themeKey)
+  }, [])
+
+  const restoreTheme = useCallback((themeKey: string) => {
+    void applyPartesAppearance(themeKey)
+  }, [])
 
   const handleEmpresaSaved = useCallback((item: EmpresaListItem) => {
     const session = getAuthSession()
     if (session) {
       patchAuthSession({
+        theme: item.theme,
         empresas: session.empresas.map((empresa) =>
           Number(empresa.id) === Number(item.id)
             ? {
@@ -25,18 +32,18 @@ export function EmpresasAdminPage() {
         ),
       })
     }
-    applyCommitted(item.theme)
-  }, [applyCommitted])
+    void applyPartesAppearance(item.theme)
+  }, [])
 
   return (
-    <div data-testid="adminEmpresasPage" style={{ padding: 16 }}>
+    <div data-testid="adminEmpresasPage">
       <EmpresasAdminPageSdk
         accessToken={getAuthToken()}
         platform={buildAuthPlatformHeaders()}
         i18nNamespace="common"
         tenancyMode="single"
-        onPreviewTheme={(themeKey) => previewTheme(themeKey)}
-        onRestoreCommittedTheme={(themeKey) => restoreTheme(themeKey)}
+        onPreviewTheme={previewTheme}
+        onRestoreCommittedTheme={restoreTheme}
         onEmpresaSaved={handleEmpresaSaved}
       />
     </div>

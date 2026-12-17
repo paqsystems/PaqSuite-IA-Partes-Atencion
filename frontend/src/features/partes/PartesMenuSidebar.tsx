@@ -8,8 +8,22 @@ import {
   type MenuSidebarLabels,
 } from '@paqsuite/react-core'
 import { getAuthSession, getAuthToken } from '../auth/authSessionStore'
-import { mapNativeMenuRoute } from './mobile/mapNativeMenuRoute'
 import { partesMobilePolicy } from './mobile/partesMobilePolicy'
+import { PARTES_MENU_ICON_BY_KEY } from './partesMenuIconCatalog'
+
+function enrichPartesMenuIcons(nodes: MenuNode[]): MenuNode[] {
+  return nodes.map((node) => {
+    const iconName =
+      node.iconName ??
+      (node.menuKey ? PARTES_MENU_ICON_BY_KEY[node.menuKey] : undefined) ??
+      null
+    return {
+      ...node,
+      iconName,
+      children: enrichPartesMenuIcons(node.children ?? []),
+    }
+  })
+}
 
 /** Exportado para tests unitarios. */
 export function filterMenuForCliente(nodes: MenuNode[]): MenuNode[] {
@@ -48,14 +62,6 @@ export function filterMenuForNonSupervisor(nodes: MenuNode[]): MenuNode[] {
   )
 }
 
-function mapMenuNodeRoutesForNative(nodes: MenuNode[]): MenuNode[] {
-  return nodes.map((node) => ({
-    ...node,
-    routeName: node.routeName ? mapNativeMenuRoute(node.routeName) : node.routeName,
-    children: mapMenuNodeRoutesForNative(node.children ?? []),
-  }))
-}
-
 function filterMenuNodes(
   nodes: MenuNode[],
   shouldHideProcess: (node: MenuNode) => boolean,
@@ -85,7 +91,7 @@ type PartesMenuSidebarProps = {
   /** GEN-08: misma preferencia que `UserAvatarMenu` (web). */
   openInNewTab?: boolean
   onItemsLoaded?: (items: MenuNode[]) => void
-  activeRouteName?: string | null
+  activeRouteName?: string
   userId?: number | null
 }
 
@@ -100,10 +106,9 @@ export function transformPartesMenuItems(
     next = filterMenuForNonSupervisor(next)
   }
   if (input.native) {
-    next = mapMenuNodeRoutesForNative(next)
     next = partesMobilePolicy.filterItems(next)
   }
-  return next
+  return enrichPartesMenuIcons(next)
 }
 
 /** Menú shell GEN-07 + filtros AC cliente / supervisor / mobile. */
@@ -139,16 +144,17 @@ export function PartesMenuSidebar({
       platform={platform}
       className={className}
       accessToken={getAuthToken()}
+      userId={userId ?? session?.user.id ?? undefined}
       storageAppId="partes"
-      userId={userId}
       presentation={presentation}
       locale={locale}
       t={menuTranslate}
       transformItems={transformItems}
-      activeRouteName={activeRouteName}
       onItemsLoaded={onItemsLoaded}
       onNavigate={onNavigate}
       openInNewTab={openInNewTab}
+      isNativeApp={isNativeApp()}
+      activeRouteName={activeRouteName}
       labels={labelsProp}
     />
   )

@@ -1,11 +1,18 @@
-import { useCallback, useEffect, useMemo, useState } from 'react'
+import { useCallback, useEffect, useMemo, useState, type MouseEvent } from 'react'
 import {
   DashboardContainer,
   EmpresaSelectorPage,
   LanguageSelector,
   MenuAuthProvider,
-  ShellEmpresaChip,
+  menuSidebarLabelsFromT,
   ShellLayout,
+  ShellBrand,
+  ShellHeaderCrumb,
+  ShellEmpresaChip,
+  ShellHeaderToolbarButton,
+  NotificationsBell,
+  formatUserMenuAppearanceCaption,
+  resolveShellHeaderCrumb,
   UserAvatarMenu,
   apiRequest,
   changeActiveEmpresa,
@@ -13,13 +20,12 @@ import {
   isNativeApp,
   normalizeLocale,
   syncDevExtremeLocale,
+  syncPsShellBridgeTokens,
   useMenuPresentation,
-  useEmpresaAppearanceBridge,
   type LocaleCode,
   type MenuNode,
   type PaqSuiteEnvelope,
 } from '@paqsuite/react-core'
-import Button from 'devextreme-react/button'
 import { useTranslation } from 'react-i18next'
 import { Outlet, useLocation, useNavigate } from 'react-router-dom'
 import { applyGuestLocale } from '../../i18n/i18n'
@@ -27,17 +33,15 @@ import { logoutAndRedirect } from './authBootstrap'
 import { getAuthSession, patchAuthSession } from './authSessionStore'
 import { PartesProfilePanel } from './PartesProfilePanel'
 import { buildAuthPlatformHeaders, resolvePlatformCliente } from './platformContext'
+import { findProcessRouteByMenuKey } from '../menu/utils/findProcessRouteByMenuKey'
 import { PartesMenuSidebar } from '../partes/PartesMenuSidebar'
 import { PartesMobileMenu } from '../partes/PartesMobileMenu'
 import { PartesMobileConfigHost } from '../partes/mobile/PartesMobileConfigHost'
-import { mapNativeMenuRoute } from '../partes/mobile/mapNativeMenuRoute'
 import { LlmPreferencesModalHost } from '../llmCredentials/LlmPreferencesModalHost'
 import { resolveAuthMessage } from './authMessages'
-import {
-  applyPartesAppearance,
-  getActiveEmpresaThemeFromSession,
-} from '../../theme/devExtremeThemeSwitcher'
-import { resolveAppProductTitle } from './appProductBranding'
+import { applyPartesAppearance } from '../../theme/applyPartesAppearance'
+import { getActiveEmpresaThemeFromSession } from '../../theme/devExtremeThemeSwitcher'
+import { resolveSessionThemeKey } from '../../theme/model/normalizeThemeKey'
 import {
   openShellProcess,
   readOpenInNewTabPreference,
@@ -46,11 +50,9 @@ import {
 import { productI18nCatalogs } from './productI18n'
 import {
   createAppTranslator,
-  menuSidebarLabelsFromT,
   type AppTranslateFn,
   type ShellOutletContext,
 } from './shellI18n'
-import { pruneOrphanDxLoadPanels } from '../../shared/ui/pruneOrphanDxLoadPanels'
 
 type HealthResultado = {
   serviceName: string
@@ -84,21 +86,61 @@ export function AuthenticatedShell() {
   const [profileVisible, setProfileVisible] = useState(false)
   const [llmPreferencesVisible, setLlmPreferencesVisible] = useState(false)
   const [menuItems, setMenuItems] = useState<MenuNode[]>([])
-  const menuPresentation = useMenuPresentation(session?.user.id ?? null, 'partes')
-  const appearanceBridge = useEmpresaAppearanceBridge()
+  const {
+    sidebarVisible: menuSidebarVisible,
+    menuTreeExpanded,
+    menuDisplayMode,
+    toggleSidebarVisible: toggleMenuSidebarVisible,
+    toggleMenuTreeExpanded: toggleMenuTreeExpandedBase,
+    toggleMenuDisplayMode,
+  } = useMenuPresentation(session?.user.id ?? null, 'partes')
+  const menuPresentation = useMemo(
+    () => ({
+      sidebarVisible: menuSidebarVisible,
+      menuTreeExpanded,
+      menuDisplayMode,
+      toggleSidebarVisible: toggleMenuSidebarVisible,
+      toggleMenuDisplayMode,
+      toggleMenuTreeExpanded: () => {
+        if (menuDisplayMode === 'operationalOnly') {
+          toggleMenuDisplayMode()
+          return
+        }
+        toggleMenuTreeExpandedBase()
+      },
+    }),
+    [
+      menuSidebarVisible,
+      menuTreeExpanded,
+      menuDisplayMode,
+      toggleMenuSidebarVisible,
+      toggleMenuDisplayMode,
+      toggleMenuTreeExpandedBase,
+    ],
+  )
   const productCatalog = productI18nCatalogs[locale]
   const appT: AppTranslateFn = useMemo(
     () => createAppTranslator(locale, productCatalog),
     [locale, productCatalog],
   )
-  const productTitle = useMemo(() => resolveAppProductTitle(locale), [locale])
   const committedThemeKey = session
-    ? getActiveEmpresaThemeFromSession({
-        activeCompanyId: session.activeCompanyId,
-        empresas: session.empresas,
-      })
+    ? resolveSessionThemeKey(
+        session.theme ??
+          getActiveEmpresaThemeFromSession({
+            activeCompanyId: session.activeCompanyId,
+            empresas: session.empresas,
+          }),
+      )
     : null
-  const menuSidebarLabels = useMemo(() => menuSidebarLabelsFromT((key) => appT(key)), [appT])
+  const installationLabel =
+    session?.installationName?.trim() ||
+    session?.empresas[0]?.nombreEmpresa?.trim() ||
+    '—'
+  const shellProductTitle = appT('product.title', 'Partes de Atención')
+  const menuSidebarLabels = useMemo(
+    () => menuSidebarLabelsFromT(appT, { menuDisplayMode }),
+    [appT, menuDisplayMode],
+  )
   const menuTranslate = useCallback((key: string) => appT(key), [appT])
   const shellOutletContext = useMemo(
     (): ShellOutletContext => ({ locale, t: appT }),
@@ -112,28 +154,68 @@ export function AuthenticatedShell() {
     setMenuItems(items)
   }, [])
 
-  useEffect(() => {
-    const id = window.requestAnimationFrame(() => {
-      pruneOrphanDxLoadPanels()
-    })
-    return () => window.cancelAnimationFrame(id)
-  }, [location.pathname])
+  const navigateToMenuProcess = useCallback(
+    (routeName: string) => {
+      openShellProcess(routeName, {
+        openInNewTab,
+        navigate,
+      })
+    },
+    [navigate, openInNewTab],
+  )
 
-  const empresaNombre = useMemo(() => {
-    const activeId = session?.activeCompanyId
-    const match = session?.empresas.find((empresa) => empresa.id === activeId)
-    return match?.nombreEmpresa ?? session?.empresas[0]?.nombreEmpresa ?? '—'
-  }, [session])
-  const cliente = resolvePlatformCliente()
-  const empresaChipLabel = useMemo(() => {
-    if (cliente && empresaNombre !== '—') {
-      return `${cliente} · ${empresaNombre}`
-    }
-    return empresaNombre
-  }, [cliente, empresaNombre])
+  const handleMenuNavigateCapture = useCallback(
+    (event: MouseEvent<HTMLDivElement>) => {
+      const target = event.target as HTMLElement
+      const nodeEl =
+        target.closest('[data-testid^="menuNode-"]') ??
+        target.closest('.dx-treeview-item-content')?.querySelector('[data-testid^="menuNode-"]')
+      if (!nodeEl) {
+        return
+      }
+
+      const testId = nodeEl.getAttribute('data-testid') ?? ''
+      const menuKey = testId.startsWith('menuNode-') ? testId.slice('menuNode-'.length) : ''
+      if (menuKey === '') {
+        return
+      }
+
+      const route = findProcessRouteByMenuKey(menuItems, menuKey)
+      if (!route) {
+        return
+      }
+
+      event.preventDefault()
+      event.stopPropagation()
+      navigateToMenuProcess(route)
+    },
+    [menuItems, navigateToMenuProcess],
+  )
+
+  const shellHeaderCrumb = useMemo(
+    () =>
+      resolveShellHeaderCrumb(menuItems, location.pathname, (key, fallback) =>
+        appT(key, fallback),
+      ),
+    [appT, location.pathname, locale, menuItems],
+  )
+
+  const tenantCode = resolvePlatformCliente()
 
   const showChangeEmpresa =
     session?.tenancy === 'multi' && (session?.empresas?.length ?? 0) > 1
+
+  const accessToken = session?.token ?? null
+
+  const avatarUserRole = useMemo(() => {
+    if (session?.partes?.tipoFuncional === 'asistente') {
+      return t('partes.profile.tipo.asistente')
+    }
+    if (session?.partes?.tipoFuncional === 'cliente') {
+      return t('partes.profile.tipo.cliente')
+    }
+    return t('shell.userRole.admin')
+  }, [session?.partes?.tipoFuncional, t])
 
   useEffect(() => {
     syncDevExtremeLocale(locale)
@@ -178,8 +260,10 @@ export function AuthenticatedShell() {
     if (!committedThemeKey) {
       return
     }
-    appearanceBridge.applyCommitted(committedThemeKey)
-  }, [appearanceBridge, committedThemeKey])
+    void applyPartesAppearance(committedThemeKey).then(() => {
+      syncPsShellBridgeTokens()
+    })
+  }, [committedThemeKey, session?.theme])
 
   async function handleLocaleChange(next: LocaleCode) {
     setLocale(next)
@@ -217,64 +301,90 @@ export function AuthenticatedShell() {
   return (
     <MenuAuthProvider value={menuAuthValue}>
       <ShellLayout
-        brand={<span className="pqShellBrandTitle">{productTitle}</span>}
+        brand={
+          <ShellBrand productTitle={shellProductTitle} cliente={tenantCode || '—'} />
+        }
+        navigationCrumb={
+          shellHeaderCrumb ? (
+            <ShellHeaderCrumb>{shellHeaderCrumb}</ShellHeaderCrumb>
+          ) : null
+        }
+        headerToolbarSlot={
+          isNativeApp() ? null : (
+            <>
+              <ShellHeaderToolbarButton
+                icon="favorites"
+                testId="shellHeaderAssistant"
+                hint={t('avatar.chat')}
+                onClick={() => navigate('/chat-assistant')}
+              />
+              <NotificationsBell
+                platform={platform}
+                accessToken={accessToken}
+                t={(key) => t(key)}
+                onOpenLink={(url) => {
+                  if (url.startsWith('http')) {
+                    window.open(url, '_blank', 'noopener,noreferrer')
+                    return
+                  }
+                  navigate(url)
+                }}
+              />
+            </>
+          )
+        }
+        empresaSlot={
+          <ShellEmpresaChip icon="home" label={installationLabel} />
+        }
         sidebarVisible={menuPresentation.sidebarVisible}
         onToggleSidebarVisible={menuPresentation.toggleSidebarVisible}
-        empresaSlot={
-          <ShellEmpresaChip
-            label={empresaChipLabel}
-            hint={t('shell.empresaChipHint')}
-            onClick={
-              showChangeEmpresa ? () => navigate('/select-empresa') : undefined
-            }
-          />
-        }
         languageSlot={
-          <>
+          <div style={{ display: 'flex', alignItems: 'center', gap: 8 }}>
             <LanguageSelector
               locale={locale}
+              variant="header"
               onLocaleChange={(next) => void handleLocaleChange(next)}
             />
             <PartesMobileConfigHost getTenant={() => resolvePlatformCliente() || null} />
-          </>
+          </div>
         }
         avatarSlot={
-          <>
-            <Button
-              text={t('shell.profile')}
-              stylingMode="text"
-              elementAttr={{ 'data-testid': 'partesProfileOpen' }}
-              onClick={() => setProfileVisible(true)}
-            />
-            <UserAvatarMenu
-              userName={session?.user.usuario ?? '—'}
-              isNativeApp={isNativeApp()}
-              showPreferences
-              showChat
-              showHelp={false}
-              showOpenInNewTab={!isNativeApp()}
-              showChangeEmpresa={showChangeEmpresa}
-              openInNewTab={openInNewTab}
-              onOpenInNewTabChange={(value) => void handleOpenInNewTabChange(value)}
-              onPreferences={() => setLlmPreferencesVisible(true)}
-              onChat={() => navigate('/chat-assistant')}
-              onChangePassword={() => navigate('/change-password')}
-              onLogout={() => {
-                void logoutAndRedirect()
-              }}
-              onChangeEmpresa={
-                showChangeEmpresa ? () => navigate('/select-empresa') : undefined
-              }
-              labels={{
-                changePassword: t('avatar.changePassword'),
-                changeEmpresa: t('avatar.changeEmpresa'),
-                logout: t('avatar.logout'),
-                openInNewTab: t('avatar.openInNewTab'),
-                preferences: t('avatar.preferences'),
-                chat: t('avatar.chat'),
-              }}
-            />
-          </>
+          <UserAvatarMenu
+            userName={session?.user.usuario ?? '—'}
+            userRole={avatarUserRole}
+            locale={locale}
+            appearanceCaption={formatUserMenuAppearanceCaption(
+              locale,
+              committedThemeKey ?? session?.theme,
+            )}
+            isNativeApp={isNativeApp()}
+            showPreferences
+            showChat
+            showHelp={Boolean(session?.partes)}
+            showOpenInNewTab={!isNativeApp()}
+            showChangeEmpresa={showChangeEmpresa}
+            openInNewTab={openInNewTab}
+            onOpenInNewTabChange={(value) => void handleOpenInNewTabChange(value)}
+            onPreferences={() => setLlmPreferencesVisible(true)}
+            onChat={() => navigate('/chat-assistant')}
+            onHelp={() => setProfileVisible(true)}
+            onChangePassword={() => navigate('/change-password')}
+            onLogout={() => {
+              void logoutAndRedirect()
+            }}
+            onChangeEmpresa={
+              showChangeEmpresa ? () => navigate('/select-empresa') : undefined
+            }
+            labels={{
+              changePassword: t('avatar.changePassword'),
+              changeEmpresa: t('avatar.changeEmpresa'),
+              logout: t('avatar.logout'),
+              openInNewTab: t('avatar.openInNewTab'),
+              preferences: t('avatar.preferences'),
+              chat: t('avatar.chat'),
+              help: t('shell.profile'),
+            }}
+          />
         }
         menuSlot={
           isNativeApp() ? (
@@ -284,35 +394,32 @@ export function AuthenticatedShell() {
               t={menuTranslate}
               onItemsLoaded={handleMenuItemsLoaded}
               onNavigate={(routeName) => {
-                navigate(mapNativeMenuRoute(routeName))
+                navigate(routeName)
               }}
             />
           ) : (
-            <PartesMenuSidebar
-              platform={platform}
-              presentation={menuPresentation}
-              locale={locale}
-              t={menuTranslate}
-              labels={menuSidebarLabels}
-              activeRouteName={location.pathname}
-              userId={session?.user.id ?? null}
-              onItemsLoaded={handleMenuItemsLoaded}
-              openInNewTab={false}
-              onNavigate={(routeName) => {
-                openShellProcess(routeName, {
-                  openInNewTab,
-                  navigate,
-                })
-              }}
-            />
+            <div onClickCapture={handleMenuNavigateCapture}>
+              <PartesMenuSidebar
+                platform={platform}
+                presentation={menuPresentation}
+                locale={locale}
+                t={menuTranslate}
+                labels={menuSidebarLabels}
+                onItemsLoaded={handleMenuItemsLoaded}
+                openInNewTab={false}
+                userId={session?.user.id ?? null}
+                activeRouteName={location.pathname}
+                onNavigate={navigateToMenuProcess}
+              />
+            </div>
           )
         }
         footer={{
           brandLabel: t('shell.footer.brand'),
-          empresa: cliente,
-          cliente: empresaNombre,
-          user: session?.user.usuario ?? '—',
+          empresa: tenantCode,
+          cliente: installationLabel,
           sessionLabel: `${t('shell.session')}:`,
+          user: session?.user.usuario ?? '—',
           version: t('shell.footer.version', { version: appVersion }),
         }}
       >
@@ -411,12 +518,12 @@ export function SelectEmpresaPage() {
               const companyId = Number(id)
               patchAuthSession({ activeCompanyId: companyId })
               const nextSession = getAuthSession()
-              appearanceBridge.applyCommitted(
+              void applyPartesAppearance(
                 getActiveEmpresaThemeFromSession({
                   activeCompanyId: companyId,
                   empresas: nextSession?.empresas ?? session?.empresas ?? [],
                 }),
-              )
+              ).then(() => syncPsShellBridgeTokens())
               navigate(path)
             },
           })

@@ -6,6 +6,16 @@ import { isNativeApp } from '@paqsuite/react-core'
 import i18n from '../../../i18n/i18n'
 import { ReportDesignerHostPage } from './ReportDesignerHostPage'
 
+vi.mock('../../auth/usePartesProcessPageChrome', () => ({
+  usePartesProcessPageChrome: (fallbackTitle: string) => ({
+    pageTitle: fallbackTitle,
+    layoutProps: {
+      useProfessionalChrome: true,
+      title: fallbackTitle,
+    },
+  }),
+}))
+
 vi.mock('@paqsuite/react-core', async (importOriginal) => {
   const actual = await importOriginal<typeof import('@paqsuite/react-core')>()
   return {

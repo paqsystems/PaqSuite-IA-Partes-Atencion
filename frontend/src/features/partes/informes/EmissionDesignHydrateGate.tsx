@@ -28,9 +28,6 @@ export function EmissionDesignHydrateGate({
   useEffect(() => {
     let cancelled = false
     const run = async () => {
-      setBlocking(true)
-      setError(null)
-
       const runBatch = batchDoneFor.current !== processCode
       const punctualKey = reportCode ? `${processCode}:${reportCode}` : null
       const runPunctual =
@@ -40,6 +37,9 @@ export function EmissionDesignHydrateGate({
         setBlocking(false)
         return
       }
+
+      setBlocking(true)
+      setError(null)
 
       if (runBatch) {
         const batch = await postEmissionDesignHydrateSidecar(processCode)

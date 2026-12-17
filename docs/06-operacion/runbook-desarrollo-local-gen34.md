@@ -45,10 +45,16 @@ Los SP GEN del SDK (`pq_sp_task_*`, etc.) entran por **`installation:update`** (
 
 | Servicio | URL |
 |----------|-----|
-| Frontend | http://localhost:3000 |
+| Frontend | **http://127.0.0.1:3102**/?cliente=DEV (`vite.config.ts`; **no** `localhost:3000`) |
 | Backend | http://127.0.0.1:8010 |
 | OpenAPI | http://127.0.0.1:8010/api/documentation |
-| Login lab DEV | http://localhost:3000/login?cliente=DEV |
+| Login lab DEV | http://127.0.0.1:3102/login?cliente=DEV |
+| URLs smoke | `.\scripts\dev\partes-lab-urls.ps1` |
+| Humo HTTP (agente) | `.\scripts\dev\smoke-lab-http.ps1` |
+
+### Por qué `localhost:3000` falla
+
+Vite en Partes escucha **`127.0.0.1:3102`** (`frontend/vite.config.ts`, `strictPort: true`). `start-dev.ps1` antes anunciaba **3000** sin levantar Vite en ese puerto. Usar siempre **`http://127.0.0.1:3102`**. Playwright E2E usa **3101** (`npm run dev:e2e`) — puerto distinto a propósito.
 
 ## Modo gateway vs SQL directo
 

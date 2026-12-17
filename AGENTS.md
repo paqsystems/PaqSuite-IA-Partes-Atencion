@@ -46,6 +46,7 @@ Para alcance formal antes de implementar:
 - **Flujo nuevo alcance (A–F):** **A→B→C→D→E→F** en el dispatcher — mismas letras en orden alfabético que en ejecución: SPEC (`openspec-01`) → HU (`openspec-02`) → TR (`openspec-03`) → ejecutar TR → tests → verificación (`openspec-04`).
 - **Correcciones / CC:** **G→D→E→F→I** — **Parte G** (§0 + volcado CC; cierre del bloque CC **Especificado** en la misma corrida), luego **D**/**E**/**F** por ítem, **I** (unificar; SPEC punto **11** antes que HU/TR). **H** solo si hace falta cerrar sin re-volcar.
 - **Comandos en lenguaje natural:** Partes **A–Q** del dispatcher `.cursor/rules/base/00-arquitectura/01-prompts-programados-dispatcher.md`.
+- **Oleadas / TR:** regla **`20-sdd-oleadas-un-punto-un-tr.mdc`** — una TR por punto del SPEC; oleada = D→E→F **de a una TR** con confirmación entre cada una; desde **CC#**, un TR-update por ítem independiente.
 - **Estado intermedio HU/TR:** **Especificado** (cuando SPEC y derivados están alineados): ver `07-estado-hu-tr.md` en la misma carpeta.
 - **Documentación compartida:** `docs/_base/_OPEN-SPEC-METODOLOGIA.md`.
 

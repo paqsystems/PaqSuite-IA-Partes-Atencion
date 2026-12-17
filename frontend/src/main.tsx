@@ -9,14 +9,17 @@ import {
 import '@paqsuite/react-core/paq.css'
 import '@paqsuite/react-core/auth.css'
 import '@paqsuite/react-core/shell.css'
+import '@paqsuite/react-core/paq.css'
 import { AppRouter } from './app/AppRouter.tsx'
 import { ThemeProvider } from './app/providers/ThemeProvider'
 import { installApiAuthFetch } from './features/auth/installApiAuthFetch'
 import { resolveWebApiBaseUrl } from './features/auth/resolveWebApiBaseUrl'
 import { installCapacitorPreferencesAdapter } from './features/auth/installCapacitorPreferencesAdapter'
 import { bootstrapPlatformCliente } from './features/auth/platformContext'
+import { getAuthSession } from './features/auth/authSessionStore'
 import { EMPRESA_THEME_DEFAULT } from './features/admin/security/empresaThemeCatalog'
-import { bootstrapDevExtremeThemeBeforeMount } from './theme/devExtremeThemeSwitcher'
+import { applyPartesAppearance } from './theme/applyPartesAppearance'
+import { resolveSessionThemeKey } from './theme/model/normalizeThemeKey'
 import i18n from './i18n/i18n'
 import './index.css'
 import './features/partes/mobile/partesMobileProcess.css'
@@ -35,7 +38,11 @@ async function bootstrap(): Promise<void> {
     isNative: isNativeApp(),
   })
   installApiAuthFetch()
-  await bootstrapDevExtremeThemeBeforeMount(EMPRESA_THEME_DEFAULT)
+  const stored = getAuthSession()
+  const bootTheme = resolveSessionThemeKey(
+    stored?.theme ?? stored?.empresas?.[0]?.theme ?? EMPRESA_THEME_DEFAULT,
+  )
+  await applyPartesAppearance(bootTheme)
 
   if (isNativeApp()) {
     document.documentElement.classList.add('pq-native-app')

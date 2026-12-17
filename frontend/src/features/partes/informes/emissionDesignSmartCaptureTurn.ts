@@ -292,10 +292,11 @@ export async function handleEmissionDesignSmartCaptureSend(
       if (applyJson.pendingReview) {
         handlers.onPendingReview?.(true)
         handlers.onAssistantReply(handlers.resolveMessage('partes.emissionDesign.pendingReviewHint'))
-      } else {
-        handlers.onAssistantReply(handlers.resolveMessage('partes.emissionDesign.appliedRefresh'))
+        handlers.onAppliedRefresh()
+        return
       }
 
+      handlers.onAssistantReply(handlers.resolveMessage('partes.emissionDesign.appliedRefresh'))
       handlers.onAppliedRefresh()
       return
     }

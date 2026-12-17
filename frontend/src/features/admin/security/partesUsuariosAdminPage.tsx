@@ -4,6 +4,7 @@ import { confirm } from 'devextreme/ui/dialog'
 import { useTranslation } from 'react-i18next'
 import type { BuildPlatformHeadersInput } from '@paqsuite/react-core'
 import {
+  ProcessDataGrid,
   deleteUsuario,
   listUsuarios,
   useMenuProcessPermissions,
@@ -11,7 +12,6 @@ import {
   type UsuarioListItem,
 } from '@paqsuite/react-core'
 import { PartesUsuariosFormPopup } from './partesUsuariosFormPopup'
-import { PartesProcessDataGrid } from '../../../shared/grid/PartesProcessDataGrid'
 
 /** Misma superficie que GEN-06 `ADMIN_ABM_GRID_DEFAULTS` (no exportado del SDK). */
 const ADMIN_ABM_GRID_DEFAULTS = {
@@ -46,7 +46,7 @@ export function PartesUsuariosAdminPage({
   i18nNamespace = 'common',
   menuRouteName = '/admin/usuarios',
 }: PartesUsuariosAdminPageProps) {
-  const { t: i18nT } = useTranslation(i18nNamespace)
+  const { t: i18nT, i18n } = useTranslation(i18nNamespace)
   const translate = useCallback(
     (key: string) => {
       if (t) {
@@ -160,10 +160,12 @@ export function PartesUsuariosAdminPage({
       {loadError && formMode === null ? <div role="alert">{translate(loadError)}</div> : null}
       {rows.length === 0 && !loadError ? <div>{translate('admin.usuarios.empty')}</div> : null}
 
-      <PartesProcessDataGrid
+      <ProcessDataGrid
+        key={`partesAdminUsuarios-${i18n.language}`}
         {...ADMIN_ABM_GRID_DEFAULTS}
         dataSource={rows}
         keyExpr="id"
+        gridId="partesAdminUsuarios"
         menuRouteName={menuRouteName}
         t={translate}
         allowCreate={canCreate}
@@ -193,7 +195,7 @@ export function PartesUsuariosAdminPage({
         {gridButtons.length > 0 ? (
           <Column type="buttons" width={100} buttons={gridButtons} />
         ) : null}
-      </PartesProcessDataGrid>
+      </ProcessDataGrid>
 
       {formMode ? (
         <PartesUsuariosFormPopup

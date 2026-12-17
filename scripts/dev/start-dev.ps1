@@ -8,6 +8,7 @@ param(
     [switch]$All,
     [switch]$SkipSqlSync,
     [int]$BackendPort = 8010,
+    # Debe coincidir con frontend/vite.config.ts → server.port (3102). No usar 3000: Vite no escucha ahí.
     [int]$FrontendPort = 3102,
     [string]$TenantCliente = 'DEV'
 )
@@ -61,7 +62,7 @@ else {
     else {
         $viteEnv = "set PAQ_REPO_LAB=1&& set VITE_TENANT_DEFAULT_CLIENT=$TenantCliente&& npm run dev"
         Start-Process -FilePath 'cmd.exe' -ArgumentList @('/c', $viteEnv) -WorkingDirectory $frontend -WindowStyle Minimized
-        Write-Host "[$projectLabel] Frontend http://localhost:$FrontendPort (tenant $TenantCliente)"
+        Write-Host "[$projectLabel] Frontend http://127.0.0.1:$FrontendPort (tenant $TenantCliente; vite host 127.0.0.1)"
     }
 }
 
@@ -78,22 +79,23 @@ else {
 
 Write-Host ''
 Write-Host "Entorno ${projectLabel}:"
-Write-Host "  Frontend  http://localhost:$FrontendPort"
+Write-Host "  Frontend  http://127.0.0.1:$FrontendPort/?cliente=$TenantCliente"
 Write-Host "  Backend   http://127.0.0.1:$BackendPort"
 Write-Host "  OpenAPI   http://127.0.0.1:$BackendPort/api/documentation"
 if ($All) {
     Write-Host "  Tenant    $TenantCliente (VITE_TENANT_DEFAULT_CLIENT; lab SQL _dev)"
-    Write-Host "  Login     http://localhost:$FrontendPort/login?cliente=$TenantCliente (PQ / Paqsystems26*)"
+    Write-Host "  Login     http://127.0.0.1:$FrontendPort/login?cliente=$TenantCliente (PQ / Paqsystems26*)"
+    Write-Host "  Humo O3   http://127.0.0.1:$FrontendPort/archivos/partes/asistentes"
     $verify = Join-Path $backend 'scripts\dev\verify-dev-ready.php'
-  if (Test-Path $verify) {
-    Write-Host ''
-    Write-Host "[$projectLabel] Verificando SQL + login + menu + dashboard..."
-    & $php $verify "--base=http://127.0.0.1:$BackendPort"
-    if ($LASTEXITCODE -ne 0) {
+    if (Test-Path $verify) {
         Write-Host ''
-        Write-Host "[$projectLabel] NO LISTO para probar: corregi BD/VPN o ejecuta sync-installation-sql.ps1" -ForegroundColor Red
-        exit $LASTEXITCODE
+        Write-Host "[$projectLabel] Verificando SQL + login + menu + dashboard..."
+        & $php $verify "--base=http://127.0.0.1:$BackendPort"
+        if ($LASTEXITCODE -ne 0) {
+            Write-Host ''
+            Write-Host "[$projectLabel] NO LISTO para probar: corregi BD/VPN o ejecuta sync-installation-sql.ps1" -ForegroundColor Red
+            exit $LASTEXITCODE
+        }
+        Write-Host "[$projectLabel] Listo para probar manual (Ctrl+F5 en login)." -ForegroundColor Green
     }
-    Write-Host "[$projectLabel] Listo para probar manual (Ctrl+F5 en login)." -ForegroundColor Green
-  }
 }

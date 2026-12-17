@@ -8,7 +8,7 @@ import CheckBox from 'devextreme-react/check-box'
 import { confirm } from 'devextreme/ui/dialog'
 import { ConsultaKardexList, ProcessPageLayout } from '@paqsuite/react-core'
 import { useTranslation } from 'react-i18next'
-import { useProcessMenuTitle } from '../../auth/useProcessMenuTitle'
+import { usePartesProcessPageChrome } from '../../auth/usePartesProcessPageChrome'
 import { getAuthSession } from '../../auth/authSessionStore'
 import { resolveAuthMessage } from '../../auth/authMessages'
 import { listCatalogo } from '../maestros/partesMaestrosApi'
@@ -33,7 +33,10 @@ import { mapPartesTareaToKardexItem } from './mapPartesTareaToKardexItem'
 export function ConsultaKardexMobilePage() {
   const { t, i18n } = useTranslation()
   const dateFormat = resolvePartesDateDisplayFormat(i18n.language)
-  const pageTitle = useProcessMenuTitle(t('partes.mobile.kardexTitle'), '/partes/consulta')
+  const { layoutProps: processChrome } = usePartesProcessPageChrome(
+    t('partes.mobile.kardexTitle'),
+    '/partes/consulta',
+  )
   const session = getAuthSession()
   const readOnly = session?.partes?.tipoFuncional === 'cliente'
   const esSupervisor = Boolean(session?.partes?.esSupervisor)
@@ -223,7 +226,7 @@ export function ConsultaKardexMobilePage() {
   }
 
   return (
-    <ProcessPageLayout title={pageTitle}>
+    <ProcessPageLayout {...processChrome}>
     <div className="partesMobileProcess" data-testid="partesConsultaKardex">
       {error ? <div role="alert">{error}</div> : null}
       <ConsultaKardexList

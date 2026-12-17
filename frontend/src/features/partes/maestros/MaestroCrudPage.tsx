@@ -2,9 +2,8 @@ import { useCallback, useEffect, useMemo, useRef, useState } from 'react'
 import CustomStore from 'devextreme/data/custom_store'
 import DataSource from 'devextreme/data/data_source'
 import type { LoadOptions } from 'devextreme/data'
-import { ProcessPageLayout } from '@paqsuite/react-core'
-import { Column, RemoteOperations } from 'devextreme-react/data-grid'
-import { PartesProcessDataGrid } from '../../../shared/grid/PartesProcessDataGrid'
+import { ProcessDataGrid, ProcessPageLayout } from '@paqsuite/react-core'
+import { Column, LoadPanel, Paging, Pager, RemoteOperations } from 'devextreme-react/data-grid'
 import type dxDataGrid from 'devextreme/ui/data_grid'
 import Button from 'devextreme-react/button'
 import TextBox from 'devextreme-react/text-box'
@@ -13,10 +12,14 @@ import SelectBox from 'devextreme-react/select-box'
 import { Popup } from 'devextreme-react/popup'
 import { confirm } from 'devextreme/ui/dialog'
 import { useTranslation } from 'react-i18next'
-import { useProcessMenuTitle } from '../../auth/useProcessMenuTitle'
+import { usePartesProcessPageChrome } from '../../auth/usePartesProcessPageChrome'
 import { resolveAuthMessage } from '../../auth/authMessages'
 import { getAuthToken } from '../../auth/authSessionStore'
-import { buildAuthPlatformHeaders } from '../../auth/platformContext'
+import { usePartesAuthPlatformHeaders } from '../../auth/usePartesAuthPlatformHeaders'
+import {
+  resolveMaestroGridColumnProps,
+  type MaestroGridColumnDef,
+} from './resolveMaestroGridColumnProps'
 import {
   FormContextErrorAlert,
   shouldShowPageListError,
@@ -29,7 +32,6 @@ import {
   savePartesResource,
 } from './partesMaestrosApi'
 import { maestroGridLoadOptionsToQuery } from './maestroListPaging'
-import { useRemoteGridLoading } from '../../../shared/grid/useRemoteGridLoading'
 
 const MAESTRO_PAGE_SIZE = 20
 
@@ -50,7 +52,7 @@ type MaestroCrudPageProps = {
   title: string
   resourcePath: string
   testIdPrefix: string
-  columns: Array<{ dataField: string; caption: string; dataType?: 'string' | 'number' | 'boolean' | 'date' | 'datetime' }>
+  columns: MaestroGridColumnDef[]
   fields: MaestroField[]
   initialForm: Record<string, unknown>
 }
@@ -63,11 +65,11 @@ export function MaestroCrudPage({
   fields,
   initialForm,
 }: MaestroCrudPageProps) {
-  const { t } = useTranslation()
-  const pageTitle = useProcessMenuTitle(title)
+  const { t, i18n } = useTranslation()
+  const platform = usePartesAuthPlatformHeaders()
+  const { layoutProps: processChrome } = usePartesProcessPageChrome(title)
   const gridRef = useRef<dxDataGrid | null>(null)
   const editingRowRef = useRef<Record<string, unknown> | null>(null)
-  const { loading, beginLoad, endLoad } = useRemoteGridLoading(true)
   const [formOpen, setFormOpen] = useState(false)
   const [editingId, setEditingId] = useState<number | null>(null)
   const [form, setForm] = useState<Record<string, unknown>>(initialForm)
@@ -84,13 +86,7 @@ export function MaestroCrudPage({
     gridRef.current?.instance()?.refresh()
   }, [])
 
-  const beginLoadRef = useRef(beginLoad)
-  beginLoadRef.current = beginLoad
-  const endLoadRef = useRef(endLoad)
-  endLoadRef.current = endLoad
-
   const loadMaestroStore = useRef(async (loadOptions: LoadOptions) => {
-    beginLoadRef.current()
     setListError(null)
     try {
       const query = maestroGridLoadOptionsToQuery({
@@ -111,8 +107,6 @@ export function MaestroCrudPage({
     } catch {
       setListError(resolveAuthMessage('infra.transport'))
       return { data: [] as Record<string, unknown>[], totalCount: 0 }
-    } finally {
-      endLoadRef.current()
     }
   })
 
@@ -221,17 +215,17 @@ export function MaestroCrudPage({
   }
 
   return (
-    <ProcessPageLayout title={pageTitle}>
+    <ProcessPageLayout {...processChrome}>
     <div data-testid={`${testIdPrefix}Page`} style={{ padding: 16 }}>
       {shouldShowPageListError(formOpen, listError) ? (
         <FormContextErrorAlert message={listError} testId={`${testIdPrefix}ListError`} />
       ) : null}
       <div data-testid={`${testIdPrefix}Grid`}>
-        <PartesProcessDataGrid
+        <ProcessDataGrid
+          key={`${testIdPrefix}-${i18n.language}`}
           ref={gridRef}
           dataSource={maestroDataSource}
           keyExpr="id"
-          loading={loading}
           remoteOperations
           pageSizes={{
             GridPageSize1: MAESTRO_PAGE_SIZE,
@@ -242,11 +236,12 @@ export function MaestroCrudPage({
           proceso={`partes.maestros.${resourcePath}`}
           gridId={testIdPrefix}
           accessToken={getAuthToken()}
-          platform={buildAuthPlatformHeaders()}
+          platform={platform}
           onCreate={openCreate}
           createHint={t('partes.common.agregar')}
           createTestId={`${testIdPrefix}Add`}
         >
+          <LoadPanel enabled shading={false} showPane={false} />
           <RemoteOperations
             paging
             filtering
@@ -254,17 +249,16 @@ export function MaestroCrudPage({
             grouping={false}
             summary={false}
           />
+          <Paging defaultPageSize={MAESTRO_PAGE_SIZE} />
+          <Pager visible showPageSizeSelector />
           {columns.map((column) => {
-            const field = fields.find((item) => item.key === column.dataField)
-            const dataType =
-              column.dataType ?? (field?.type === 'check' ? 'boolean' : undefined)
+            const props = resolveMaestroGridColumnProps(column, fields)
             return (
               <Column
                 key={column.dataField}
-                dataField={column.dataField}
-                caption={column.caption}
-                dataType={dataType}
-                allowEditing={dataType === 'boolean' ? false : undefined}
+                dataField={props.dataField}
+                caption={props.caption}
+                dataType={props.dataType}
               />
             )
           })}
@@ -283,7 +277,7 @@ export function MaestroCrudPage({
               },
             ]}
           />
-        </PartesProcessDataGrid>
+        </ProcessDataGrid>
       </div>
 
       <Popup
