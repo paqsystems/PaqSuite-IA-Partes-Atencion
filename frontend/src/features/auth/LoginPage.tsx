@@ -17,10 +17,8 @@ import { applyGuestLocale } from '../../i18n/i18n'
 import { loginRequest } from './authApi'
 import { resolveAuthMessage } from './authMessages'
 import { saveLoginSession } from './authSessionStore'
-import {
-  applyPartesAppearance,
-  getActiveEmpresaThemeFromSession,
-} from '../../theme/devExtremeThemeSwitcher'
+import { applyPartesAppearance } from '../../theme/applyPartesAppearance'
+import { getActiveEmpresaThemeFromSession } from '../../theme/devExtremeThemeSwitcher'
 import { bootstrapAuthenticatedSession } from './authBootstrap'
 import { searchHasResetToken } from './guestLanding'
 import { resolvePostLoginRoute } from './postLoginRouter'
@@ -135,22 +133,24 @@ export function LoginPage() {
 
     const form = event.currentTarget
     const creds = resolveCredentialsFromDom(form)
+    const clienteFromUrl = searchParams.get('cliente')?.trim() ?? ''
+    const loginTenant = native ? creds.tenant : clienteFromUrl || undefined
 
     try {
       if (native) {
         resolvePlatformCliente(creds.tenant)
+      } else if (loginTenant) {
+        resolvePlatformCliente(loginTenant)
       }
       const result = await loginRequest({
         usuario: creds.usuario,
         password: creds.password,
         locale,
-        tenant: native ? creds.tenant : undefined,
+        tenant: loginTenant,
       })
 
       if (result.kind === 'ok') {
-        const clienteCode = resolvePlatformCliente(
-          native ? creds.tenant : undefined,
-        )
+        const clienteCode = resolvePlatformCliente(loginTenant)
         const session = saveLoginSession(result.envelope.resultado, clienteCode)
         void applyPartesAppearance(
           getActiveEmpresaThemeFromSession({

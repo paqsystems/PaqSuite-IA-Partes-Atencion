@@ -1,25 +1,28 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react'
 import Button from 'devextreme-react/button'
 import DateBox from 'devextreme-react/date-box'
-import { Column } from 'devextreme-react/data-grid'
+import { Column, Paging, Pager } from 'devextreme-react/data-grid'
 import { useTranslation } from 'react-i18next'
 import { Link } from 'react-router-dom'
 import {
   ConsultaKardexList,
   DashboardContainer,
   isNativeApp,
+  ProcessDataGrid,
+  ProcessFilterMeta,
+  ProcessFiltersBar,
   ProcessPageLayout,
+  useProcessGridFilters,
+  type ProcessFilterFieldDescriptor,
 } from '@paqsuite/react-core'
-import { PartesProcessDataGrid } from '../../../shared/grid/PartesProcessDataGrid'
-import { partesDefaultPageSizes } from '../../../shared/grid/partesDefaultPageSizes'
-import { useRemoteGridLoading } from '../../../shared/grid/useRemoteGridLoading'
 import { getAuthToken } from '../../auth/authSessionStore'
-import { useProcessMenuTitle } from '../../auth/useProcessMenuTitle'
-import { buildAuthPlatformHeaders } from '../../auth/platformContext'
+import { usePartesProcessPageChrome } from '../../auth/usePartesProcessPageChrome'
+import { usePartesAuthPlatformHeaders } from '../../auth/usePartesAuthPlatformHeaders'
 import { resolveAuthMessage } from '../../auth/authMessages'
 import { formatMinutosAsHhMm, todayIsoDate } from '../carga/partesTareaDuration'
 import { fetchDashboard, fetchDashboardParametros } from './partesInformeApi'
 import { mapDashboardTopToKardexItem } from '../mobile/mapPartesTareaToKardexItem'
+import './PartesDashboardPage.css'
 
 function currentMonthValue(date = new Date()): string {
   return `${date.getFullYear()}-${String(date.getMonth() + 1).padStart(2, '0')}`
@@ -33,8 +36,9 @@ function monthRange(mes: string): { fechaDesde: string; fechaHasta: string } {
 }
 
 export function PartesDashboardPage() {
-  const { t } = useTranslation()
-  const pageTitle = useProcessMenuTitle(t('dashboard.title'), '/partes')
+  const { t, i18n } = useTranslation()
+  const platform = usePartesAuthPlatformHeaders()
+  const { layoutProps: processChrome } = usePartesProcessPageChrome(t('dashboard.title'), '/partes')
   const native = isNativeApp()
   const [mes, setMes] = useState(currentMonthValue())
   const [refreshSeg, setRefreshSeg] = useState(60)
@@ -44,17 +48,20 @@ export function PartesDashboardPage() {
     Array<{ codigo: string; descripcion: string; totalMinutos: number; cantidadTareas: number }>
   >([])
   const [error, setError] = useState<string | null>(null)
-  const { loading, beginLoad, endLoad } = useRemoteGridLoading(true)
+  const [loading, setLoading] = useState(true)
   const seqRef = useRef(0)
+
+  const mesRef = useRef(mes)
+  mesRef.current = mes
 
   const load = useCallback(async (showOverlay = true) => {
     const seq = ++seqRef.current
     if (showOverlay) {
-      beginLoad()
+      setLoading(true)
     }
     setError(null)
     try {
-      const result = await fetchDashboard({ mes })
+      const result = await fetchDashboard({ mes: mesRef.current })
       if (seq !== seqRef.current) {
         return
       }
@@ -67,16 +74,46 @@ export function PartesDashboardPage() {
       } else {
         setError(resolveAuthMessage('infra.transport'))
       }
-    } catch {
-      if (seq === seqRef.current) {
-        setError(resolveAuthMessage('infra.unexpected'))
-      }
     } finally {
-      if (showOverlay) {
-        endLoad()
+      if (seq === seqRef.current && showOverlay) {
+        setLoading(false)
       }
     }
-  }, [beginLoad, endLoad, mes])
+  }, [])
+
+  const refreshDashboardGrid = useCallback(() => {
+    void load()
+  }, [load])
+
+  const { applyFilters, onGridRefresh } = useProcessGridFilters({
+    refreshGrid: refreshDashboardGrid,
+  })
+
+  const dashboardFiltroFields = useMemo((): ProcessFilterFieldDescriptor[] => {
+    return [
+      {
+        kind: 'custom',
+        id: 'dashboardMes',
+        label: t('dashboard.periodo'),
+        minWidth: 200,
+        render: () => (
+          <DateBox
+            value={mes}
+            type="date"
+            stylingMode="outlined"
+            displayFormat="yyyy-MM"
+            calendarOptions={{ zoomLevel: 'year', maxZoomLevel: 'year', minZoomLevel: 'century' }}
+            inputAttr={{ 'data-testid': 'partesDashboardMesFilter' }}
+            onValueChanged={(e) => {
+              if (e.value) {
+                setMes(currentMonthValue(new Date(e.value as Date)))
+              }
+            }}
+          />
+        ),
+      },
+    ]
+  }, [mes, t])
 
   useEffect(() => {
     void fetchDashboardParametros().then((result) => {
@@ -88,7 +125,8 @@ export function PartesDashboardPage() {
 
   useEffect(() => {
     void load()
-  }, [load])
+    // eslint-disable-next-line react-hooks/exhaustive-deps -- carga inicial
+  }, [])
 
   useEffect(() => {
     if (native || refreshSeg <= 0) {
@@ -101,6 +139,8 @@ export function PartesDashboardPage() {
   }, [load, refreshSeg, native])
 
   const range = monthRange(mes)
+  const showInitialLoading = loading && top.length === 0 && !error
+  const gridRefreshing = loading && top.length > 0
   const topKardex = useMemo(
     () =>
       top.map((row) =>
@@ -126,7 +166,7 @@ export function PartesDashboardPage() {
   if (native) {
     return (
       <ProcessPageLayout
-        title={pageTitle}
+        {...processChrome}
         toolbar={
           <div className="partesMobileProcessToolbar">
             {mesPicker}
@@ -188,69 +228,88 @@ export function PartesDashboardPage() {
   }
 
   return (
-    <ProcessPageLayout
-      title={pageTitle}
-      toolbar={
-        <>
-          <DateBox
-            value={mes}
-            type="date"
-            displayFormat="yyyy-MM"
-            calendarOptions={{ zoomLevel: 'year', maxZoomLevel: 'year', minZoomLevel: 'century' }}
-            onValueChanged={(e) => {
-              if (e.value) {
-                setMes(currentMonthValue(new Date(e.value as Date)))
-              }
-            }}
-          />
-          <Button
-            text={t('dashboard.refresh')}
-            onClick={() => void load()}
-            elementAttr={{ 'data-testid': 'partesDashboardRefresh' }}
-          />
-          <Link to="/partes/informes/paquete-horas" data-testid="partesDashboardLinkPaquete">
-            {t('dashboard.linkPaqueteHoras')}
-          </Link>
-        </>
-      }
-    >
-    <div className="pqProcessPage" data-testid="partesDashboardRoot">
+    <ProcessPageLayout {...processChrome}>
+    <div className="partes-dashboard pqProcessPage" data-testid="partesDashboardRoot">
+      <div style={{ marginBottom: 12 }}>
+        <ProcessFiltersBar
+          data-testid="partesDashboardFiltros"
+          searchTestId="partesDashboardSearch"
+          searchHint={t('dashboard.refresh')}
+          searchDisabled={loading}
+          fields={dashboardFiltroFields}
+          onSearch={applyFilters}
+          afterCard={
+            <ProcessFilterMeta>
+              <Link to="/partes/informes/paquete-horas" data-testid="partesDashboardLinkPaquete">
+                {t('dashboard.linkPaqueteHoras')}
+              </Link>
+              {refreshSeg > 0 ? (
+                <span>
+                  {t('dashboard.autoRefresh', { seconds: refreshSeg })}
+                </span>
+              ) : null}
+            </ProcessFilterMeta>
+          }
+        />
+      </div>
       {error ? (
         <div role="alert" className="error">
           {error}
         </div>
       ) : null}
 
-      <div className="pqProcessStats">
-        <div data-testid="partesDashboardTotalMinutos">
-          <strong>{t('dashboard.totalMinutos')}:</strong> {formatMinutosAsHhMm(totalMinutos)}
+      {showInitialLoading ? (
+        <div className="partes-dashboard__loading" role="status" data-testid="partesDashboardLoading">
+          {t('dashboard.loading')}
         </div>
-        <div data-testid="partesDashboardCantidad">
-          <strong>{t('dashboard.cantidadTareas')}:</strong> {cantidadTareas}
-        </div>
-        <div className="pqProcessMuted">
-          {t('dashboard.periodo')}: {range.fechaDesde} → {range.fechaHasta}
-          {!native && refreshSeg > 0
-            ? ` · ${t('dashboard.autoRefresh', { seconds: refreshSeg })}`
-            : ''}
-        </div>
-      </div>
+      ) : (
+        <>
+          <p className="partes-dashboard__meta">
+            {t('dashboard.periodo')}: {range.fechaDesde} → {range.fechaHasta}
+          </p>
 
-      <h3 className="pqProcessTitle" style={{ fontSize: '1.15rem' }}>
-        {t('dashboard.topClientes')}
-      </h3>
-      <PartesProcessDataGrid
+          <div className="ps-kpis">
+            <article className="ps-kpi" data-testid="partesDashboardTotalMinutos">
+              <div className="ps-kpi-icon ps-kpi-icon--hours" aria-hidden>
+                <i className="dx-icon-clock" />
+              </div>
+              <div>
+                <div className="ps-kpi-label">{t('dashboard.totalMinutos')}</div>
+                <div className="ps-kpi-value">{formatMinutosAsHhMm(totalMinutos)}</div>
+                <p className="ps-kpi-note">{mes}</p>
+              </div>
+            </article>
+            <article className="ps-kpi" data-testid="partesDashboardCantidad">
+              <div className="ps-kpi-icon ps-kpi-icon--tasks" aria-hidden>
+                <i className="dx-icon-check" />
+              </div>
+              <div>
+                <div className="ps-kpi-label">{t('dashboard.cantidadTareas')}</div>
+                <div className="ps-kpi-value">{cantidadTareas}</div>
+                <p className="ps-kpi-note">{t('dashboard.topClientes')}</p>
+              </div>
+            </article>
+          </div>
+
+          <h3 className="partes-dashboard__section-title">{t('dashboard.topClientes')}</h3>
+        </>
+      )}
+
+      {!showInitialLoading ? (
+      <ProcessDataGrid
+        key={`dashboardTop-${i18n.language}`}
         dataSource={top}
         keyExpr="codigo"
         showBorders
-        loading={loading}
-        onRefresh={() => void load()}
+        loading={gridRefreshing}
+        onRefresh={onGridRefresh}
         proceso="partes.dashboard"
         gridId="dashboardTop"
         accessToken={getAuthToken()}
-        platform={buildAuthPlatformHeaders()}
-        pageSizes={partesDefaultPageSizes}
+        platform={platform}
       >
+        <Paging defaultPageSize={20} />
+        <Pager visible showPageSizeSelector />
         <Column dataField="codigo" caption={t('dashboard.colCodigo')} />
         <Column dataField="descripcion" caption={t('dashboard.colCliente')} />
         <Column
@@ -260,7 +319,8 @@ export function PartesDashboardPage() {
           customizeText={(cell) => formatMinutosAsHhMm(Number(cell.value ?? 0))}
         />
         <Column dataField="cantidadTareas" caption={t('dashboard.colTareas')} dataType="number" />
-      </PartesProcessDataGrid>
+      </ProcessDataGrid>
+      ) : null}
     </div>
     </ProcessPageLayout>
   )

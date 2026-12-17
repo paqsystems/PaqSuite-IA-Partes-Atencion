@@ -3,21 +3,17 @@
 namespace App\Http\Controllers\Api\V1\Admin;
 
 use App\Http\Controllers\Controller;
-use App\Support\EmpresaThemeCatalog;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Validator;
-use Illuminate\Validation\Rule;
 use PaqSuite\LaravelCore\Http\Responses\ApiResponse;
 use PaqSuite\LaravelCore\Http\Responses\PaqSuiteEnvelopeCatalog;
 use PaqSuite\LaravelCore\Security\EmpresaAdminRepository;
+use PaqSuite\LaravelCore\Security\EmpresaThemeCatalog;
 
 /**
  * Consulta/edición empresas (GEN-06). MONO: sin alta/baja — solo `update`.
- * Contrato SPEC: nombreEmpresa / habilitada / theme.
- *
- * Theme: persistencia stock DX; entrada acepta también `paqsuite.*` del SDK;
- * respuestas del ABM exponen `paqsuite.*` para el SelectBox A1.
+ * Persistencia canónica `paqsuite.*` (IAT-79).
  */
 final class EmpresasController extends Controller
 {
@@ -29,9 +25,7 @@ final class EmpresasController extends Controller
     public function index(): JsonResponse
     {
         return ApiResponse::success([
-            'items' => EmpresaThemeCatalog::mapItemsThemeForUi(
-                $this->empresaAdminRepository->listAll()
-            ),
+            'items' => $this->mapItemsForApi($this->empresaAdminRepository->listAll()),
         ]);
     }
 
@@ -43,7 +37,7 @@ final class EmpresasController extends Controller
         }
 
         return ApiResponse::success([
-            'item' => EmpresaThemeCatalog::mapItemThemeForUi($item),
+            'item' => $this->mapItemForApi($item),
         ]);
     }
 
@@ -52,7 +46,7 @@ final class EmpresasController extends Controller
         $validator = Validator::make($request->all(), [
             'nombreEmpresa' => ['sometimes', 'string', 'max:255'],
             'habilitada' => ['sometimes', 'boolean'],
-            'theme' => ['sometimes', 'nullable', 'string', Rule::in(EmpresaThemeCatalog::acceptedInputValues())],
+            'theme' => ['sometimes', 'nullable', 'string'],
         ]);
 
         if ($validator->fails()) {
@@ -64,8 +58,8 @@ final class EmpresasController extends Controller
 
         $data = $validator->validated();
         if (array_key_exists('theme', $data)) {
-            $data['theme'] = EmpresaThemeCatalog::normalizeForPersistence(
-                $data['theme'] !== null ? (string) $data['theme'] : null
+            $data['theme'] = EmpresaThemeCatalog::toPersistedTheme(
+                $data['theme'] !== null && (string) $data['theme'] !== '' ? (string) $data['theme'] : null
             );
         }
 
@@ -75,7 +69,31 @@ final class EmpresasController extends Controller
         }
 
         return ApiResponse::success([
-            'item' => EmpresaThemeCatalog::mapItemThemeForUi($item),
+            'item' => $this->mapItemForApi($item),
         ]);
+    }
+
+    /**
+     * @param  array<string, mixed>  $item
+     * @return array<string, mixed>
+     */
+    private function mapItemForApi(array $item): array
+    {
+        if (array_key_exists('theme', $item)) {
+            $item['theme'] = EmpresaThemeCatalog::normalize(
+                $item['theme'] !== null ? (string) $item['theme'] : null
+            );
+        }
+
+        return $item;
+    }
+
+    /**
+     * @param  list<array<string, mixed>>  $items
+     * @return list<array<string, mixed>>
+     */
+    private function mapItemsForApi(array $items): array
+    {
+        return array_map(fn (array $item): array => $this->mapItemForApi($item), $items);
     }
 }

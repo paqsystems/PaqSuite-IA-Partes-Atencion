@@ -27,10 +27,48 @@ describe('GEN-19 host wiring PA-09 / PA-10', () => {
     expect(source).not.toContain('[session?.activeCompanyId, session?.empresas]')
   })
 
+  it('ShellPage O1: applyPartesAppearance, bridge tokens y footer regla 46', () => {
+    const source = readFileSync(join(dir, 'ShellPage.tsx'), 'utf8')
+    expect(source).toContain('applyPartesAppearance')
+    expect(source).toContain('syncPsShellBridgeTokens')
+    expect(source).toContain('empresa: tenantCode')
+    expect(source).toContain('cliente: installationLabel')
+    expect(source).toContain('installationName')
+  })
+
+  it('main.tsx bootstraps tema desde sesión almacenada', () => {
+    const source = readFileSync(join(srcRoot, 'main.tsx'), 'utf8')
+    expect(source).toContain('getAuthSession')
+    expect(source).toContain('resolveSessionThemeKey')
+    expect(source).toContain('applyPartesAppearance')
+  })
+
   it('ShellPage abre procesos con openShellProcess y no delega openInNewTab al SDK', () => {
     const source = readFileSync(join(dir, 'ShellPage.tsx'), 'utf8')
     expect(source).toContain('openShellProcess')
     expect(source).toContain('openInNewTab={false}')
     expect(source).toContain('readOpenInNewTabPreference')
+  })
+
+  it('ShellPage O2: migas GEN-07 (5.C1)', () => {
+    const source = readFileSync(join(dir, 'ShellPage.tsx'), 'utf8')
+    expect(source).toContain('resolveShellHeaderCrumb')
+    expect(source).toContain('ShellHeaderCrumb')
+    expect(source).toContain('navigationCrumb')
+  })
+
+  it('ShellPage: marca GEN-101 (product.title + ShellBrand + chip PaqSuite)', () => {
+    const source = readFileSync(join(dir, 'ShellPage.tsx'), 'utf8')
+    expect(source).toContain('ShellBrand')
+    expect(source).toContain('product.title')
+    expect(source).toContain('menuSidebarLabelsFromT')
+    expect(source).toContain('formatUserMenuAppearanceCaption')
+    expect(source).toContain('findProcessRouteByMenuKey')
+    expect(source).toContain('activeRouteName={location.pathname}')
+    const menuSidebar = readFileSync(
+      join(dir, '../partes/PartesMenuSidebar.tsx'),
+      'utf8',
+    )
+    expect(menuSidebar).toContain('storageAppId="partes"')
   })
 })

@@ -5,6 +5,7 @@ namespace App\Http\Controllers\Api\V1\Auth;
 use App\Http\Controllers\Controller;
 use App\Http\Middleware\EnsurePartesFunctionalProfile;
 use App\Models\User;
+use App\Services\Auth\SessionAuthPayloadAugmenter;
 use App\Services\Auth\UserEmpresasResolver;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
@@ -17,7 +18,8 @@ final class MeController extends Controller
 {
     public function __construct(
         private readonly UserEmpresasResolver $userEmpresasResolver,
-        private readonly ParametroStore $parametroStore
+        private readonly ParametroStore $parametroStore,
+        private readonly SessionAuthPayloadAugmenter $sessionAuthPayloadAugmenter,
     ) {
     }
 
@@ -49,6 +51,8 @@ final class MeController extends Controller
         $resultado['passwordLongitudMin'] = $passwordLongitudMin;
 
         $resultado['partes'] = $partes;
+
+        $resultado = $this->sessionAuthPayloadAugmenter->augment($resultado);
 
         return ApiResponse::success($resultado);
     }

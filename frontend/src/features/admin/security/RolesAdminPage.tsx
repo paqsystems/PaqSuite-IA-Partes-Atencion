@@ -9,7 +9,7 @@ export function RolesAdminPage() {
   const navigate = useNavigate()
 
   return (
-    <div data-testid="adminRolesPage" style={{ padding: 16 }}>
+    <div data-testid="adminRolesPage">
       <SecurityRolesPage
         accessToken={getAuthToken()}
         platform={buildAuthPlatformHeaders()}

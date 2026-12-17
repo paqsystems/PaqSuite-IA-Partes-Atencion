@@ -68,7 +68,7 @@ export function usePartesDuracionHorasSummaryItemsForRemoteGrid(
   )
 }
 
-/** Pie de grilla: suma de columna `duracionHoras` (horas decimales). */
+/** Pie de grilla client-side: suma `duracionHoras` (DX no cablea `calculateCustomSummary` en ProcessDataGrid). */
 export function usePartesDuracionHorasSummaryItems() {
   const { t, i18n } = useTranslation()
   const sumLabel = t('grid.summary.sum')
@@ -76,12 +76,11 @@ export function usePartesDuracionHorasSummaryItems() {
   return useMemo(
     () => [
       {
-        column: 'duracionMinutos',
-        summaryType: 'custom' as const,
+        column: 'duracionHoras',
+        summaryType: 'sum' as const,
         name: PARTES_DURACION_HORAS_SUMMARY_NAME,
-        showInColumn: 'duracionHoras',
         customizeText: (info: { value?: string | number | Date }) => {
-          const hours = Number(info.value ?? 0) / 60
+          const hours = Number(info.value ?? 0)
           const formatted = formatDuracionHorasSummaryValue(hours, i18n.language)
           return `${sumLabel}: ${formatted} ${hoursSuffix}`
         },

@@ -34,6 +34,10 @@ export type AuthSession = {
   db: PaqSuiteDb
   empresas: AuthEmpresa[]
   activeCompanyId?: number
+  /** Tema shell MONO (`paqsuite.*`) desde `pq_empresa`. */
+  theme?: string
+  /** Nombre visible instalación (footer regla 46). */
+  installationName?: string
   /** Código X-Paq-Cliente con el que se emitió el token (Sanctum por BD). */
   cliente?: string
   partes?: PartesSessionContext

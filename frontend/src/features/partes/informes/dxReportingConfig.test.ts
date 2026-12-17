@@ -68,6 +68,6 @@ describe('dxReportingConfig', () => {
         reportUrlDefault: DEFAULT_DX_REPORT_URL,
         processCode: 'partes.informes.consultaDetallada',
       }),
-    ).toBe('partes.consultaDetallada.principal')
+    ).toBe('partes-consultaDetallada-principal')
   })
 })

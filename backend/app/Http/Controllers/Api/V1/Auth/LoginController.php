@@ -7,6 +7,7 @@ use App\Models\User;
 use App\Services\Auth\PostLoginBusinessGate;
 use App\Services\Auth\PostLoginBusinessGateException;
 use App\Services\Auth\SanctumAuthTokenIssuer;
+use App\Services\Auth\SessionAuthPayloadAugmenter;
 use App\Services\Auth\UserEmpresasResolver;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
@@ -27,7 +28,8 @@ final class LoginController extends Controller
         private readonly ParametroStore $parametroStore,
         private readonly UserPreferencesRepository $userPreferencesRepository,
         private readonly LocaleNormalizer $localeNormalizer,
-        private readonly SanctumAuthTokenIssuer $sanctumAuthTokenIssuer
+        private readonly SanctumAuthTokenIssuer $sanctumAuthTokenIssuer,
+        private readonly SessionAuthPayloadAugmenter $sessionAuthPayloadAugmenter,
     ) {
     }
 
@@ -86,6 +88,8 @@ final class LoginController extends Controller
         if (isset($gateExtra['partes']) && is_array($gateExtra['partes'])) {
             $resultado['partes'] = $gateExtra['partes'];
         }
+
+        $resultado = $this->sessionAuthPayloadAugmenter->augment($resultado);
 
         return ApiResponse::success($resultado);
     }

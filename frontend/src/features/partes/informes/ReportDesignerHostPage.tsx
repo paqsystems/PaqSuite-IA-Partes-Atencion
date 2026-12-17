@@ -4,10 +4,11 @@ import { useTranslation } from 'react-i18next'
 import { useSearchParams } from 'react-router-dom'
 import { getAuthToken } from '../../auth/authSessionStore'
 import { buildAuthPlatformHeaders } from '../../auth/platformContext'
-import { useProcessMenuTitle } from '../../auth/useProcessMenuTitle'
+import { usePartesProcessPageChrome } from '../../auth/usePartesProcessPageChrome'
 import { DxReportDesignerPanel } from './DxReportDesignerPanel'
 import { EmissionDesignSmartCaptureSlot } from './EmissionDesignSmartCaptureSlot'
 import { ReportDesignerPageErrorBoundary } from './ReportDesignerPageErrorBoundary'
+import { normalizeEmissionReportCode } from './emissionReportCatalog'
 import { readInitialProcessCodeFromSearch } from './reportDesignerInitialProcess'
 import {
   ackLayoutBackup,
@@ -26,7 +27,10 @@ export function ReportDesignerHostPage() {
   const [searchParams] = useSearchParams()
   const initialProcessCode = readInitialProcessCodeFromSearch(searchParams)
   const native = isNativeApp()
-  const pageTitle = useProcessMenuTitle(t('emissions.designer.title'), '/emisiones/disenador')
+  const { layoutProps: processChrome } = usePartesProcessPageChrome(
+    t('emissions.designer.title'),
+    '/emisiones/disenador',
+  )
   const accessToken = getAuthToken() ?? undefined
   const platform = useMemo(() => buildAuthPlatformHeaders(), [])
   const [designerRemountKey, setDesignerRemountKey] = useState(0)
@@ -41,7 +45,7 @@ export function ReportDesignerHostPage() {
   }, [])
 
   return (
-    <ProcessPageLayout title={pageTitle}>
+    <ProcessPageLayout {...processChrome}>
       <div
         data-testid="partesEmisionesDisenadorPage"
         style={{ padding: 16, minHeight: '60vh' }}
@@ -56,7 +60,9 @@ export function ReportDesignerHostPage() {
             t={(key) => t(key)}
             renderDesigner={(context) => {
               const showSc = !native && context.processCode === DESIGN_SC_PROCESS
-              const reportUrl = context.reportCode ?? null
+              const reportUrl = context.reportCode
+                ? normalizeEmissionReportCode(context.reportCode)
+                : null
 
               const commitPending = async () => {
                 if (!reportUrl) {
@@ -104,7 +110,6 @@ export function ReportDesignerHostPage() {
                   <EmissionDesignHydrateGate
                     processCode={context.processCode}
                     reportCode={context.reportCode}
-                    onHydrateDone={onAppliedRefresh}
                   >
                     <DxReportDesignerPanel
                       key={`dx-${designerRemountKey}-${context.reportCode ?? 'none'}`}

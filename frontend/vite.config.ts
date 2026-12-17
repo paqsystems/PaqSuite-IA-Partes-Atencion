@@ -65,6 +65,10 @@ export default defineConfig(({ mode }) => {
       frameworkReactCoreRoot,
       'src/ui/shell/shellLayout.css',
     )
+    resolveAlias['@paqsuite/react-core/paq.css'] = path.join(
+      frameworkReactCoreRoot,
+      'src/ui/professional/paq.css',
+    )
     resolveAlias['@paqsuite/react-core'] = path.join(frameworkReactCoreRoot, 'src/index.ts')
   }
 

@@ -360,6 +360,14 @@
             "dependsOn": []
         },
         {
+            "id": "partes-migration-2026_12_09_120000_add_pq_menus_description_columns",
+            "kind": "migration",
+            "target": "dictionary",
+            "path": "database/migrations/2026_12_09_120000_add_pq_menus_description_columns.php",
+            "checksum": "a3d666947d98ebf2ef5b2e33a356f7e15a17651e0072bf78efbdb678c94f28dc",
+            "dependsOn": []
+        },
+        {
             "id": "partes-migration-2026_12_13_100001_align_pq_grid_layouts_owner_user_columns",
             "kind": "migration",
             "target": "dictionary",
@@ -388,7 +396,7 @@
             "kind": "sql",
             "target": "dictionary",
             "path": "database/sp/pq_sp_admin_menu_list_enabled.sql",
-            "checksum": "71399df3cab3fdf573da5da120676f89e1070ea4c3786701e4c03442ce13660f",
+            "checksum": "a83beebe7e07dea7a237f602b0e70bc57a00a20157cb8a98efa32e46a7e22883",
             "dependsOn": []
         },
         {
@@ -620,7 +628,7 @@
             "kind": "sql",
             "target": "dictionary",
             "path": "database/sp/pq_sp_user_menu.sql",
-            "checksum": "2f7a2b85d9826510a9d10005f405c8de08de45bac4bff1eef554079ae986378f",
+            "checksum": "b487e6d832925497dc1d73b94011609ac23fa8a6f54294b19a70bad620fe91e7",
             "dependsOn": []
         },
         {

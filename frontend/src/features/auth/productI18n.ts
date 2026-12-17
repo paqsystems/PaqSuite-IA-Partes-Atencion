@@ -1,4 +1,11 @@
 import type { LocaleCode } from '@paqsuite/react-core'
+import {
+  menuDescEn,
+  menuDescEs,
+  menuDescFr,
+  menuDescIt,
+  menuDescPt,
+} from './productI18nMenuDesc'
 
 /** Menú (`menu.*`) + branding producto (`product.*`) — 5 locales. */
 const es: Record<string, string> = {
@@ -32,7 +39,8 @@ const es: Record<string, string> = {
   'menu.soporte_tecnico': 'Soporte Técnico',
   'menu.partes_disenador_emisiones': 'Diseñador de emisiones',
   'menu.tareas_programadas': 'Tareas programadas',
-}
+  ...menuDescEs,
+};
 
 const en: Record<string, string> = {
   'product.title': 'Service Parts',
@@ -65,7 +73,8 @@ const en: Record<string, string> = {
   'menu.soporte_tecnico': 'Technical support',
   'menu.partes_disenador_emisiones': 'Report designer',
   'menu.tareas_programadas': 'Scheduled tasks',
-}
+  ...menuDescEn,
+};
 
 const pt: Record<string, string> = {
   'product.title': 'Partes de Atendimento',
@@ -98,7 +107,8 @@ const pt: Record<string, string> = {
   'menu.soporte_tecnico': 'Suporte técnico',
   'menu.partes_disenador_emisiones': 'Designer de emissões',
   'menu.tareas_programadas': 'Tarefas programadas',
-}
+  ...menuDescPt,
+};
 
 const fr: Record<string, string> = {
   'product.title': 'Fiches d’intervention',
@@ -131,7 +141,8 @@ const fr: Record<string, string> = {
   'menu.soporte_tecnico': 'Support technique',
   'menu.partes_disenador_emisiones': 'Concepteur de rapports',
   'menu.tareas_programadas': 'Tâches planifiées',
-}
+  ...menuDescFr,
+};
 
 const it: Record<string, string> = {
   'product.title': 'Rapporti di intervento',
@@ -164,7 +175,8 @@ const it: Record<string, string> = {
   'menu.soporte_tecnico': 'Supporto tecnico',
   'menu.partes_disenador_emisiones': 'Designer report',
   'menu.tareas_programadas': 'Attività pianificate',
-}
+  ...menuDescIt,
+};
 
 export const productI18nCatalogs: Record<LocaleCode, Record<string, string>> = {
   es,

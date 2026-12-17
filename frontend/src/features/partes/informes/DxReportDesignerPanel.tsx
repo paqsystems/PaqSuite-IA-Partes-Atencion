@@ -55,7 +55,6 @@ export function DxReportDesignerPanel({ context }: DxReportDesignerPanelProps) {
     >
       <Suspense fallback={<div data-testid="emissions.designer.loading">{t('emissions.designer.loading')}</div>}>
         <LazyDxReportDesignerApp
-          key={reportUrl}
           reportUrl={reportUrl}
           host={config.host}
           getDesignerModelAction={getDesignerModelAction}

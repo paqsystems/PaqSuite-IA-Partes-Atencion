@@ -1,35 +1,31 @@
 import { useCallback, useEffect, useMemo, useState, type ReactNode } from 'react'
-import { Column, Selection } from 'devextreme-react/data-grid'
+import { Column, Paging, Pager, Selection } from 'devextreme-react/data-grid'
 import Button from 'devextreme-react/button'
-import DateBox from 'devextreme-react/date-box'
 import SelectBox from 'devextreme-react/select-box'
 import { useTranslation } from 'react-i18next'
 import {
   EmissionDialog,
   getEmissionProcess,
   isNativeApp,
+  ProcessDataGrid,
+  ProcessFiltersBar,
   ProcessPageLayout,
+  useProcessGridFilters,
 } from '@paqsuite/react-core'
-import { PartesProcessDataGrid } from '../../../shared/grid/PartesProcessDataGrid'
-import { partesDefaultPageSizes } from '../../../shared/grid/partesDefaultPageSizes'
-import { useRemoteGridLoading } from '../../../shared/grid/useRemoteGridLoading'
 import { getAuthSession, getAuthToken } from '../../auth/authSessionStore'
-import { buildAuthPlatformHeaders } from '../../auth/platformContext'
+import { usePartesAuthPlatformHeaders } from '../../auth/usePartesAuthPlatformHeaders'
 import { resolveAuthMessage } from '../../auth/authMessages'
 import {
-  resolvePartesDateDisplayFormat,
   dateSerializationFormat,
   DURACION_HORAS_NUMBER_FORMAT,
   enrichRowsWithDuracionHoras,
   formatMinutosAsHhMm,
-  isoDateFromDateBox,
 } from '../carga/partesTareaDuration'
 import { monthRange, currentMonthValue } from './PartesDashboardPage'
 import { usePartesDuracionHorasSummaryItems, usePartesMinutosColumnSummaryItems } from '../partesGridSummary'
 import { listCatalogo, listPartesResource } from '../maestros/partesMaestrosApi'
 import { fetchInformeAgrupado, fetchInformeTareas } from './partesInformeApi'
 import { enrichRowsWithDiaSemana } from './partesInformeDiaSemana'
-import { ConsultaDetalladaMobileView } from '../mobile/ConsultaDetalladaMobileView'
 import { PartesInformeGrillaPivotSection } from './PartesInformeGrillaPivotSection'
 import {
   buildPartesConsultaDetalladaPivotCatalog,
@@ -42,7 +38,9 @@ import {
   type ConsultaDetalladaEstadoCerrado,
 } from './consultaDetalladaHostContext'
 import { setEmissionHostContextSnapshot } from './emissionHostContextBridge'
-import { useProcessMenuTitle } from '../../auth/useProcessMenuTitle'
+import { usePartesProcessPageChrome } from '../../auth/usePartesProcessPageChrome'
+import { buildPartesTareaFiltrosFields } from '../filters/partesTareaFilterFields'
+import type { ProcessFilterFieldDescriptor } from '@paqsuite/react-core'
 
 function formatDuracionCell(cell: { value?: unknown }) {
   return formatMinutosAsHhMm(Number(cell.value ?? 0))
@@ -52,33 +50,18 @@ const CONSULTA_DETALLADA_ID = 'partes.consultaDetallada'
 const CONSULTA_AGRUPADA_ID = 'partes.consultasAgrupadas'
 const CONSULTA_DETALLADA_PROCESS = 'partes.informes.consultaDetallada'
 
-function catalogDisplay(item: Record<string, unknown> | null, descriptionKey: 'nombre' | 'descripcion'): string {
-  if (!item) {
-    return ''
-  }
-  return `${String(item.code ?? '')} — ${String(item[descriptionKey] ?? '')}`
-}
-
 export function ConsultaDetalladaPage() {
-  if (isNativeApp()) {
-    return <ConsultaDetalladaMobileView />
-  }
-  return <ConsultaDetalladaWebPage />
-}
-
-function ConsultaDetalladaWebPage() {
   const { t, i18n } = useTranslation()
-  const dateFormat = resolvePartesDateDisplayFormat(i18n.language)
-  const pageTitle = useProcessMenuTitle(
+  const { layoutProps: processChrome } = usePartesProcessPageChrome(
     t('partes.informe.page.consultaDetallada'),
     '/partes/informes/consulta-detallada',
   )
-  const native = false as boolean
+  const native = isNativeApp()
   const session = getAuthSession()
   const esSupervisor = Boolean(session?.partes?.esSupervisor)
   const isCliente = session?.partes?.tipoFuncional === 'cliente'
   const accessToken = getAuthToken()
-  const platform = useMemo(() => buildAuthPlatformHeaders(), [])
+  const platform = usePartesAuthPlatformHeaders()
   const defaultRange = monthRange(currentMonthValue())
   const [fechaDesde, setFechaDesde] = useState(defaultRange.fechaDesde)
   const [fechaHasta, setFechaHasta] = useState(defaultRange.fechaHasta)
@@ -88,7 +71,7 @@ function ConsultaDetalladaWebPage() {
   const [estadoCerrado, setEstadoCerrado] = useState<ConsultaDetalladaEstadoCerrado>('todas')
   const [rawRows, setRawRows] = useState<Record<string, unknown>[]>([])
   const [total, setTotal] = useState(0)
-  const { loading, beginLoad, endLoad } = useRemoteGridLoading(true)
+  const [loading, setLoading] = useState(true)
   const [error, setError] = useState<string | null>(null)
   const [emissionEnabled, setEmissionEnabled] = useState(false)
   const [emitDialogVisible, setEmitDialogVisible] = useState(false)
@@ -184,7 +167,7 @@ function ConsultaDetalladaWebPage() {
   }, [syncHostContext])
 
   const load = useCallback(async () => {
-    beginLoad()
+    setLoading(true)
     setError(null)
     setSelectedTareaIds([])
     try {
@@ -192,9 +175,9 @@ function ConsultaDetalladaWebPage() {
     } catch {
       // envelopeError ya setea error en fetchDetalladaRows
     } finally {
-      endLoad()
+      setLoading(false)
     }
-  }, [beginLoad, endLoad, fetchDetalladaRows])
+  }, [fetchDetalladaRows])
 
   useEffect(() => {
     void load()
@@ -271,13 +254,56 @@ function ConsultaDetalladaWebPage() {
     // eslint-disable-next-line react-hooks/exhaustive-deps -- locale
     [i18n.language],
   )
-  const displayClienteNombre = useCallback(
-    (item: Record<string, unknown> | null) => catalogDisplay(item, 'nombre'),
-    [],
-  )
-  const displayTipoDescripcion = useCallback(
-    (item: Record<string, unknown> | null) => catalogDisplay(item, 'descripcion'),
-    [],
+  const refreshConsulta = useCallback(() => {
+    void load()
+  }, [load])
+
+  const { applyFilters, onGridRefresh } = useProcessGridFilters({
+    refreshGrid: refreshConsulta,
+  })
+
+  const detalladaFiltroFields = useMemo(
+    () =>
+      buildPartesTareaFiltrosFields({
+        t,
+        fechaDesde,
+        fechaHasta,
+        setFechaDesde,
+        setFechaHasta,
+        clientes,
+        filtroClienteId,
+        setFiltroClienteId,
+        estadoOpciones: estadoOptions,
+        estadoCerrado,
+        setEstadoCerrado,
+        esSupervisor,
+        asistentes,
+        filtroUsuarioId,
+        setFiltroUsuarioId,
+        catalogLoading: catalogosLoading,
+        catalogLoadingText,
+        tiposTarea: tipos,
+        filtroTipoTareaId,
+        setFiltroTipoTareaId,
+        hideCliente: isCliente,
+      }),
+    [
+      asistentes,
+      catalogLoadingText,
+      catalogosLoading,
+      clientes,
+      estadoCerrado,
+      estadoOptions,
+      esSupervisor,
+      fechaDesde,
+      fechaHasta,
+      filtroClienteId,
+      filtroTipoTareaId,
+      filtroUsuarioId,
+      isCliente,
+      tipos,
+      t,
+    ],
   )
 
   const duracionSummaryItems = usePartesDuracionHorasSummaryItems()
@@ -285,12 +311,13 @@ function ConsultaDetalladaWebPage() {
   const renderDetalladaGridView = useCallback(
     (toolbarLeading: ReactNode) => (
       <div data-testid="partesConsultaDetalladaGrid">
-        <PartesProcessDataGrid
+        <ProcessDataGrid
+          key={`consultaDetallada-${i18n.language}`}
           dataSource={rows}
           keyExpr="id"
           showBorders
           loading={loading}
-          onRefresh={() => void load()}
+          onRefresh={onGridRefresh}
           proceso="partes.informes.consultaDetallada"
           gridId="consultaDetallada"
           accessToken={accessToken}
@@ -299,9 +326,10 @@ function ConsultaDetalladaWebPage() {
           toolbarLeading={toolbarLeading}
           selectedRowKeys={selectedTareaIds}
           onSelectionChanged={onConsultaDetalladaSelectionChanged}
-          pageSizes={partesDefaultPageSizes}
         >
           <Selection mode="multiple" showCheckBoxesMode="always" selectAllMode="allPages" />
+          <Paging defaultPageSize={20} />
+          <Pager visible showPageSizeSelector />
           <Column dataField="fecha" caption={t('partes.informe.field.fecha')} dataType="date" />
           <Column dataField="diaSemana" caption={t('partes.informe.field.diaSemana')} />
           <Column dataField="usuarioCode" caption={t('partes.informe.field.usuarioCode')} />
@@ -336,128 +364,36 @@ function ConsultaDetalladaWebPage() {
             caption={t('partes.informe.field.cerrado')}
             dataType="boolean"
           />
-        </PartesProcessDataGrid>
+        </ProcessDataGrid>
       </div>
     ),
-    [accessToken, duracionSummaryItems, load, loading, onConsultaDetalladaSelectionChanged, platform, rows, selectedTareaIds, t],
+    [
+      accessToken,
+      duracionSummaryItems,
+      i18n.language,
+      load,
+      loading,
+      onConsultaDetalladaSelectionChanged,
+      onGridRefresh,
+      platform,
+      rows,
+      selectedTareaIds,
+      t,
+    ],
   )
 
   return (
-    <ProcessPageLayout title={pageTitle}>
+    <ProcessPageLayout {...processChrome}>
     <div data-testid="partesConsultaDetalladaPage" style={{ padding: 16 }}>
-      <div
-        style={{
-          display: 'flex',
-          gap: 12,
-          marginBottom: 12,
-          flexWrap: 'wrap',
-          alignItems: 'center',
-        }}
-      >
-        <label style={{ display: 'flex', alignItems: 'center', gap: 8 }}>
-          <span>{t('partes.informe.field.fecha')}</span>
-          <DateBox
-            value={fechaDesde}
-            type="date"
-            displayFormat={dateFormat}
-            dateSerializationFormat={dateSerializationFormat}
-            useMaskBehavior
-            onValueChanged={(e) => {
-              const next = isoDateFromDateBox(e)
-              if (next !== null && next !== fechaDesde) {
-                setFechaDesde(next)
-              }
-            }}
-          />
-        </label>
-        <DateBox
-          value={fechaHasta}
-          type="date"
-          displayFormat={dateFormat}
-          dateSerializationFormat={dateSerializationFormat}
-          useMaskBehavior
-          onValueChanged={(e) => {
-            const next = isoDateFromDateBox(e)
-            if (next !== null && next !== fechaHasta) {
-              setFechaHasta(next)
-            }
-          }}
+      <div style={{ marginBottom: 12 }}>
+        <ProcessFiltersBar
+          data-testid="partesConsultaDetalladaFiltros"
+          searchTestId="partesConsultaDetalladaSearch"
+          searchHint={t('partes.common.buscar')}
+          searchDisabled={loading}
+          fields={detalladaFiltroFields}
+          onSearch={applyFilters}
         />
-        {!isCliente ? (
-          <>
-            <label style={{ display: 'flex', alignItems: 'center', gap: 8 }}>
-              <span>
-                {t('partes.informe.filtro.cliente')}
-                {catalogosLoading ? ` (${t('catalog.loading')})` : ''}
-              </span>
-              <SelectBox
-                dataSource={clientes}
-                value={filtroClienteId}
-                valueExpr="id"
-                displayExpr={displayClienteNombre}
-                showClearButton
-                placeholder={catalogLoadingText}
-                noDataText={catalogosLoading ? t('catalog.loading') : undefined}
-                onValueChanged={(e) => setFiltroClienteId((e.value as number | null) ?? null)}
-                elementAttr={{ 'data-testid': 'partesConsultaDetalladaCliente' }}
-                width={220}
-              />
-            </label>
-            {esSupervisor ? (
-              <label style={{ display: 'flex', alignItems: 'center', gap: 8 }}>
-                <span>
-                  {t('partes.informe.filtro.asistente')}
-                  {catalogosLoading ? ` (${t('catalog.loading')})` : ''}
-                </span>
-                <SelectBox
-                  dataSource={asistentes}
-                  value={filtroUsuarioId}
-                  valueExpr="id"
-                  displayExpr={displayClienteNombre}
-                  showClearButton
-                  placeholder={catalogLoadingText}
-                  noDataText={catalogosLoading ? t('catalog.loading') : undefined}
-                  onValueChanged={(e) => setFiltroUsuarioId((e.value as number | null) ?? null)}
-                  elementAttr={{ 'data-testid': 'partesConsultaDetalladaAsistente' }}
-                  width={220}
-                />
-              </label>
-            ) : null}
-            <label style={{ display: 'flex', alignItems: 'center', gap: 8 }}>
-              <span>
-                {t('partes.informe.filtro.tipoTarea')}
-                {catalogosLoading ? ` (${t('catalog.loading')})` : ''}
-              </span>
-              <SelectBox
-                dataSource={tipos}
-                value={filtroTipoTareaId}
-                valueExpr="id"
-                displayExpr={displayTipoDescripcion}
-                showClearButton
-                placeholder={catalogLoadingText}
-                noDataText={catalogosLoading ? t('catalog.loading') : undefined}
-                onValueChanged={(e) => setFiltroTipoTareaId((e.value as number | null) ?? null)}
-                elementAttr={{ 'data-testid': 'partesConsultaDetalladaTipo' }}
-                width={220}
-              />
-            </label>
-          </>
-        ) : null}
-        <label style={{ display: 'flex', alignItems: 'center', gap: 8 }}>
-          <span>{t('partes.informe.filtro.estadoCerrado')}</span>
-          <SelectBox
-            dataSource={estadoOptions}
-            value={estadoCerrado}
-            valueExpr="id"
-            displayExpr="text"
-            onValueChanged={(e) =>
-              setEstadoCerrado((e.value as ConsultaDetalladaEstadoCerrado) ?? 'todas')
-            }
-            elementAttr={{ 'data-testid': 'partesConsultaDetalladaEstado' }}
-            width={160}
-          />
-        </label>
-        <Button text={t('partes.common.buscar')} onClick={() => void load()} disabled={loading} />
       </div>
       {error ? <div role="alert">{error}</div> : null}
       <PartesInformeGrillaPivotSection
@@ -486,21 +422,20 @@ function ConsultaDetalladaWebPage() {
 
 export function ConsultasAgrupadasPage() {
   const { t, i18n } = useTranslation()
-  const dateFormat = resolvePartesDateDisplayFormat(i18n.language)
-  const pageTitle = useProcessMenuTitle(
+  const { layoutProps: processChrome } = usePartesProcessPageChrome(
     t('partes.informe.page.consultasAgrupadas'),
     '/partes/informes/consultas-agrupadas',
   )
   const native = isNativeApp()
   const accessToken = getAuthToken()
-  const platform = useMemo(() => buildAuthPlatformHeaders(), [])
+  const platform = usePartesAuthPlatformHeaders()
   const defaultRange = monthRange(currentMonthValue())
   const [fechaDesde, setFechaDesde] = useState(defaultRange.fechaDesde)
   const [fechaHasta, setFechaHasta] = useState(defaultRange.fechaHasta)
   const [eje, setEje] = useState('cliente')
   const [granularidadFecha, setGranularidadFecha] = useState('mes')
   const [rawRows, setRawRows] = useState<Record<string, unknown>[]>([])
-  const { loading, beginLoad, endLoad } = useRemoteGridLoading(true)
+  const [loading, setLoading] = useState(true)
   const [error, setError] = useState<string | null>(null)
 
   const rows = useMemo(
@@ -539,16 +474,16 @@ export function ConsultasAgrupadasPage() {
   const loadPivotDataset = useCallback(async () => fetchAgrupadaRows(), [fetchAgrupadaRows])
 
   const load = useCallback(async () => {
-    beginLoad()
+    setLoading(true)
     setError(null)
     try {
       await fetchAgrupadaRows()
     } catch {
       // envelopeError ya setea error
     } finally {
-      endLoad()
+      setLoading(false)
     }
-  }, [beginLoad, endLoad, fetchAgrupadaRows])
+  }, [fetchAgrupadaRows])
 
   useEffect(() => {
     void load()
@@ -579,6 +514,88 @@ export function ConsultasAgrupadasPage() {
     [i18n.language],
   )
 
+  const refreshAgrupada = useCallback(() => {
+    void load()
+  }, [load])
+
+  const { applyFilters, onGridRefresh } = useProcessGridFilters({
+    refreshGrid: refreshAgrupada,
+  })
+
+  const agrupadaFiltroFields = useMemo((): ProcessFilterFieldDescriptor[] => {
+    const fields: ProcessFilterFieldDescriptor[] = [
+      {
+        kind: 'date',
+        id: 'fechaDesde',
+        label: t('partes.common.desde'),
+        value: fechaDesde,
+        dateSerializationFormat,
+        onValueChanged: (value) => {
+          if (typeof value === 'string' && value) {
+            setFechaDesde(value.slice(0, 10))
+          }
+        },
+      },
+      {
+        kind: 'date',
+        id: 'fechaHasta',
+        label: t('partes.common.hasta'),
+        value: fechaHasta,
+        dateSerializationFormat,
+        onValueChanged: (value) => {
+          if (typeof value === 'string' && value) {
+            setFechaHasta(value.slice(0, 10))
+          }
+        },
+      },
+      {
+        kind: 'custom',
+        id: 'partesConsultaAgrupadaEje',
+        render: () => (
+          <SelectBox
+            dataSource={ejeOptions}
+            value={eje}
+            valueExpr="id"
+            displayExpr="text"
+            stylingMode="outlined"
+            onValueChanged={(ev) => setEje(String(ev.value ?? 'cliente'))}
+            elementAttr={{ 'data-testid': 'partesConsultaAgrupadaEje' }}
+          />
+        ),
+        minWidth: 200,
+      },
+    ]
+    if (eje === 'fecha') {
+      fields.push({
+        kind: 'custom',
+        id: 'partesConsultaAgrupadaGranularidad',
+        render: () => (
+          <SelectBox
+            dataSource={granularidadOptions}
+            value={granularidadFecha}
+            valueExpr="id"
+            displayExpr="text"
+            stylingMode="outlined"
+            showClearButton={false}
+            searchEnabled={false}
+            onValueChanged={(ev) => setGranularidadFecha(String(ev.value ?? 'mes'))}
+            elementAttr={{ 'data-testid': 'partesConsultaAgrupadaGranularidad' }}
+          />
+        ),
+        minWidth: 160,
+      })
+    }
+    return fields
+  }, [
+    eje,
+    ejeOptions,
+    fechaDesde,
+    fechaHasta,
+    granularidadFecha,
+    granularidadOptions,
+    t,
+  ])
+
   const duracionSummaryItems = usePartesMinutosColumnSummaryItems(
     'totalMinutos',
     'pq-totalMinutos-sum',
@@ -587,12 +604,13 @@ export function ConsultasAgrupadasPage() {
   const renderAgrupadaGridView = useCallback(
     (toolbarLeading: ReactNode) => (
       <div data-testid="partesConsultaAgrupadaGrid">
-        <PartesProcessDataGrid
+        <ProcessDataGrid
+          key={`consultasAgrupadas-${i18n.language}`}
           dataSource={rows}
           keyExpr="ejeKey"
           showBorders
           loading={loading}
-          onRefresh={() => void load()}
+          onRefresh={onGridRefresh}
           proceso="partes.informes.consultasAgrupadas"
           gridId="consultasAgrupadas"
           accessToken={accessToken}
@@ -602,8 +620,9 @@ export function ConsultasAgrupadasPage() {
             totalMinutos: durationSummaryFormatter,
           }}
           toolbarLeading={toolbarLeading}
-          pageSizes={partesDefaultPageSizes}
         >
+          <Paging defaultPageSize={20} />
+          <Pager visible showPageSizeSelector />
           <Column dataField="ejeCodigo" caption={t('partes.informe.field.ejeCodigo')} />
           <Column dataField="ejeDescripcion" caption={t('partes.informe.field.ejeDescripcion')} />
           <Column dataField="erpCliente" caption={t('partes.informe.field.erpCliente')} />
@@ -630,60 +649,34 @@ export function ConsultasAgrupadasPage() {
             caption={t('partes.informe.field.presencial')}
             dataType="number"
           />
-        </PartesProcessDataGrid>
+        </ProcessDataGrid>
       </div>
     ),
-    [accessToken, duracionSummaryItems, durationSummaryFormatter, load, loading, platform, rows, t],
+    [
+      accessToken,
+      duracionSummaryItems,
+      durationSummaryFormatter,
+      i18n.language,
+      loading,
+      onGridRefresh,
+      platform,
+      rows,
+      t,
+    ],
   )
 
   return (
-    <ProcessPageLayout title={pageTitle}>
+    <ProcessPageLayout {...processChrome}>
     <div data-testid="partesConsultaAgrupadaPage" style={{ padding: 16 }}>
-      <div style={{ display: 'flex', gap: 12, marginBottom: 12, flexWrap: 'wrap', alignItems: 'end' }}>
-        <DateBox
-          value={fechaDesde}
-          type="date"
-          displayFormat={dateFormat}
-          dateSerializationFormat={dateSerializationFormat}
-          useMaskBehavior
-          onValueChanged={(e) => {
-            const next = isoDateFromDateBox(e)
-            if (next !== null && next !== fechaDesde) {
-              setFechaDesde(next)
-            }
-          }}
+      <div style={{ marginBottom: 12 }}>
+        <ProcessFiltersBar
+          data-testid="partesConsultaAgrupadaFiltros"
+          searchTestId="partesConsultaAgrupadaSearch"
+          searchHint={t('partes.common.buscar')}
+          searchDisabled={loading}
+          fields={agrupadaFiltroFields}
+          onSearch={applyFilters}
         />
-        <DateBox
-          value={fechaHasta}
-          type="date"
-          displayFormat={dateFormat}
-          dateSerializationFormat={dateSerializationFormat}
-          useMaskBehavior
-          onValueChanged={(e) => {
-            const next = isoDateFromDateBox(e)
-            if (next !== null && next !== fechaHasta) {
-              setFechaHasta(next)
-            }
-          }}
-        />
-        <SelectBox
-          dataSource={ejeOptions}
-          value={eje}
-          valueExpr="id"
-          displayExpr="text"
-          onValueChanged={(e) => setEje(String(e.value))}
-          elementAttr={{ 'data-testid': 'partesConsultaAgrupadaEje' }}
-        />
-        {eje === 'fecha' ? (
-          <SelectBox
-            dataSource={granularidadOptions}
-            value={granularidadFecha}
-            valueExpr="id"
-            displayExpr="text"
-            onValueChanged={(e) => setGranularidadFecha(String(e.value))}
-          />
-        ) : null}
-        <Button text={t('partes.common.buscar')} onClick={() => void load()} disabled={loading} />
       </div>
       {error ? <div role="alert">{error}</div> : null}
       <PartesInformeGrillaPivotSection

@@ -21,6 +21,7 @@ describe('PA-13 ProcessPageLayout host', () => {
   it.each(processPages)('%s usa ProcessPageLayout y no título h2 de proceso', (relative) => {
     const source = readFileSync(join(dir, relative), 'utf8')
     expect(source).toContain('ProcessPageLayout')
+    expect(source).toContain('usePartesProcessPageChrome')
     expect(source).not.toMatch(/<h2 className="pqProcessTitle"/)
   })
 })
