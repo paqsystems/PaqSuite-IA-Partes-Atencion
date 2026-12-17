@@ -59,3 +59,42 @@ export function stripSavedGroupingFromCargaGrid(instance: dxDataGrid): boolean {
   }
   return hadGrouping
 }
+
+function columnHasSavedFilter(instance: dxDataGrid, dataField: string): boolean {
+  const filterValue = instance.columnOption(dataField, 'filterValue')
+  if (filterValue !== undefined && filterValue !== null && filterValue !== '') {
+    return true
+  }
+  const filterValues = instance.columnOption(dataField, 'filterValues') as unknown
+  return Array.isArray(filterValues) && filterValues.length > 0
+}
+
+/** Filtros de plantilla GEN-11 en columnas (no cabecera) que vacían filas con total incoherente. */
+export function cargaGridHasSavedColumnFilters(instance: dxDataGrid): boolean {
+  const columns = instance.getVisibleColumns?.() ?? []
+  for (const col of columns) {
+    const field = col.dataField
+    if (field && columnHasSavedFilter(instance, field)) {
+      return true
+    }
+  }
+  const filterValue = instance.option('filterValue')
+  return filterValue !== undefined && filterValue !== null && filterValue !== ''
+}
+
+/** Tras aplicar plantilla: quitar agrupación/filtros guardados que rompen `keyExpr: id`. */
+export function repairCargaDiariaGridAfterLayout(instance: dxDataGrid): boolean {
+  let changed = stripSavedGroupingFromCargaGrid(instance)
+  if (!cargaGridHasSavedColumnFilters(instance)) {
+    return changed
+  }
+  instance.beginUpdate()
+  try {
+    if (typeof instance.clearFilter === 'function') {
+      instance.clearFilter()
+    }
+  } finally {
+    instance.endUpdate()
+  }
+  return true
+}
