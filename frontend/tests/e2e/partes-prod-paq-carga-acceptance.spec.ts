@@ -50,7 +50,6 @@ test.describe('Aceptación PAQ prod — carga diaria MB (datos globales SQL)', (
   test('pasos 1–4 (cabecera MB)', async ({ page }) => {
     test.setTimeout(240_000)
     await openProdPaqCargaDiaria(page)
-    await clearGridColumnFilters(page).catch(() => undefined)
     await runSteps1To4(page)
   })
 

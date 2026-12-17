@@ -76,10 +76,23 @@ function isBuscarListRequest(url: URL): boolean {
   }
   const desde = url.searchParams.get('fechaDesde') ?? ''
   const hasta = url.searchParams.get('fechaHasta') ?? ''
-  return desde === PAQ_CARGA_GLOBAL.desdeIso && hasta === PAQ_CARGA_GLOBAL.hastaIso
+  const pageNum = url.searchParams.get('page') ?? '1'
+  return (
+    pageNum === '1' &&
+    desde === PAQ_CARGA_GLOBAL.desdeIso &&
+    hasta === PAQ_CARGA_GLOBAL.hastaIso
+  )
+}
+
+let lastBuscarApiTotal: number | null = null
+
+export function getLastBuscarApiTotal(): number | null {
+  return lastBuscarApiTotal
 }
 
 export async function clickBuscarWaitList(page: Page): Promise<URL> {
+  lastBuscarListUrl = null
+  lastBuscarApiTotal = null
   const listWait = page.waitForResponse(
     (res) => {
       if (res.request().method() !== 'GET' || !res.ok()) {
@@ -96,6 +109,8 @@ export async function clickBuscarWaitList(page: Page): Promise<URL> {
   await page.getByTestId('partesCargaSearch').click()
   const res = await listWait
   lastBuscarListUrl = new URL(res.url())
+  const body = (await res.json()) as { resultado?: { total?: number } }
+  lastBuscarApiTotal = body.resultado?.total ?? null
   await expect(cargaGrid(page).locator('.dx-datagrid-rowsview')).toBeVisible({ timeout: 45_000 })
   return lastBuscarListUrl
 }
@@ -283,6 +298,9 @@ export async function assertGlobalCounts(page: Page): Promise<void> {
   const apiUrl = getLastBuscarListUrl()
   expect(apiUrl, 'Falta GET de Buscar con rango global').not.toBeNull()
   expect(apiUrl!.searchParams.get('usuarioId'), apiUrl!.toString()).toBeTruthy()
+  expect(apiUrl!.searchParams.get('distinctField')).toBeNull()
+  const apiTotal = getLastBuscarApiTotal()
+  expect(apiTotal, apiUrl!.toString()).toBe(PAQ_CARGA_GLOBAL.expectedRows)
   const uiTotal = await readUiTotalRecords(page)
   expect(
     uiTotal,
