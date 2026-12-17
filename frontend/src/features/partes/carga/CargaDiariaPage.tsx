@@ -3,7 +3,7 @@ import CustomStore from 'devextreme/data/custom_store'
 import DataSource from 'devextreme/data/data_source'
 import type { LoadOptions } from 'devextreme/data'
 import { Column, RemoteOperations, type DataGridRef } from 'devextreme-react/data-grid'
-import type { InitializedEvent } from 'devextreme/ui/data_grid'
+import type { ContentReadyEvent, InitializedEvent } from 'devextreme/ui/data_grid'
 import { PartesProcessDataGrid } from '../../../shared/grid/PartesProcessDataGrid'
 import { partesDefaultPageSizes } from '../../../shared/grid/partesDefaultPageSizes'
 import { useRemoteGridLoading } from '../../../shared/grid/useRemoteGridLoading'
@@ -66,6 +66,7 @@ import { usePartesTareaGridCaptions } from '../partesTareaGridI18n'
 import { usePartesDuracionHorasSummaryItemsForRemoteGrid } from '../partesGridSummary'
 import { repaintProcessDataGridWithin } from '../../../shared/grid/repaintProcessDataGrid'
 import {
+  repairCargaDiariaGridAfterLayout,
   sanitizeCargaDiariaLayoutState,
   stripSavedGroupingFromCargaGrid,
 } from './cargaDiariaGridLayout'
@@ -107,6 +108,8 @@ export function CargaDiariaPage() {
   const [filtroUsuarioId, setFiltroUsuarioId] = useState<number | null>(null)
   const [estadoCerrado, setEstadoCerrado] = useState<'todas' | 'abiertas' | 'cerradas'>('todas')
   const gridRef = useRef<DataGridRef>(null)
+  const gridLoadSeqRef = useRef(0)
+  const initialCargaSearchDoneRef = useRef(false)
   const pageMinutosSumRef = useRef(0)
   const listFiltersRef = useRef({
     fechaDesde,
@@ -273,6 +276,19 @@ export function CargaDiariaPage() {
     }) as typeof instance.state
   }, [])
 
+  const handleCargaGridContentReady = useCallback(
+    (event: ContentReadyEvent) => {
+      const runAfterLayoutFlush = () => {
+        const repaired = repairCargaDiariaGridAfterLayout(event.component)
+        if (repaired) {
+          void reloadCargaGridDataSource(event.component)
+        }
+      }
+      queueMicrotask(() => queueMicrotask(runAfterLayoutFlush))
+    },
+    [reloadCargaGridDataSource],
+  )
+
   const reloadCatalogs = useCallback(() => {
     void listCatalogo('clientes').then((result) => {
       if (result.kind === 'ok') {
@@ -301,6 +317,7 @@ export function CargaDiariaPage() {
       return { data: [] as CargaDiariaGridRow[], totalCount: 0 }
     }
     setListError(null)
+    const loadSeq = ++gridLoadSeqRef.current
     gridLoadOpsRef.current.beginLoad()
     try {
       const pagingQuery = masivoGridLoadOptionsToQuery(
@@ -321,12 +338,15 @@ export function CargaDiariaPage() {
         estadoCerrado: estado,
         ...pagingQuery,
       })
+      if (loadSeq !== gridLoadSeqRef.current) {
+        return { data: [] as CargaDiariaGridRow[], totalCount: 0 }
+      }
       if (result.kind === 'ok') {
         const items = result.envelope.resultado.items ?? []
         const totalCount = result.envelope.resultado.total ?? 0
         const mapped = mapGridRows(items as PartesTareaItem[])
         pageMinutosSumRef.current = mapped.reduce((acc, row) => acc + row.duracionMinutos, 0)
-        setTotal((prev) => (prev === totalCount ? prev : totalCount))
+        setTotal(totalCount)
         scheduleCargaGridFooterRepaint()
         return { data: mapped, totalCount }
       }
@@ -338,13 +358,18 @@ export function CargaDiariaPage() {
       scheduleCargaGridFooterRepaint()
       return { data: [] as CargaDiariaGridRow[], totalCount: 0 }
     } catch {
+      if (loadSeq !== gridLoadSeqRef.current) {
+        return { data: [] as CargaDiariaGridRow[], totalCount: 0 }
+      }
       setListError(resolveAuthMessage('infra.unexpected'))
       pageMinutosSumRef.current = 0
       setTotal(0)
       scheduleCargaGridFooterRepaint()
       return { data: [] as CargaDiariaGridRow[], totalCount: 0 }
     } finally {
-      gridLoadOpsRef.current.endLoad()
+      if (loadSeq === gridLoadSeqRef.current) {
+        gridLoadOpsRef.current.endLoad()
+      }
     }
   })
 
@@ -371,8 +396,12 @@ export function CargaDiariaPage() {
   }, [reloadCatalogs])
 
   useEffect(() => {
+    if (initialCargaSearchDoneRef.current) {
+      return
+    }
+    initialCargaSearchDoneRef.current = true
     void refreshGrid()
-  }, [fechaDesde, fechaHasta, filtroClienteId, filtroUsuarioId, estadoCerrado, refreshGrid])
+  }, [refreshGrid])
 
   async function loadUniverso(clienteId: number | null) {
     const query = clienteId ? `?clienteId=${clienteId}` : ''
@@ -649,6 +678,7 @@ export function CargaDiariaPage() {
           remoteOperations
           loading={loading}
           onInitialized={handleCargaGridInitialized}
+          onContentReady={handleCargaGridContentReady}
           onRefresh={() => {
             void refreshGrid({ keepColumnState: true })
           }}
