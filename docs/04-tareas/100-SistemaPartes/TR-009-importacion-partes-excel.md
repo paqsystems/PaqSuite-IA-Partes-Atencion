@@ -13,8 +13,8 @@ Jira: PIAPARTES-37
 | **Roles** | Asistente / supervisor (cliente denegado) |
 | **Dependencias** | [TR-004](./TR-004-operacion-carga-diaria.md) (carga + `pq_sp_partes_tarea_upsert`); [TR-002](./TR-002-identidad-funcional-y-acceso.md); [TR-003](./TR-003-maestros-y-catalogos.md); paquetes `@paqsuite/react-core` + `paqsuite/laravel-core`; GEN-14 (SPEC-001-14 / TR-GEN-14-*) |
 | **Clasificación** | HU COMPLEJA |
-| **Estado** | Finalizado |
-| **Última actualización** | 2026-11-07 (Parte I: evidencia E absorbida) |
+| **Estado** | En Control Calidad |
+| **Última actualización** | 2026-12-19 (CC PQ #25 i18n GEN-14) |
 | **Revisión C1** | Apto con observaciones (ver §11) |
 
 **Origen:** [HU-009](../../03-historias-usuario/100-SistemaPartes/HU-009-importacion-partes-excel.md)  
@@ -45,7 +45,7 @@ Como asistente o supervisor quiero importar altas de tareas desde Excel **dentro
 - Handler host: `validateRow` + `processBatch` → altas vía **`pq_sp_partes_tarea_upsert`** con `es_tarea = 1`, `cerrado = 0`.
 - Reglas propietario D-IMP-04; cliente siempre obligatorio; fecha por locale app; refresco grilla D-IMP-08.
 - Capacidad `ExcelImportEnabled`; ocultar toolbar si off o si actor cliente / native.
-- i18n host: `excelImport.sheet.*` + `partes.import.*` en 5 locales; `t` de i18next en el toolbar.
+- i18n host: catálogo completo `excelImport.*` GEN (hoja, modal pin ≥ **2.4.30-beta.53**, errores envelope **4601–4611** + `error.transport`) + `partes.import.*` en 5 locales; `t` de i18next en el toolbar.
 
 ### Out of scope
 
@@ -80,6 +80,7 @@ Mapear HU CA-01…12. Verificación técnica:
 | CA-11 | `isNativeApp()` → no montar toolbar |
 | CA-12 | Filas vacías skip; sin dedupe |
 | CA-I18N-01…05 | JSON 5 locales; `t` i18next; Vitest `excelImportI18n.test.ts`; smoke UI hoja ES/EN |
+| CA-I18N-06…10 | CC PQ #25 (19/12/2026): modal — `dropZone.note`, `back`, `exportExcel`, errores estructural/plantilla, `error.transport` + **4601/4602/4610**, `process.notValidated`; humo import + popup errores; ver §3 RN-TR-13 |
 
 ---
 
@@ -96,9 +97,11 @@ Mapear HU CA-01…12. Verificación técnica:
 | RN-TR-07 | `processBatch`: abrir transacción; por cada staging válida llamar **misma lógica** que alta TR-004 (`pq_sp_partes_tarea_upsert` / `PartesTareaOperations`) con `es_tarea=1`, `cerrado=0`, `usuario_id` forzado si !supervisor; commit o rollback completo. |
 | RN-TR-08 | FE: fila exclusiva (encima o debajo de filtros, no en la misma fila) en `CargaDiariaPage`. Props Must GEN: `processCode`, `onComplete` (+ opcionales `disabled`, `showTemplateButton`, `sheetName`). **No** inventar prop `capabilityEnabled`: el toolbar GEN se auto-oculta con `ExcelImportEnabled=No` (**4604**); el host además no monta si cliente/native. `onComplete` según §1. |
 | RN-TR-09 | No montar toolbar si identidad funcional **cliente** (`session.partes` / flag equivalente del host) o `isNativeApp()`. |
-| RN-TR-10 | i18n: `excelImport.*` GEN (incl. `sheet.label` / `placeholder` / `required`) + `partes.import.*` en es/en/pt/fr/it. Toolbar: `t` de `useTranslation`, no `resolveAuthMessage`. Conservar `{{tramo}}` en `duracionInvalida`. testids GEN `excelImport.*`. |
+| RN-TR-10 | i18n: `excelImport.*` GEN + `partes.import.*` en es/en/pt/fr/it. Toolbar: `t` de `useTranslation`, no `resolveAuthMessage`. Conservar `{{tramo}}` en `duracionInvalida`. testids GEN `excelImport.*`. |
 | RN-TR-11 | Manual usuario: sección breve “Importar desde Excel” en `docs/99-manual-usuario/Partes-Atencion.md`. |
 | RN-TR-12 | Envelope errores familia **4600–4699** GEN; no inventar códigos fuera del catálogo. |
+| RN-TR-13 | **Catálogo modal (pin ≥ 2.4.30-beta.53):** además de `excelImport.sheet.*`, el host mantiene en `frontend/src/i18n/locales/*/common.json`: `dropZone.note`, `back`, `exportExcel`, `formatError.title`, `templateError`, `archivoCorrupto`, `cargaError`, `error.transport`, `error.4601`, `error.4602`, `error.4610` (y códigos **4603–4611** ya listados), `process.notValidated`. Vitest `excelImportI18n.test.ts` — `requiredKeys` + aserción `t(key) !== key`. Conservar `excelImport.exportErrors` solo si docs/tests legacy lo citan (el SDK usa `exportExcel` en el botón). |
+| RN-TR-14 | **Validación upload (CC PQ #25):** `ExcelImportController::store` → `set_time_limit(180)`; `PartesTareasImportHandler` cache por request de `actorPartes`, código asistente sesión y tramo de duración (evita N+1 en `validateRow`). Sin cambio de contrato API/SP. |
 
 ---
 
@@ -144,7 +147,7 @@ Códigos Must a respetar (GEN): **4603** forbidden; **4604** capability off; **4
 | Layout | **Fila exclusiva** full-width (norma GEN-14) |
 | Post-import | `onComplete`: si `processedRows>0` y status `done`\|`partial` → `void load()`; `queued`/`failed` → sin `load()` de éxito |
 | Mobile / cliente | No montar si `isNativeApp()` o identidad cliente |
-| i18n | Claves GEN `excelImport.*` (+ `t` del host si el componente lo exige); dominio `partes.import.*` |
+| i18n | `frontend/src/i18n/locales/{es,en,pt,fr,it}/common.json` — GEN `excelImport.*` (§ RN-TR-13) + `partes.import.*`; `CargaDiariaPage` pasa `t` a `ExcelImportToolbar` |
 
 ---
 
@@ -255,6 +258,7 @@ Ninguna bloqueante.
 | 2026-08-02 | Parte E: suite OK (detalle absorbido en §13). |
 | 2026-10-11 | Parte I: i18n hoja + `partes.import.*`. F1/F Aprobado — [D-VERIFICACION](../updates/100-SistemaPartes/D-VERIFICACION-TR-009-update-i18n-2026-10-11.md). Update eliminado. Estado → Finalizado. |
 | 2026-11-07 | Parte I: evidencia `E-TR-009-importacion-excel-2026-08-02.md` fusionada en §13 y archivo eliminado. |
+| 2026-12-19 | **Parte I** CC PQ #25: catálogo modal `excelImport.*` + RN-TR-13/14; updates HU/TR CC #25 **eliminados**. F1/F — [D-VERIFICACION-CC-PQ-25](../updates/100-SistemaPartes/D-VERIFICACION-CC-PQ-25-2026-12-19-excel-import-gen14-i18n.md). UI popup → CC #26. |
 
 ---
 

@@ -21,6 +21,13 @@ use PaqSuite\LaravelCore\Parametros\Contracts\ParametroRepository;
  */
 final class PartesTareasImportHandler implements ExcelImportHandler
 {
+    /** @var array<string, mixed>|null */
+    private ?array $actorPartesCache = null;
+
+    private ?string $actorCodeCache = null;
+
+    private ?int $tramoMinutosCache = null;
+
     public function __construct(
         private readonly SpExcelImportRepository $excelRepository,
         private readonly PartesTareaRepository $tareaRepository,
@@ -38,9 +45,7 @@ final class PartesTareasImportHandler implements ExcelImportHandler
         $partes = $this->actorPartes();
         $esSupervisor = (bool) ($partes['esSupervisor'] ?? false);
         $actorAsistenteId = isset($partes['asistenteId']) ? (int) $partes['asistenteId'] : 0;
-        $actorCode = $actorAsistenteId > 0
-            ? (string) (DB::table('PQ_PARTES_USUARIOS')->where('id', $actorAsistenteId)->value('code') ?? '')
-            : '';
+        $actorCode = $this->actorCodeForSession($actorAsistenteId);
 
         $clienteCode = $this->cell($row, 'cliente');
         $asistenteCode = $this->cell($row, 'asistente');
@@ -119,7 +124,7 @@ final class PartesTareasImportHandler implements ExcelImportHandler
         }
 
         $duracionMinutos = $this->parseDuracion($duracionRaw);
-        $tramo = $this->tramoMinutos();
+        $tramo = $this->resolveTramoMinutos();
         if ($duracionMinutos === null || $duracionMinutos <= 0 || $duracionMinutos > 1440 || ($duracionMinutos % $tramo) !== 0) {
             $errors[] = new ExcelImportRowError($rowNumber, 'duracion', 'partes.import.duracionInvalida', [
                 'tramo' => $tramo,
@@ -332,12 +337,36 @@ final class PartesTareasImportHandler implements ExcelImportHandler
         return is_string($locale) && $locale !== '' ? $locale : 'es';
     }
 
-    private function tramoMinutos(): int
+    private function resolveTramoMinutos(): int
     {
+        if ($this->tramoMinutosCache !== null) {
+            return $this->tramoMinutosCache;
+        }
+
         $row = $this->parametros->get('Partes', 'PartesDuracionTramoMin');
         $value = (int) ($row['valorInt'] ?? $row['valor'] ?? 15);
+        $this->tramoMinutosCache = $value > 0 ? $value : 15;
 
-        return $value > 0 ? $value : 15;
+        return $this->tramoMinutosCache;
+    }
+
+    private function actorCodeForSession(int $actorAsistenteId): string
+    {
+        if ($this->actorCodeCache !== null) {
+            return $this->actorCodeCache;
+        }
+
+        if ($actorAsistenteId <= 0) {
+            $this->actorCodeCache = '';
+
+            return $this->actorCodeCache;
+        }
+
+        $this->actorCodeCache = (string) (DB::table('PQ_PARTES_USUARIOS')
+            ->where('id', $actorAsistenteId)
+            ->value('code') ?? '');
+
+        return $this->actorCodeCache;
     }
 
     /**
@@ -345,11 +374,13 @@ final class PartesTareasImportHandler implements ExcelImportHandler
      */
     private function actorPartes(): array
     {
-        $attr = request()->attributes->get(EnsurePartesFunctionalProfile::REQUEST_ATTR);
-        if (is_array($attr)) {
-            return $attr;
+        if ($this->actorPartesCache !== null) {
+            return $this->actorPartesCache;
         }
 
-        return [];
+        $attr = request()->attributes->get(EnsurePartesFunctionalProfile::REQUEST_ATTR);
+        $this->actorPartesCache = is_array($attr) ? $attr : [];
+
+        return $this->actorPartesCache;
     }
 }

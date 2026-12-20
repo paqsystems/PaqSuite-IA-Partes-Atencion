@@ -50,6 +50,8 @@ final class ExcelImportController extends CapabilityEnvelopeController
 
     public function store(Request $request): JsonResponse
     {
+        set_time_limit(180);
+
         try {
             $this->capabilityGuard->ensureEnabled();
             $processCode = (string) $request->input('processCode', '');
