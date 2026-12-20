@@ -41,13 +41,24 @@ Publicar pin `@paqsuite/react-core` posterior al pin actual Partes (**≥ 2.4.30
 
 Sin cambios backend salvo regresión en humo.
 
-## 3) Verificación (E — planificado)
+## 3) Verificación (E)
+
+| Suite | Resultado | Evidencia |
+|-------|-----------|-----------|
+| Playwright preview CC #26 | **OK** 1/1 (20/12/2026) | [E-CC-PQ-26-preview-smoke](./E-CC-PQ-26-2026-12-20-excel-import-popup-preview-smoke.md) · `partes-cc-pq-26-excel-import-popup-preview.smoke.spec.ts` |
+| Vitest `excelImportI18n.test.ts` | OK (release #204) | Sin regresión i18n |
+| Framework `ExcelImportModal.ui.test.tsx` | OK 3/3 | Pin **beta.54** |
 
 ```powershell
 cd frontend
-npm run test -- excelImport
-# Humo manual: Carga diaria → Importar Excel → Validar (OK + errores fila) → ventana 2 → dos temas empresa
+$env:PW_BASE_URL = "https://partesatencion-dev.paqsystems.com"
+$env:PW_TENANT = "DEV"
+$env:PW_VERCEL_SHARE = "<_vercel_share si hay protección Vercel>"
+npx playwright test tests/e2e/partes-cc-pq-26-excel-import-popup-preview.smoke.spec.ts --project=chromium
+npm run test -- excelImportI18n
 ```
+
+Humo manual pendiente (F1): ventanas 2–3 del import + segunda apariencia empresa (CA-26-03b, CA-26-04).
 
 ## 4) Plan D1 (aprobación antes de D)
 
@@ -81,7 +92,9 @@ SPEC-update de UI profesional / GEN-14 en repo **Framework** puede formalizarse 
 | Archivo | Cambio |
 |---------|--------|
 | `frontend/package.json` | Pin `@paqsuite/react-core` → **2.4.30-beta.54** |
-| `frontend/package-lock.json` | **Pendiente** tras publicar beta.54 en Cloudsmith + `scripts/refresh-react-core-lock.ps1` |
+| `frontend/package-lock.json` | Pin **2.4.30-beta.54** (PR #204) |
+| `frontend/tests/e2e/partes-cc-pq-26-excel-import-popup-preview.smoke.spec.ts` | Smoke E2E preview CC #26 |
+| `docs/04-tareas/updates/.../E-CC-PQ-26-2026-12-20-excel-import-popup-preview-smoke.md` | Parte **E** documentada |
 
 Sin CSS ni TSX de dominio en Partes (CA-26-05).
 
@@ -111,6 +124,6 @@ npm run test -- excelImportI18n
 
 ## Pendientes / follow-ups
 
-1. Publicar `@paqsuite/react-core@2.4.30-beta.54` y regenerar `package-lock.json` en Partes.
-2. Humo manual Carga diaria (ventanas 1–3) + segunda apariencia empresa.
-3. Opcional: smoke GEN-101 #10 (PedidosWeb) tras release Framework.
+1. Humo manual Carga diaria (ventanas **2–3**) + segunda apariencia empresa (CA-26-03b, CA-26-04).
+2. Parte **F1** TR-update + cierre CC #26 si PQ confirma humo restante.
+3. Hosts: PedidosWeb CC #41 · Tango CC #19 (auditoría popups transversal).
