@@ -7,6 +7,18 @@ const requiredKeys = [
   'excelImport.sheet.label',
   'excelImport.sheet.placeholder',
   'excelImport.sheet.required',
+  'excelImport.dropZone.note',
+  'excelImport.back',
+  'excelImport.exportExcel',
+  'excelImport.formatError.title',
+  'excelImport.templateError',
+  'excelImport.archivoCorrupto',
+  'excelImport.cargaError',
+  'excelImport.error.transport',
+  'excelImport.error.4601',
+  'excelImport.error.4602',
+  'excelImport.error.4610',
+  'excelImport.process.notValidated',
   'partes.import.clienteRequerido',
   'partes.import.clienteInvalido',
   'partes.import.asistenteRequerido',
@@ -24,12 +36,20 @@ describe('excel import i18n (TR-009-update)', () => {
   it('resuelve excelImport.sheet.label y partes.import.tipoFueraUniverso en es y en', async () => {
     await i18n.changeLanguage('es')
     expect(i18n.t('excelImport.sheet.label')).toBe('Hoja')
+    expect(i18n.t('excelImport.dropZone.note')).not.toBe('excelImport.dropZone.note')
+    expect(i18n.t('excelImport.error.transport')).toBe(
+      'Error de conexión. Intente nuevamente.',
+    )
+    expect(i18n.t('excelImport.exportExcel')).toBe('Exportar a Excel')
+    expect(i18n.t('excelImport.back')).toBe('Volver')
     expect(i18n.t('partes.import.tipoFueraUniverso')).not.toBe(
       'partes.import.tipoFueraUniverso',
     )
 
     await i18n.changeLanguage('en')
     expect(i18n.t('excelImport.sheet.label')).toBe('Sheet')
+    expect(i18n.t('excelImport.exportExcel')).toBe('Export to Excel')
+    expect(i18n.t('excelImport.back')).toBe('Back')
     expect(i18n.t('partes.import.tipoFueraUniverso')).not.toBe(
       'partes.import.tipoFueraUniverso',
     )

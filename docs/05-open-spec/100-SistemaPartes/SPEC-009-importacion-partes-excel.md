@@ -11,7 +11,7 @@ Jira: PIAPARTES-9
 | ID | SPEC-009 |
 | Título | Importación de partes (tareas) desde Excel bajo Carga de Partes |
 | Épica / carpeta | `100-SistemaPartes` |
-| Estado | Finalizado |
+| Estado | En revisión |
 | Última actualización | 2026-11-07 |
 | HU relacionada(s) | [HU-009-importacion-partes-excel](../../03-historias-usuario/100-SistemaPartes/HU-009-importacion-partes-excel.md) |
 | TR relacionada(s) | [TR-009-importacion-partes-excel](../../04-tareas/100-SistemaPartes/TR-009-importacion-partes-excel.md) |
