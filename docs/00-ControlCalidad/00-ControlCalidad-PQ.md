@@ -70,6 +70,165 @@ Este archivo **no sustituye** SPEC, HU ni TR: es la **entrada** del circuito de 
 | 22 | 12/12/2026 | **Especificado** · **F1 con observaciones** · **Corrección D 13/12** | GEN-11 — layout sin `refresh` local · Excel anchor · `prebuild` patch · [TR-update](../04-tareas/updates/100-SistemaPartes/TR-002-update-cc-pq-22-2026-12-12-gen11-layouts-excel-export.md#corrección-sdd-13122026-humo-preview-pq--no-ok) · [CC #22](#control-de-calidad-22) |
 | 23 | 15/12/2026 | **Especificado** | Carga diaria — paginación remota grilla (paridad Proceso masivo / CC #11) · [PIAPARTES-90](https://paqsystems.atlassian.net/browse/PIAPARTES-90) · D/E 15/12 · [CC #23](#control-de-calidad-23) |
 | 24 | 16/12/2026 | **Especificado** · **D/E** | Carga diaria — orden remoto, pie duración y agrupación GEN-11 tras CC #23 · [CC #24](#control-de-calidad-24) |
+| 25 | 19/12/2026 | **Finalizado · F1/F · Parte I** | GEN-14 import Excel — i18n modal `excelImport.*` · [PIAPARTES-96](https://paqsystems.atlassian.net/browse/PIAPARTES-96) · [D-VERIFICACION](../04-tareas/updates/100-SistemaPartes/D-VERIFICACION-CC-PQ-25-2026-12-19-excel-import-gen14-i18n.md) · [CC #25](#control-de-calidad-25) |
+| 26 | 19/12/2026 | **Especificado** (G 19/12/2026) | GEN-14 import Excel — popup UI profesional · [PIAPARTES-99](https://paqsystems.atlassian.net/browse/PIAPARTES-99) · [CC #26](#control-de-calidad-26) |
+
+---
+
+## Control de Calidad #26
+
+### Referencia del control
+
+| Campo | Valor |
+|-------|--------|
+| **Fecha** | 19/12/2026 |
+| **Responsable** | Pablo Quarracino (PQ) |
+| **Estado** | **Especificado** (Parte G 19/12/2026) |
+| **Jira** | Epic [PIAPARTES-99](https://paqsystems.atlassian.net/browse/PIAPARTES-99) · Story [PIAPARTES-100](https://paqsystems.atlassian.net/browse/PIAPARTES-100) · Task [PIAPARTES-101](https://paqsystems.atlassian.net/browse/PIAPARTES-101) |
+| **Updates** | [SPEC-009-update-cc-pq-26](../05-open-spec/updates/100-SistemaPartes/SPEC-009-update-cc-pq-26-2026-12-19-excel-import-popup-ui-profesional.md) · [HU-009-update-cc-pq-26](../03-historias-usuario/updates/100-SistemaPartes/HU-009-update-cc-pq-26-2026-12-19-excel-import-popup-ui-profesional.md) · [TR-009-update-cc-pq-26](../04-tareas/updates/100-SistemaPartes/TR-009-update-cc-pq-26-2026-12-19-excel-import-popup-ui-profesional.md) |
+| **Origen** | Humo **Carga diaria** → **Importar Excel** y popup **Errores de validación**: el flujo funciona (i18n CC #25) pero el **marco del modal** no coincide con la UI profesional del Framework (cabecera y botones de apariencia). |
+| **Proceso** | **Carga diaria** · `partes.carga.diaria` · `ExcelImportToolbar` / `ExcelImportModal` (GEN-14) |
+| **Evidencia** | Capturas PQ 19/12/2026 — **ventana 1** «Importar Excel»: cabecera sin banda de apariencia; **Cerrar** y **Validar** planos; **Procesar** único primario. **Ventana 2** «Errores de validación» (`data-testid="excelImport.dataPopup"`): misma cabecera; pie **Exportar a Excel** (`excelImport.exportErrors`) y **Volver** (`excelImport.dataBack`) con `Button` outlined DX genérico, sin `DialogActionButton` ni roles suave/intermedio. |
+| **Pin SDK** | `@paqsuite/react-core` **≥ 2.4.30-beta.53** (`ExcelImportModal.tsx`) |
+| **SoT visual** | Framework `docs/02-producto/ui-professional/INSTRUCCIONES_CURSOR_FRAMEWORK.md` §5 (dxPopup 14px, título display); prototipo Partes `openModal('Importar Excel', …)` — pie `Cerrar` (`.btn`) · `Validar` (`.btn.sec`) · `Procesar` (`.btn.pri`); patrón runtime **`pqProcessMessagePopup`** + **`pqProcessMessagePopup--accentTitle`** + **`pqDialogAction`** en `paqsuite-framework.css` (cabecera `--ps-primary`; cancelar **outlined** con `--ps-primary-soft`). |
+| **GEN** | GEN-14 (`ExcelImportModal`) · UI profesional SPEC-001-ui-profesional · regla host **47** (no CSS fork en host salvo dominio) |
+| **Implementación** | **Solo Framework** (`PaqSuite-IA-FRAMEWORK` / `@paqsuite/react-core` **≥ 2.4.30-beta.54**). Partes = bump pin + humo. Auditoría transversal hosts: PedidosWeb [CC #41](https://github.com/paqsystems/PaqSuite-IA-PedidosWeb/blob/develop/docs/00-ControlCalidad/00-ControlCalidad-PQ.md#control-de-calidad-41) · Tango [CC #19](https://github.com/paqsystems/PaqSuite-IA-TANGO/blob/develop/docs/00-ControlCalidad/00-ControlCalidad-PQ.md#control-de-calidad-19). |
+
+### ¿Está implementado en Framework?
+
+| Capa | Estado real | Evidencia |
+|------|-------------|-----------|
+| **Norma / prototipo** | **Sí** | Prototipo navegable Partes: modal import 600px con tres botones (`sec` = intermedio, `pri` = primario). |
+| **Motor popup transversal** | **Sí (parcial)** | `pqProcessMessagePopup` usado p. ej. en guardar plantilla de grilla (`GridLayoutsToolbarControls.tsx`); estilos título acento y `DialogActionButton` outlined/contained. |
+| **GEN-14 Excel** | **Parcial — no alineado** | `ExcelImportModal` usa `Popup` DX **sin** clases `pqProcessMessagePopup`; CSS en `shellLayout.css` solo estiliza cuerpo (drop, nota, acciones flex). **No** aplica `--accentTitle` ni reglas `pqDialogAction` del pie. Popup formato/errores usa `Button` outlined genérico, no `DialogActionButton` + contenedor `pqProcessMessagePopup__actions`. |
+| **Verificación GEN-101 #10 (PW)** | **Aprobado ≠ paridad modal** | Checklist PedidosWeb valida toolbar + tokens en cuerpo; **no** exige cabecera acento ni jerarquía de botones del prototipo Partes. |
+
+**Conclusión:** la definición de ventanas popup **sí está implementada en el SDK** para algunos flujos (mensajes / plantillas), pero **GEN-14 aún no la adopta** en los tres `Popup` del import (principal, error estructural, errores de fila).
+
+### Triage Partes vs Framework
+
+| Ámbito | Veredicto |
+|--------|-----------|
+| **PaqSuite-IA-FRAMEWORK** | **Corrección principal (Must).** Tres `Popup` del import sobre `pqProcessMessagePopup` / `--accentTitle`. **Ventana 1:** `DialogActionButton` — Cerrar suave · Validar intermedio · Procesar primario. **Ventana 2 (errores de fila):** sustituir `Button` por `DialogActionButton` — **Exportar a Excel** intermedio · **Volver** suave; contenedor `pqProcessMessagePopup__actions`. Popup formato (ventana 3): cabecera + **Volver** suave. CSS vía `paqsuite-framework.css` / selector común, sin duplicar en host. |
+| **PaqSuite-IA-Partes-Atencion** | **Adopción:** bump pin react-core tras release Framework; humo en `CargaDiariaPage` sin CSS local en `.dx-popup` (regla **47** / **19**). |
+
+### Pantallas y botones (alcance Must)
+
+| Ventana | `data-testid` (referencia) | Botones pie (orden visual esperado) | Rol UI profesional |
+|---------|----------------------------|-------------------------------------|--------------------|
+| **1 — Importar Excel** | `excelImport.modal` | **Cerrar** · **Validar** · **Procesar** | Cerrar = cancelar suave (outlined, `--ps-primary-soft` / borde suave) · Validar = **intermedio** (`.btn.sec`: borde/color `--ps-primary`, hover `--ps-primary-soft`) · Procesar = primario contained (`--ps-primary`) |
+| **2 — Errores de validación** | `excelImport.dataPopup` | **Exportar a Excel** · **Volver** | Exportar a Excel = **intermedio** (misma familia que Validar: acción secundaria útil antes de salir; icono `xlsxfile` conservado) · **Volver** = cancelar suave (paridad con Cerrar / «Volver» del popup error estructural) |
+
+Implementación prevista: reemplazar `Button` outlined del popup 2 por **`DialogActionButton`** dentro de **`pqProcessMessagePopup__actions`**, con los mismos `stylingMode` / clases que el popup 1 y el resto de mensajes de proceso.
+
+Código actual (pin): ventana 2 en `ExcelImportModal.tsx` — `Button` `stylingMode="outlined"` para `excelImport.exportExcel` y `excelImport.back`; no hereda reglas `pqProcessMessagePopup .pqDialogAction`.
+
+### Hallazgos
+
+1. **Cabecera (ambas ventanas):** títulos «Importar Excel» y «Errores de validación» sin fondo `--ps-primary` ni texto `--ps-primary-text` (contraste con `pqProcessMessagePopup--accentTitle`).
+2. **Pie ventana 1:** **Validar** comparte estilo neutro con **Cerrar**; falta rol **intermedio** y **Cerrar** como cancelación suave.
+3. **Pie ventana 2:** **Exportar a Excel** y **Volver** no siguen la jerarquía anterior (hoy ambos outlined gris DX); **Volver** debe verse como cancelar; **Exportar a Excel** como intermedio de apariencia.
+4. **Cuerpo ventana 2:** grilla de errores y mensajes `partes.import.*` OK (fuera de alcance salvo regresión).
+
+### Criterios de aceptación (previstos)
+
+- [ ] **CA-26-01** Modal «Importar Excel»: cabecera con apariencia activa (`data-ps-theme`) — título en banda primaria o patrón documentado equivalente a `--accentTitle`.
+- [ ] **CA-26-02** Ventana 1: **Cerrar** = cancelar (outlined suave); **Validar** = intermedio (estilo `.btn.sec` / outlined primario); **Procesar** = primario contained — orden y estados disabled sin regresión.
+- [ ] **CA-26-03** Ventana 2 «Errores de validación»: **misma cabecera** que ventana 1; pie **Exportar a Excel** (intermedio, con icono) · **Volver** (cancelar suave); orden izquierda→derecha como hoy; `data-testid` `excelImport.exportErrors` y `excelImport.dataBack` estables.
+- [ ] **CA-26-03b** Humo ventana 2: tras validar planilla con errores de fila, los dos botones se distinguen claramente del estilo stock DX en **es** y en una segunda apariencia (p. ej. carmín).
+- [ ] **CA-26-04** Popup error estructural (formato): alineado al mismo patrón (mínimo cabecera + **Volver**).
+- [ ] **CA-26-05** Sin overrides CSS en Partes sobre `.dx-popup-title` / botones del modal Excel; cambio en **react-core**.
+- [ ] **CA-26-06** Humo Partes + smoke GEN-101 punto 10 (PW) tras bump — dos apariencias (p. ej. azul + carmín) para validar tokens.
+
+### Derivación SDD
+
+| Artefacto | Ruta |
+|-----------|------|
+| SPEC-update | [SPEC-009-update-cc-pq-26](../05-open-spec/updates/100-SistemaPartes/SPEC-009-update-cc-pq-26-2026-12-19-excel-import-popup-ui-profesional.md) |
+| HU-update | [HU-009-update-cc-pq-26](../03-historias-usuario/updates/100-SistemaPartes/HU-009-update-cc-pq-26-2026-12-19-excel-import-popup-ui-profesional.md) |
+| TR-update | [TR-009-update-cc-pq-26](../04-tareas/updates/100-SistemaPartes/TR-009-update-cc-pq-26-2026-12-19-excel-import-popup-ui-profesional.md) |
+| TR Framework (Must) | `ExcelImportModal.tsx` + CSS SDK — ver § TR-update §1 |
+
+### HU-009-importacion-partes-excel
+
+*Procesado* — **Parte G** 19/12/2026: volcado a SPEC/HU/TR-update cc-pq-26. Independiente de CC #25 (i18n cerrado). Siguiente paso SDD: **D** (Framework primero, luego bump Partes).
+
+---
+
+## Control de Calidad #25
+
+### Referencia del control
+
+| Campo | Valor |
+|-------|--------|
+| **Fecha** | 19/12/2026 |
+| **Responsable** | Pablo Quarracino (PQ) |
+| **Estado** | **Finalizado · F1/F · Parte I** (19/12/2026 — cierre PQ) |
+| **Jira** | Epic [PIAPARTES-96](https://paqsystems.atlassian.net/browse/PIAPARTES-96) · Story [PIAPARTES-97](https://paqsystems.atlassian.net/browse/PIAPARTES-97) · Task [PIAPARTES-98](https://paqsystems.atlassian.net/browse/PIAPARTES-98) |
+| **Updates** | **Parte I 19/12/2026** — fusionado en [HU-009](../03-historias-usuario/100-SistemaPartes/HU-009-importacion-partes-excel.md) / [TR-009](../04-tareas/100-SistemaPartes/TR-009-importacion-partes-excel.md); archivos `*-update-cc-pq-25` eliminados. [D-VERIFICACION](../04-tareas/updates/100-SistemaPartes/D-VERIFICACION-CC-PQ-25-2026-12-19-excel-import-gen14-i18n.md) |
+| **Origen** | Humo manual **Carga diaria** → **Importar Excel** (`processCode=partes.tareas.import`): en el modal GEN y en el popup de errores de validación aparecen **literales de clave i18n** en lugar de texto en español. |
+| **Proceso** | **Carga diaria** · `partes.carga.diaria` · `CargaDiariaPage.tsx` · `ExcelImportToolbar` (GEN-14) |
+| **Evidencia** | Capturas PQ 19/12/2026: banda informativa bajo drop zone muestra `excelImport.dropZone.note`; popup «Errores de validación» muestra botones `excelImport.exportExcel` y `excelImport.back`. Los mensajes de **dominio** por fila (p. ej. «Cliente inexistente o no usable») **sí** se traducen — no es el mismo defecto que Framework [CC #12](https://github.com/paqsystems/PaqSuite-IA-FRAMEWORK/blob/develop/docs/00-ControlCalidad/00-ControlCalidad-PQ.md#control-de-calidad-12) (claves `partes.import.*` en grilla/export). |
+| **Pin SDK** | `@paqsuite/react-core` **2.4.30-beta.53** (`ExcelImportModal.tsx` invoca claves nuevas no presentes en catálogo host) |
+| **SoT** | [HU-009](../03-historias-usuario/100-SistemaPartes/HU-009-importacion-partes-excel.md) · [TR-009](../04-tareas/100-SistemaPartes/TR-009-importacion-partes-excel.md) · [SPEC-009](../05-open-spec/100-SistemaPartes/SPEC-009-importacion-partes-excel.md) · GEN-14 · regla cableado **44** (catálogo `excelImport.*` en host, 5 locales) |
+| **Comando G** | `Corrige los errores del 19/12/2026 de PQ` |
+
+### Triage Partes vs Framework
+
+| Ámbito | Veredicto |
+|--------|-----------|
+| **PaqSuite-IA-Partes-Atencion** | **Corrección principal (Must).** El host ya mantiene `excelImport.*` en `frontend/src/i18n/locales/{es,en,pt,fr,it}/common.json` (TR-009-update / `excelImportI18n.test.ts`), pero el catálogo quedó **atrás** respecto al modal del pin actual: faltan claves que `ExcelImportModal` / `ExcelImportToolbar` resuelven vía `t(key)`. i18next devuelve la clave cruda cuando no hay recurso. |
+| **PaqSuite-IA-FRAMEWORK** | **Deuda documental / oleada futura (Should).** Aún no existe `registerExcelImportI18nResources` (ficha GEN-14 regla **44**); el SDK añadió UI (nota bajo drop zone, popup de error estructural, renombre de botón export) sin catálogo empaquetado ni actualización obligatoria del template `create-app`. No bloquea el fix del host; conviene alinear SPEC-001-14 / CHANGELOG con inventario canónico de claves y, a medio plazo, export `register*` como en GEN grillas (**43**). |
+
+**Referencias código (pin instalado):**
+
+- `node_modules/@paqsuite/react-core/src/features/excelImport/ExcelImportModal.tsx` — `excelImport.dropZone.note`, `excelImport.formatError.title`, `excelImport.back`, `excelImport.exportExcel`
+- `node_modules/@paqsuite/react-core/src/features/excelImport/ExcelImportToolbar.tsx` — `excelImport.templateError`
+- Conjunto `formatErrorKeys` en el mismo modal — además `excelImport.archivoCorrupto`, `excelImport.cargaError` (ausentes hoy en JSON Partes)
+
+**Claves GEN ausentes en los cinco locales Partes (mínimo este CC):**
+
+| Clave SDK | Uso UI | Notas para TR-update |
+|-----------|--------|----------------------|
+| `excelImport.dropZone.note` | Aviso bajo zona de arrastre | Copy alineado a SPEC-009: usar plantilla del proceso y no alterar encabezados de columnas |
+| `excelImport.back` | Volver al modal principal (popup errores / error estructural) | Etiqueta accesible; paridad con `excelImport.close` |
+| `excelImport.exportExcel` | Botón exportar errores a `.xlsx` | Host tiene `excelImport.exportErrors` (legacy); **mantener** `exportErrors` solo si algún test/documentación lo cita; el botón del SDK lee `exportExcel` |
+| `excelImport.formatError.title` | Título popup error de formato/estructura | Distinto de `excelImport.errorsTitle` |
+| `excelImport.templateError` | `alert` al fallar descarga de plantilla | |
+| `excelImport.archivoCorrupto` | Mensaje error estructural (set format) | Verificar texto con envelope 4606 |
+| `excelImport.cargaError` | Idem | |
+
+### Hallazgos
+
+1. **Modal importar:** la banda `data-testid="excelImport.dropNote"` muestra la clave `excelImport.dropZone.note` en lugar de una frase operativa.
+2. **Popup errores de validación:** botones de pie muestran `excelImport.exportExcel` y `excelImport.back` (el título «Errores de validación» y columnas Fila/Error están OK — claves ya en host).
+3. **Regresión por bump SDK:** coherente con oleada UI Excel post CC #22 (pin `2.4.30-beta.*`); el test `excelImportI18n.test.ts` no cubre las claves nuevas del modal.
+
+### Criterios de aceptación
+
+- [x] **CA-25-01** En **es**, modal importar: la nota bajo el drop zone es texto legible (no clave `excelImport.dropZone.note`).
+- [x] **CA-25-02** Popup de errores de fila: botones muestran caption traducido (p. ej. «Exportar a Excel» / «Volver» en es) — claves `excelImport.exportExcel` y `excelImport.back`.
+- [x] **CA-25-03** Los **cinco** locales (`es`, `en`, `pt`, `fr`, `it`) definen las claves de la tabla anterior; Vitest `excelImportI18n.test.ts` (o equivalente) falla si falta alguna o si `t(key) === key`.
+- [x] **CA-25-04** Catálogo para error estructural / plantilla (`formatError.title`, `templateError`, `formatErrorKeys`); humo estructural opcional — cierre PQ 19/12/2026.
+- [x] **CA-25-05** Sin cambio de comportamiento de dominio: mensajes `partes.import.*` en grilla de errores siguen resolviéndose (no reabrir CC Framework #12 salvo regresión).
+
+### Alcance por repo (implementación prevista)
+
+| Repo | Acción |
+|------|--------|
+| **Partes** | Completar `common.json` (5 locales); extender `requiredKeys` en `excelImportI18n.test.ts`; humo carga diaria; TR-update / HU-update ligados a TR-009 |
+| **Framework** | Opcional en otra TR: inventario oficial claves `excelImport.*` + `registerExcelImportI18nResources`; no requerido para cerrar CA-25 en Partes |
+
+### Derivación SDD
+
+| Artefacto | Resultado |
+|-----------|-----------|
+| SPEC-update | **Omitido** (sin cambio alcance SPEC-009) |
+| HU-update / TR-update | Volcados en **Parte G**; **Parte I** 19/12/2026 fusionó delta en [HU-009](../03-historias-usuario/100-SistemaPartes/HU-009-importacion-partes-excel.md) / [TR-009](../04-tareas/100-SistemaPartes/TR-009-importacion-partes-excel.md); archivos update eliminados |
+
+### HU-009-importacion-partes-excel
+
+*Procesado* — **Parte I** 19/12/2026: delta en [HU-009](../03-historias-usuario/100-SistemaPartes/HU-009-importacion-partes-excel.md) (CA-I18N-06…10) y [TR-009](../04-tareas/100-SistemaPartes/TR-009-importacion-partes-excel.md) (RN-TR-13/14). **§0 SPEC-update omitido.** [D-VERIFICACION-CC-PQ-25](../04-tareas/updates/100-SistemaPartes/D-VERIFICACION-CC-PQ-25-2026-12-19-excel-import-gen14-i18n.md). UI popup → **CC #26**.
 
 ---
 

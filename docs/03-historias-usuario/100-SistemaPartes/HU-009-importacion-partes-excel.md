@@ -12,8 +12,8 @@ Jira: PIAPARTES-23
 | Título | Importar altas de partes (tareas) desde Excel embebido en Carga diaria |
 | Épica / carpeta | `100-SistemaPartes` |
 | Clasificación | MUST-HAVE |
-| Estado | Finalizado |
-| Última actualización | 2026-11-07 |
+| Estado | En Control Calidad |
+| Última actualización | 2026-12-19 |
 | SPEC origen | [SPEC-009-importacion-partes-excel](../../05-open-spec/100-SistemaPartes/SPEC-009-importacion-partes-excel.md) |
 | TR relacionada(s) | [TR-009-importacion-partes-excel](../../04-tareas/100-SistemaPartes/TR-009-importacion-partes-excel.md) |
 
@@ -86,7 +86,7 @@ Registrar dedicación fila a fila es costoso cuando el dato ya está en planilla
 - Cada alta: `es_tarea = true`, `cerrado = 0` (abierta).
 - `fecha` en Excel según formato de fecha configurado de la app; UI de carga sigue presentando según locale; fecha nativa Excel aceptada si el motor la tipifica.
 - Filas Excel totalmente vacías ignoradas; sin deduplicación obligatoria.
-- Solo web; i18n `excelImport.*` (incl. `sheet.*`) + `partes.import.*` en 5 locales; testids GEN `excelImport.*`. El toolbar usa `t` de i18next, no un mapa solo-español.
+- Solo web; i18n `excelImport.*` GEN completo (hoja + modal pin vigente; ver TR-009 RN-TR-13) + `partes.import.*` en 5 locales; testids GEN `excelImport.*`. El toolbar usa `t` de i18next, no un mapa solo-español.
 - Persistencia de negocio vía SP (MUST).
 
 ---
@@ -130,6 +130,9 @@ Registrar dedicación fila a fila es costoso cuando el dato ya está en planilla
 | R-IMP-I18N-03 | Cada error de fila es `t(messageKey)` (dominio `partes.import.*` o GEN `excelImport.row.*`). |
 | R-IMP-I18N-04 | Las mismas claves existen en es, en, pt, fr, it. |
 | R-IMP-I18N-05 | Prohibido resolver esos textos con un mapa solo-español si la clave no está en i18n. |
+| R-IMP-I18N-06 | El modal GEN-14 (nota bajo drop zone, botones «Exportar a Excel» / «Volver», títulos y errores de formato) usa claves `excelImport.*` del host; nunca se muestra la clave cruda si existe en catálogo. |
+| R-IMP-I18N-07 | Si falla la comunicación al validar (`excelImport.error.transport`) o el envelope devuelve códigos **4601–4611**, el usuario ve mensaje operativo en su idioma (`excelImport.error.{codigo}`). |
+| R-IMP-I18N-08 | El catálogo modal del pin vigente (≥ **2.4.30-beta.53**) se mantiene alineado vía Vitest `excelImportI18n.test.ts`. |
 
 ---
 
@@ -153,6 +156,11 @@ Registrar dedicación fila a fila es costoso cuando el dato ya está en planilla
 - [x] **CA-I18N-03** Una fila con tipo fuera del universo del cliente lista el error traducido (`partes.import.tipoFueraUniverso`).
 - [x] **CA-I18N-04** Al pasar a inglés, el rótulo de hoja y ese error cambian de idioma.
 - [x] **CA-I18N-05** El resto de `partes.import.*` tiene traducción en los cinco idiomas.
+- [x] **CA-I18N-06** (CC PQ #25) La nota bajo la zona de archivo del modal importar es texto legible en español (`excelImport.dropZone.note`).
+- [x] **CA-I18N-07** (CC PQ #25) En el popup «Errores de validación», los botones muestran «Exportar a Excel» y «Volver» (`excelImport.exportExcel`, `excelImport.back`).
+- [x] **CA-I18N-08** (CC PQ #25) Todas las claves modal/envelope de RN-TR-13 existen en los cinco locales; Vitest falla si falta alguna.
+- [x] **CA-I18N-09** (CC PQ #25) Catálogo para error estructural y plantilla (`formatError.title`, `templateError`, `archivoCorrupto`, `cargaError`).
+- [x] **CA-I18N-10** (CC PQ #25) Sin regresión de mensajes de dominio `partes.import.*` en la grilla de errores.
 
 ### Escenarios Gherkin
 
@@ -257,3 +265,4 @@ Cerradas en Parte C (TR-009). Ninguna bloquea C1/D1.
 | 2026-08-02 | Parte C: enlace TR-009; preguntas B1 cerradas en TR. |
 | 2026-10-11 | Parte I: i18n modal/hoja y `partes.import.*` (F1/F Aprobado). Update eliminado. Estado → Finalizado. |
 | 2026-11-07 | Parte I: evidencia E absorbida en [TR-009 §13](../../04-tareas/100-SistemaPartes/TR-009-importacion-partes-excel.md); archivo `E-TR-009` eliminado. |
+| 2026-12-19 | **Parte I** CC PQ #25: i18n modal GEN-14 fusionado (CA-I18N-06…10, R-IMP-I18N-06…08). Updates eliminados. F1/F — [D-VERIFICACION](../../04-tareas/updates/100-SistemaPartes/D-VERIFICACION-CC-PQ-25-2026-12-19-excel-import-gen14-i18n.md). |
