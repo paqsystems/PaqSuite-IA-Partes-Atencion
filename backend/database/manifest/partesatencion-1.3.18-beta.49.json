@@ -376,14 +376,6 @@
             "dependsOn": []
         },
         {
-            "id": "partes-migration-2026_12_19_000045_migrate_openai_llm_credentials_to_gpt_6_luna",
-            "kind": "migration",
-            "target": "dictionary",
-            "path": "database/migrations/2026_12_19_000045_migrate_openai_llm_credentials_to_gpt_6_luna.php",
-            "checksum": "8b64ecbcfbc62dc864298200ff03837c0a9da3eaa9c36d8ec82b5618f926f2de",
-            "dependsOn": []
-        },
-        {
             "id": "partes-sp-ddl_2026_07_31_theme_y_pq_rol_atributos",
             "kind": "sql",
             "target": "dictionary",
