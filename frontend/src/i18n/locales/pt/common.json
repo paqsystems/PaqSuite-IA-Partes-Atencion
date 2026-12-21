@@ -336,6 +336,8 @@
   "auth.sessionUnauthorized": "A sessão não é válida para esta empresa. Faça login novamente.",
   "auth.resetTokenInvalid": "O link de redefinição é inválido ou expirou.",
   "shell.blockedNoCompany": "Você não tem empresas habilitadas.",
+  "company.selector.title": "Selecione a empresa",
+  "company.selector.hint": "Escolha com qual empresa deseja continuar.",
   "infra.transport": "Erro de conexão. Tente novamente.",
   "dashboard.title": "Dashboard Partes",
   "dashboard.loading": "Carregando…",

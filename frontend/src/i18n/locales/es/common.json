@@ -353,6 +353,8 @@
   "auth.sessionUnauthorized": "La sesión no es válida para esta empresa. Inicie sesión nuevamente.",
   "auth.resetTokenInvalid": "El enlace de restablecimiento no es válido o expiró.",
   "shell.blockedNoCompany": "No tiene empresas habilitadas.",
+  "company.selector.title": "Seleccione la empresa",
+  "company.selector.hint": "Elija con qué empresa desea continuar.",
   "infra.transport": "Error de conexión. Intente nuevamente.",
   "dashboard.title": "Dashboard Partes",
   "dashboard.loading": "Cargando…",

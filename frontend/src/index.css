@@ -23,13 +23,6 @@ body {
   color: #027a48;
 }
 
-/* Superficies autenticadas (change-password / selector empresa) — sin gradiente auth */
-.authPage {
-  max-width: 28rem;
-  margin: 0 auto;
-  padding: 3rem 1.5rem;
-}
-
 .authForm {
   display: flex;
   flex-direction: column;

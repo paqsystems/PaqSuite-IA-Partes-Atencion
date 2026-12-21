@@ -336,6 +336,8 @@
   "auth.sessionUnauthorized": "La sessione non è valida per questa azienda. Accedere di nuovo.",
   "auth.resetTokenInvalid": "Il link di reimpostazione non è valido o è scaduto.",
   "shell.blockedNoCompany": "Non hai aziende abilitate.",
+  "company.selector.title": "Seleziona l'azienda",
+  "company.selector.hint": "Scegli con quale azienda continuare.",
   "infra.transport": "Errore di connessione. Riprova.",
   "dashboard.title": "Dashboard Partes",
   "dashboard.loading": "Caricamento…",
