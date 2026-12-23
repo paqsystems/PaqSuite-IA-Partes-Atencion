@@ -12,7 +12,7 @@
 | **Dependencias** | O0: `@paqsuite/react-core` ≥ **2.4.30-beta.51**; `paqsuite/laravel-core` según ritual bump oleada |
 | **C1** | [TR-...-C1-tr-ambiguity-review.md](../updates/100-SistemaPartes/TR-UI-PROF-partes-oleada-01-runtime-update-C1-tr-ambiguity-review.md) |
 | **D1** | [D1-TR-UI-PROF-partes-oleada-01](../updates/100-SistemaPartes/d1/D1-TR-UI-PROF-partes-oleada-01-runtime-update.md) |
-| **GEN** | GEN-19, GEN-06, GEN-04, GEN-02, 46 |
+| **GEN** | GEN-19, GEN-06, GEN-04, GEN-05, GEN-02, 46 |
 
 ## PO-08 — Documentación operativa
 
@@ -75,10 +75,12 @@ rg "shellAppearanceBridge|applyShellTokens" frontend/src
 - Vitest: `resolveSessionThemeKey` conserva `paqsuite.*`.
 - PHPUnit: `EmpresaShellThemeResolverTest` (mock repository).
 - Humo manual F1: filas **1, 5 parcial, 6, 9.1–9.2, footer** en [verificación](../../../02-producto/GEN-101-ui-profesional-partes-verificacion.md).
+- **Residual (dic-2026):** fila **4.5** selector post-login — fuera del cierre O1; **TR-update O1** tras UI profesional GEN-05 en pin SDK-3 (Framework).
 
 ## Fuera de alcance D
 
 - Menú iconos (O2), §4.3/§4.4 carga diaria (O4), Smart Capture shell IA (O5).
+- Presentación UI profesional de `/select-empresa` (GEN-101 **4.5**) — ver TR-update O1 + SDK-3 Framework.
 - `npm run build:mobile` salvo regresión por touch accidental — no es CA O1.
 
 ## Criterios TR

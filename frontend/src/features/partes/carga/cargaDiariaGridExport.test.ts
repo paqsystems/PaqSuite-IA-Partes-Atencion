@@ -4,16 +4,14 @@ import { fileURLToPath } from 'node:url'
 import { describe, expect, it } from 'vitest'
 
 describe('CargaDiariaPage toolbar Excel', () => {
-  it('usa paginación remota (CustomStore) y no el hotfix pageSize 0', () => {
+  it('carga el período completo (pageSize 0) y usa totales GEN-11 fullPeriodTotals', () => {
     const source = readFileSync(
       join(dirname(fileURLToPath(import.meta.url)), 'CargaDiariaPage.tsx'),
       'utf8',
     )
-    expect(source).toMatch(/CustomStore/)
-    expect(source).toMatch(/remoteOperations/)
-    expect(source).toMatch(/masivoGridLoadOptionsToQuery/)
-    expect(source).toMatch(/sorting/)
-    expect(source).not.toMatch(/PARTES_TAREA_LIST_FETCH_ALL/)
+    expect(source).toMatch(/PARTES_TAREA_LIST_FETCH_ALL/)
+    expect(source).toMatch(/fullPeriodTotals/)
+    expect(source).toMatch(/PARTES_CARGA_FULL_PERIOD_COLUMNS/)
   })
 
   it('no remonta exportEnabled según filas o loading', () => {
