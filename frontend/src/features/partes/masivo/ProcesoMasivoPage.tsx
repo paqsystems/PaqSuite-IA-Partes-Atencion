@@ -70,8 +70,9 @@ import {
 import { usePartesEstadoCerradoOptions } from '../partesFiltroEstado'
 import { usePartesTareaGridCaptions } from '../partesTareaGridI18n'
 import {
-  usePartesDuracionHorasSummaryItems,
-} from '../partesGridSummary'
+  fetchPartesTareasFullPeriodo,
+  PARTES_CARGA_FULL_PERIOD_COLUMNS,
+} from '../shared/partesCargaFullPeriodGrid'
 import { coerceHeaderFilterKey, masivoGridLoadOptionsToQuery } from './masivoTareasPaging'
 import { buildPartesTareaFiltrosFields } from '../filters/partesTareaFilterFields'
 
@@ -106,6 +107,7 @@ function ProcesoMasivoView() {
   const [filtroUsuarioId, setFiltroUsuarioId] = useState<number | null>(null)
   const [estadoCerrado, setEstadoCerrado] = useState<'todas' | 'abiertas' | 'cerradas'>('todas')
   const [total, setTotal] = useState(0)
+  const [periodAggregates, setPeriodAggregates] = useState<Record<string, number>>({})
   const gridRef = useRef<DataGridRef>(null)
   const currentPageIdsRef = useRef<number[]>([])
   const listFiltersRef = useRef({
@@ -194,11 +196,41 @@ function ProcesoMasivoView() {
     markInformarSentAndProceedIfBlocked,
   } = useMasivoLeaveGuard(sessionDirty, informarSentThisSession)
 
-  const duracionSummaryItems = usePartesDuracionHorasSummaryItems()
+  const buildMasivoListQuery = useCallback(() => {
+    const filters = listFiltersRef.current
+    return {
+      fechaDesde: filters.fechaDesde,
+      fechaHasta: filters.fechaHasta,
+      clienteId: filters.clienteId,
+      usuarioId: filters.usuarioId,
+      estadoCerrado: filters.estadoCerrado,
+      ...gridColumnFiltersRef.current,
+    }
+  }, [])
+
+  const refreshMasivoPeriodTotals = useCallback(async () => {
+    const filters = listFiltersRef.current
+    if (!filters.fechaDesde || !filters.fechaHasta) {
+      setPeriodAggregates({})
+      return
+    }
+    const snapshot = await fetchPartesTareasFullPeriodo(buildMasivoListQuery())
+    setPeriodAggregates({ duracionHoras: snapshot.duracionHoras })
+    setTotal((prev) => (prev === snapshot.total ? prev : snapshot.total))
+  }, [buildMasivoListQuery])
+
+  const onExportLoadAllMasivoRows = useCallback(async () => {
+    const snapshot = await fetchPartesTareasFullPeriodo(buildMasivoListQuery())
+    return snapshot.items.map((item) => ({
+      ...item,
+      duracionHoras: minutosToHorasDecimal(item.duracionMinutos),
+    }))
+  }, [buildMasivoListQuery])
 
   const refreshGrid = useCallback(() => {
     gridRef.current?.instance()?.refresh()
-  }, [])
+    void refreshMasivoPeriodTotals()
+  }, [refreshMasivoPeriodTotals])
 
   const { applyFilters, onGridRefresh } = useProcessGridFilters({ refreshGrid })
 
@@ -979,7 +1011,13 @@ function ProcesoMasivoView() {
           platform={platform}
           selectedRowKeys={selectedKeys}
           onSelectionChanged={onSelectionChanged}
-          defaultTotalItems={duracionSummaryItems}
+          fullPeriodTotals={{
+            columns: [...PARTES_CARGA_FULL_PERIOD_COLUMNS],
+            recordCount: total,
+            recordNoun: t('partes.grid.recordNounTareas'),
+            periodAggregates,
+          }}
+          onExportLoadAllRows={onExportLoadAllMasivoRows}
         >
           <LoadPanel enabled shading={false} showPane={false} />
           <RemoteOperations
@@ -1018,7 +1056,6 @@ function ProcesoMasivoView() {
           <Column dataField="tipoTareaCode" caption={gridCaptions.tipoTareaCode} visible={false} />
           <Column dataField="duracionMinutos" caption={gridCaptions.minutos} dataType="number" visible={false} />
         </ProcessDataGrid>
-        <div style={{ marginTop: 8, opacity: 0.7 }}>{t('partes.common.totalFiltro', { count: total })}</div>
       </div>
     </div>
     </ProcessPageLayout>

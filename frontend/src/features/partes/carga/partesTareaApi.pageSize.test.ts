@@ -7,7 +7,7 @@ describe('resolveTareaListPageSize', () => {
     expect(PARTES_TAREA_LIST_FETCH_ALL).toBe(0)
   })
 
-  it('default 50 solo cuando pageSize no se envía', () => {
+  it('default 50 solo cuando pageSize no se envia', () => {
     expect(resolveTareaListPageSize(undefined)).toBe(50)
     expect(resolveTareaListPageSize(20)).toBe(20)
   })

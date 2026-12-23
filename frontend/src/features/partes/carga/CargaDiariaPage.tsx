@@ -116,7 +116,6 @@ export function CargaDiariaPage() {
   }
   const [rows, setRows] = useState<CargaDiariaGridRow[]>([])
   const [loading, setLoading] = useState(true)
-  const [total, setTotal] = useState(0)
   const [listError, setListError] = useState<string | null>(null)
   const [formError, setFormError] = useState<string | null>(null)
   const [tramo, setTramo] = useState(15)
@@ -244,7 +243,6 @@ export function CargaDiariaPage() {
           0,
         )
         setRows(mapped)
-        setTotal(result.envelope.resultado.total ?? 0)
       } else if (result.kind === 'envelopeError') {
         setListError(resolveAuthMessage(result.envelope.respuesta))
       }
