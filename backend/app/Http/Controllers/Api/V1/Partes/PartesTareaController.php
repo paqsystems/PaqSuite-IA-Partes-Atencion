@@ -25,7 +25,9 @@ final class PartesTareaController extends Controller
                 $this->listFilterParams($request),
                 [
                     'p_page' => $request->query('page', 1),
-                    'p_page_size' => $request->query('pageSize', 50),
+                    'p_page_size' => $request->has('pageSize')
+                        ? (int) $request->query('pageSize')
+                        : 50,
                     'p_sort_field' => $request->query('sortField'),
                     'p_sort_order' => $request->query('sortOrder'),
                     'p_distinct_field' => $request->query('distinctField'),

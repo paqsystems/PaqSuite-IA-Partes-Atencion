@@ -12,6 +12,7 @@ describe('CargaDiariaPage toolbar Excel', () => {
     expect(source).toMatch(/PARTES_TAREA_LIST_FETCH_ALL/)
     expect(source).toMatch(/fullPeriodTotals/)
     expect(source).toMatch(/PARTES_CARGA_FULL_PERIOD_COLUMNS/)
+    expect(source).not.toMatch(/masivoGridLoadOptionsToQuery/)
   })
 
   it('no remonta exportEnabled según filas o loading', () => {

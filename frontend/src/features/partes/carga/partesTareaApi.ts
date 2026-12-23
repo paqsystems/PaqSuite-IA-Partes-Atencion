@@ -91,13 +91,17 @@ export function appendTareaListParams(params: URLSearchParams, query: TareaListQ
   }
 }
 
+export function resolveTareaListPageSize(pageSize: number | undefined): number {
+  return pageSize === undefined ? 50 : pageSize
+}
+
 export async function listTareas(query: TareaListQuery) {
   const params = new URLSearchParams({
     fechaDesde: query.fechaDesde,
     fechaHasta: query.fechaHasta,
     estadoCerrado: query.estadoCerrado ?? 'todas',
     page: String(query.page ?? 1),
-    pageSize: String(query.pageSize ?? 50),
+    pageSize: String(resolveTareaListPageSize(query.pageSize)),
   })
   appendTareaListParams(params, query)
   return apiRequest<{ items: Array<PartesTareaItem & { value?: unknown; count?: number }>; total: number }>(
