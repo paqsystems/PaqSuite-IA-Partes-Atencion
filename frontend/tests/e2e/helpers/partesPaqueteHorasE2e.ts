@@ -1,6 +1,8 @@
 import { expect, type APIRequestContext, type Page } from '@playwright/test'
 
-const tenantHeader = { 'X-Paq-Cliente': 'DEMO' }
+import { e2eLoginPassword, e2eLoginUser, e2eTenantHeaders, loginLabUser } from './e2eLabAuth'
+
+const tenantHeader = e2eTenantHeaders()
 
 export type PaqueteHorasE2eFixture = {
   clientCode: string
@@ -27,7 +29,7 @@ export async function ensurePartesBackendHealth(request: APIRequestContext): Pro
 export async function loginPartesApi(request: APIRequestContext): Promise<string> {
   const login = await request.post('/api/v1/auth/login', {
     headers: { ...tenantHeader, 'Content-Type': 'application/json' },
-    data: { usuario: process.env.PW_LOGIN_USER ?? 'admin', password: process.env.PW_LOGIN_PASSWORD ?? 'Paqsystems' },
+    data: { usuario: e2eLoginUser, password: e2eLoginPassword },
   })
   expect(login.ok(), `login ${login.status()}`).toBeTruthy()
   const body = await login.json()
@@ -78,17 +80,25 @@ export async function seedPaqueteHorasFixture(request: APIRequestContext): Promi
 
   const catalogTipos = await request.get('/api/v1/partes/catalogos/tipos-tarea', { headers: auth })
   expect(catalogTipos.ok()).toBeTruthy()
-  const tipoTareaId = ((await catalogTipos.json()).resultado.items as Array<{ id: number; code: string }>).find(
-    (t) => t.code === 'GEN',
-  )?.id
-  expect(tipoTareaId).toBeTruthy()
+  const tipoItems = (await catalogTipos.json()).resultado.items as Array<{
+    id: number
+    code: string
+    isDefault?: boolean
+  }>
+  const tipoTareaId =
+    tipoItems.find((t) => t.code === 'GEN')?.id ??
+    tipoItems.find((t) => t.isDefault)?.id ??
+    tipoItems[0]?.id
+  expect(tipoTareaId, 'tipo tarea en catálogo DEV (GEN, default o primero)').toBeTruthy()
 
   const asistentes = await request.get('/api/v1/partes/catalogos/asistentes', { headers: auth })
   expect(asistentes.ok()).toBeTruthy()
-  const asistenteId = ((await asistentes.json()).resultado.items as Array<{ id: number; code: string }>).find(
-    (a) => a.code === 'admin',
-  )?.id
-  expect(asistenteId).toBeTruthy()
+  const asistenteItems = (await asistentes.json()).resultado.items as Array<{ id: number; code: string }>
+  const asistenteId =
+    asistenteItems.find((a) => a.code === e2eLoginUser)?.id ??
+    asistenteItems.find((a) => a.code === 'admin')?.id ??
+    asistenteItems[0]?.id
+  expect(asistenteId, 'asistente en catálogo para seed E2E').toBeTruthy()
 
   const paqueteAyer = await request.post('/api/v1/partes/paquetes', {
     headers: auth,
@@ -140,12 +150,8 @@ export async function seedPaqueteHorasFixture(request: APIRequestContext): Promi
 export async function loginPartesUi(page: Page): Promise<void> {
   let lastError: unknown
   for (let attempt = 1; attempt <= 3; attempt++) {
-    await page.goto('/login')
-    await page.getByTestId('loginUsuario').locator('input').fill(process.env.PW_LOGIN_USER ?? 'admin')
-    await page.getByTestId('loginPassword').locator('input').fill(process.env.PW_LOGIN_PASSWORD ?? 'Paqsystems')
-    await page.getByTestId('loginSubmit').click()
     try {
-      await expect(page).toHaveURL(/\/partes\/?(?:\?|$)/, { timeout: 45_000 })
+      await loginLabUser(page)
       await expect(page.getByTestId('partesDashboardRoot')).toBeVisible({ timeout: 45_000 })
       return
     } catch (error) {
@@ -174,14 +180,24 @@ export async function openPaqueteHorasInforme(page: Page): Promise<void> {
 export async function selectDevExtremeSelectByText(page: Page, testId: string, optionText: string): Promise<void> {
   const root = page.getByTestId(testId)
   await expect(root).toBeVisible({ timeout: 20_000 })
-  await root.click()
-  const input = root.locator('input.dx-texteditor-input')
   const searchToken = optionText.split(' — ')[0]?.trim() ?? optionText
+  const catalogReady = page
+    .waitForResponse(
+      (res) =>
+        res.request().method() === 'GET' &&
+        res.url().includes('/partes/catalogos/clientes') &&
+        res.ok(),
+      { timeout: 30_000 },
+    )
+    .catch(() => null)
+  await root.click()
+  await catalogReady
+  const input = root.locator('input.dx-texteditor-input')
   await input.fill(searchToken)
   const item = page
     .locator('.dx-overlay-content .dx-list-item')
     .filter({ hasText: new RegExp(searchToken.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')) })
-  await expect(item.first()).toBeVisible({ timeout: 10_000 })
+  await expect(item.first()).toBeVisible({ timeout: 30_000 })
   await item.first().click()
 }
 

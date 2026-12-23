@@ -368,6 +368,14 @@
             "dependsOn": []
         },
         {
+            "id": "partes-migration-2026_12_13_100001_align_pq_grid_layouts_owner_user_columns",
+            "kind": "migration",
+            "target": "dictionary",
+            "path": "database/migrations/2026_12_13_100001_align_pq_grid_layouts_owner_user_columns.php",
+            "checksum": "0f70b7e991932a76fddcb0a7ccfc5d7efb736e384af836b5bf6a097d83a2b2ef",
+            "dependsOn": []
+        },
+        {
             "id": "partes-sp-ddl_2026_07_31_theme_y_pq_rol_atributos",
             "kind": "sql",
             "target": "dictionary",
@@ -469,6 +477,30 @@
             "target": "dictionary",
             "path": "database/sp/pq_sp_parametros_core.sql",
             "checksum": "e28923199fdb688dea92dc9ee198b78ea24416436bc6d8890510f8b2a7a9c207",
+            "dependsOn": []
+        },
+        {
+            "id": "partes-sp-pq_sp_partes_catalogo_clientes",
+            "kind": "sql",
+            "target": "dictionary",
+            "path": "scripts/sql/partes/pq_sp_partes_catalogo_clientes.sql",
+            "checksum": "ca60c72ae6b45576fe3e9cf8cf04086834d85d7b059698427f65236eb88ce306",
+            "dependsOn": []
+        },
+        {
+            "id": "partes-sp-pq_sp_partes_catalogo_tipos_tarea_universo",
+            "kind": "sql",
+            "target": "dictionary",
+            "path": "scripts/sql/partes/pq_sp_partes_catalogo_tipos_tarea_universo.sql",
+            "checksum": "a7248981cbfae21e1577970453dba1f687429b04dcff0f48001366f141f9c623",
+            "dependsOn": []
+        },
+        {
+            "id": "partes-sp-pq_sp_partes_catalogo_usuarios_dominio",
+            "kind": "sql",
+            "target": "dictionary",
+            "path": "scripts/sql/partes/pq_sp_partes_catalogo_usuarios_dominio.sql",
+            "checksum": "9a08e149ae2906e3d33d8e27b67466bfc100a93e9fdf6505151ffdbf4342b46d",
             "dependsOn": []
         },
         {

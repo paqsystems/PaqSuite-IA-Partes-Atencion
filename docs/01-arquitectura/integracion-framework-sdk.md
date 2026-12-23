@@ -101,7 +101,7 @@ sqlcmd -S "192.168.41.2,1433" -U Axoft -P <pass> -d PAQSYSTEMS_PARTESATENCION_DE
 php artisan migrate:fresh --force --seed
 ```
 
-Smoke: `POST /api/v1/auth/login` con `X-Paq-Cliente: DEMO` → `admin`/`Paqsystems` o `PQ`/`PaqSystems26*` → 200 + token.
+Smoke: `POST /api/v1/auth/login` con `X-Paq-Cliente: DEMO` → `admin`/`Paqsystems` o `PQ`/`Paqsystems26*` → 200 + token.
 
 PHPUnit sigue en sqlite in-memory (`phpunit.xml`) con `PAQSUITE_INSTALACION_RESOLVER=config`; no usa PAQSYSTEMS.
 
@@ -176,14 +176,14 @@ Scripts SQL Server canónicos: `backend/database/sp/`.
 3. `php artisan db:seed --force`
 4. Ejecutar scripts `backend/database/sp/*.sql` en SQL Server (orden: preferencias, empresas, acceso, menú, parámetros)
 5. Verificar `.env`: `PAQSUITE_PROYECTO=partesatencion`, headers tenant
-6. Smoke: `GET /api/v1/health`, login `admin`/`Paqsystems` (o `PQ`/`PaqSystems26*`) con `X-Paq-Cliente: DEMO`
+6. Smoke: `GET /api/v1/health`, login `admin`/`Paqsystems` (o `PQ`/`Paqsystems26*`) con `X-Paq-Cliente: DEMO`
 
 ### Credenciales seed (SPEC-001-18 §8)
 
 | Usuario | Password | Uso |
 |---------|----------|-----|
 | `admin` | `Paqsystems` | Ingreso genérico / desarrollo |
-| `PQ` | `PaqSystems26*` | Uso interno PaqSystems |
+| `PQ` | `Paqsystems26*` | Uso interno PaqSystems |
 
 `firstLogin` no obligatorio.
 

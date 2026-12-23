@@ -6,6 +6,7 @@ import {
   bootstrapApiBaseUrl,
   isNativeApp,
 } from '@paqsuite/react-core'
+import '@paqsuite/react-core/paq.css'
 import '@paqsuite/react-core/auth.css'
 import '@paqsuite/react-core/shell.css'
 import '@paqsuite/react-core/paq.css'
@@ -22,6 +23,10 @@ import { resolveSessionThemeKey } from './theme/model/normalizeThemeKey'
 import i18n from './i18n/i18n'
 import './index.css'
 import './features/partes/mobile/partesMobileProcess.css'
+
+if (import.meta.env.VITE_PAQ_E2E_GRID_HOOKS === '1') {
+  void import('./testing/paqE2eGridHooks')
+}
 
 async function bootstrap(): Promise<void> {
   // GEN-19: persiste `{cliente}` vía `bootstrapClienteFromWindow` (dentro de bootstrapPlatformCliente) antes del Router.

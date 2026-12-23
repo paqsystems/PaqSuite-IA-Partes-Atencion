@@ -72,9 +72,9 @@ if ($null -ne (Test-ProcessCommandLineMatch -Pattern $servePattern)) {
 }
 else {
     Start-Process -FilePath $php -ArgumentList @(
-        (Join-Path $backend 'artisan'), 'serve', '--host=127.0.0.1', "--port=$BackendPort"
+        (Join-Path $backend 'artisan'), 'serve', '--host=0.0.0.0', "--port=$BackendPort"
     ) -WorkingDirectory $backend -WindowStyle Minimized
-    Write-Host "[$projectLabel] Backend http://127.0.0.1:$BackendPort"
+    Write-Host "[$projectLabel] Backend http://127.0.0.1:$BackendPort (0.0.0.0 - emulador: http://10.0.2.2:$BackendPort)"
 }
 
 Write-Host ''
@@ -84,6 +84,18 @@ Write-Host "  Backend   http://127.0.0.1:$BackendPort"
 Write-Host "  OpenAPI   http://127.0.0.1:$BackendPort/api/documentation"
 if ($All) {
     Write-Host "  Tenant    $TenantCliente (VITE_TENANT_DEFAULT_CLIENT; lab SQL _dev)"
-    Write-Host "  Login     http://127.0.0.1:$FrontendPort/login?cliente=$TenantCliente"
+    Write-Host "  Login     http://127.0.0.1:$FrontendPort/login?cliente=$TenantCliente (PQ / Paqsystems26*)"
     Write-Host "  Humo O3   http://127.0.0.1:$FrontendPort/archivos/partes/asistentes"
+    $verify = Join-Path $backend 'scripts\dev\verify-dev-ready.php'
+    if (Test-Path $verify) {
+        Write-Host ''
+        Write-Host "[$projectLabel] Verificando SQL + login + menu + dashboard..."
+        & $php $verify "--base=http://127.0.0.1:$BackendPort"
+        if ($LASTEXITCODE -ne 0) {
+            Write-Host ''
+            Write-Host "[$projectLabel] NO LISTO para probar: corregi BD/VPN o ejecuta sync-installation-sql.ps1" -ForegroundColor Red
+            exit $LASTEXITCODE
+        }
+        Write-Host "[$projectLabel] Listo para probar manual (Ctrl+F5 en login)." -ForegroundColor Green
+    }
 }

@@ -359,4 +359,47 @@ class ApiV1PartesTareaTest extends TestCase
         $update->assertStatus(200)->assertJsonPath('resultado.item.esTarea', true);
         $this->assertTrue((bool) DB::table('PQ_PARTES_REGISTRO_TAREA')->where('id', $tareaId)->value('es_tarea'));
     }
+
+    public function test_list_page_size_cero_devuelve_todas_las_filas_del_filtro(): void
+    {
+        $token = $this->login();
+        $cat = $this->seedCatalogos();
+        $desde = now()->subDays(60)->toDateString();
+        $hasta = now()->toDateString();
+        $count = 55;
+        $now = now();
+        for ($i = 0; $i < $count; $i++) {
+            DB::table('PQ_PARTES_REGISTRO_TAREA')->insert([
+                'usuario_id' => $cat['asistenteId'],
+                'cliente_id' => $cat['clienteId'],
+                'tipo_tarea_id' => $cat['tipoId'],
+                'fecha' => now()->subDays($count - $i)->toDateString(),
+                'duracion_minutos' => 15,
+                'sin_cargo' => false,
+                'presencial' => false,
+                'observacion' => 'Bulk '.$i,
+                'cerrado' => false,
+                'es_tarea' => true,
+                'row_version' => 1,
+                'created_at' => $now,
+                'updated_at' => $now,
+            ]);
+        }
+
+        $paged = $this->getJson(
+            '/api/v1/partes/tareas?fechaDesde='.$desde.'&fechaHasta='.$hasta.'&pageSize=50',
+            $this->authHeaders($token)
+        );
+        $paged->assertStatus(200);
+        $this->assertSame($count, (int) $paged->json('resultado.total'));
+        $this->assertCount(50, $paged->json('resultado.items'));
+
+        $all = $this->getJson(
+            '/api/v1/partes/tareas?fechaDesde='.$desde.'&fechaHasta='.$hasta.'&pageSize=0',
+            $this->authHeaders($token)
+        );
+        $all->assertStatus(200);
+        $this->assertSame($count, (int) $all->json('resultado.total'));
+        $this->assertCount($count, $all->json('resultado.items'));
+    }
 }

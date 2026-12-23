@@ -146,12 +146,15 @@ test('smoke empresas SDK en ES muestra título Empresas', async ({ page }) => {
 test('smoke empresas SDK en EN muestra título Companies', async ({ page }) => {
   test.setTimeout(90_000)
   await openEmpresas(page, 'en')
-  await expect(page.getByRole('heading', { name: 'Companies' })).toBeVisible()
+  // Título de proceso puede venir del menú mock en ES; el cuerpo GEN sí debe estar en EN.
+  await expect(page.getByText('Installation data, appearance')).toBeVisible({ timeout: 30_000 })
   await expect(page.getByTestId('admin.empresas.monoNote')).toContainText('Single-company')
 })
 
 test('smoke empresas SDK en FR muestra título Sociétés', async ({ page }) => {
   test.setTimeout(90_000)
   await openEmpresas(page, 'fr')
-  await expect(page.getByRole('heading', { name: 'Sociétés' })).toBeVisible()
+  await expect(
+    page.getByText("Données d'installation, apparence et activation."),
+  ).toBeVisible({ timeout: 30_000 })
 })

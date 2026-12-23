@@ -17,10 +17,13 @@ import { applyGuestLocale } from '../../i18n/i18n'
 import { loginRequest } from './authApi'
 import { resolveAuthMessage } from './authMessages'
 import { saveLoginSession } from './authSessionStore'
+import { applyPartesAppearance } from '../../theme/applyPartesAppearance'
+import { getActiveEmpresaThemeFromSession } from '../../theme/devExtremeThemeSwitcher'
 import { bootstrapAuthenticatedSession } from './authBootstrap'
 import { searchHasResetToken } from './guestLanding'
 import { resolvePostLoginRoute } from './postLoginRouter'
 import { resolveAppAuthHero } from './appProductBranding'
+import { productI18nCatalogs } from './productI18n'
 import { resolvePlatformCliente } from './platformContext'
 import { PartesMobileConfigHost } from '../partes/mobile/PartesMobileConfigHost'
 
@@ -46,7 +49,13 @@ export function LoginPage() {
   const [errorMessage, setErrorMessage] = useState<string | null>(null)
   const [isSubmitting, setIsSubmitting] = useState(false)
 
-  const authHero = useMemo(() => resolveAppAuthHero(locale), [locale])
+  const authHero = useMemo(() => {
+    const hero = resolveAppAuthHero(locale)
+    const headline =
+      productI18nCatalogs[locale]?.['product.headline'] ??
+      productI18nCatalogs.es['product.headline']
+    return { ...hero, headline }
+  }, [locale])
 
   const bannerMessage = useMemo(() => {
     if (sessionExpired) {
@@ -143,6 +152,12 @@ export function LoginPage() {
       if (result.kind === 'ok') {
         const clienteCode = resolvePlatformCliente(loginTenant)
         const session = saveLoginSession(result.envelope.resultado, clienteCode)
+        void applyPartesAppearance(
+          getActiveEmpresaThemeFromSession({
+            activeCompanyId: session.activeCompanyId,
+            empresas: session.empresas,
+          }),
+        )
         bootstrapAuthenticatedSession(session)
         const decision = resolvePostLoginRoute(session)
         const clienteQuery = searchParams.get('cliente')?.trim()
@@ -168,11 +183,11 @@ export function LoginPage() {
     <AuthLoginLayout
       key={i18n.language}
       hero={authHero}
-      badge={t('shell.footer.brand')}
+      badge="PaqSystems® · Primero el problema. Después la herramienta."
       cardTitle={t('login.welcome')}
       cardHint={t('login.hint')}
       toolbar={
-        <div style={{ display: 'flex', alignItems: 'center', gap: 8 }}>
+        <>
           <LanguageSelector
             testId="authLanguageSelect"
             locale={locale}
@@ -181,7 +196,7 @@ export function LoginPage() {
             }}
           />
           <PartesMobileConfigHost getTenant={() => tenant.trim() || null} />
-        </div>
+        </>
       }
       footer={
         <Link data-testid="loginForgotLink" to="/forgot-password">

@@ -2,6 +2,7 @@ import {
   parseDevExtremeFilter,
   type DevExtremeEqualsValue,
 } from '../../../shared/grid/devExtremeFilterContains'
+import { partesGridLoadOptionsToPageQuery } from '../shared/partesTareasGridPaging'
 
 export type MasivoGridLoadOptions = {
   skip?: number
@@ -63,14 +64,23 @@ export function coerceHeaderFilterKey(field: string, value: unknown): DevExtreme
   return String(value)
 }
 
-export function masivoGridLoadOptionsToQuery(loadOptions: MasivoGridLoadOptions): MasivoGridQuery {
-  const pageSize = loadOptions.take != null && loadOptions.take > 0 ? loadOptions.take : 20
-  const skip = loadOptions.skip ?? 0
-  const page = Math.floor(skip / pageSize) + 1
+export type MasivoGridLoadOptionsToQueryOptions = {
+  /**
+   * Carga diaria: plantillas GEN-11 pueden traer `groupIndex` guardado; mapear `group` → `distinctField`
+   * devuelve filas agregadas sin `id` y la grilla queda «Sin datos» con total distinto.
+   */
+  ignoreGroupDistinct?: boolean
+}
+
+export function masivoGridLoadOptionsToQuery(
+  loadOptions: MasivoGridLoadOptions,
+  options?: MasivoGridLoadOptionsToQueryOptions,
+): MasivoGridQuery {
+  const { page, pageSize } = partesGridLoadOptionsToPageQuery(loadOptions)
   const parsed = parseDevExtremeFilter(loadOptions.filter)
   const contains = parsed.contains
   const sort = firstDescriptor(loadOptions.sort)
-  const group = firstDescriptor(loadOptions.group)
+  const group = options?.ignoreGroupDistinct ? null : firstDescriptor(loadOptions.group)
   const eq = Object.keys(parsed.equals).length > 0 ? parsed.equals : undefined
   return {
     page,

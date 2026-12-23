@@ -64,6 +64,692 @@ Este archivo **no sustituye** SPEC, HU ni TR: es la **entrada** del circuito de 
 | 16 | 07/11/2026 | Especificado · **F1/F Aprobado con observaciones** | ABM Usuarios — notificar acceso **por usuario** (no masivo): ícono junto al mail, alta sin contraseña manual + envío automático, reenvío en edición — [D-VERIFICACION](../04-tareas/updates/100-SistemaPartes/D-VERIFICACION-CC-PQ-16-2026-11-07.md) |
 | 17 | 14/11/2026 | Especificado · **F1/F Aprobado** · **Parte I** | **GEN-37** — catálogo semántico en `emission-designer-schemas` (labels; IA = description+synonyms) — [D-VERIFICACION](../04-tareas/updates/100-SistemaPartes/D-VERIFICACION-CC-PQ-17-2026-11-14-gen37.md) |
 | 18 | 15/11/2026 | **Pendiente** | Alineación GEN-13 (chrome `ProcessPageLayout` + i18n SDK) — auditoría cableado vs Partes referencia operativa · [CC #18](#control-de-calidad-18) |
+| 19 | 28/11/2026 | **Finalizado · F1/F/I** | **MOBILE FLUTTER** — filtros de escritura en listboxes de carga de partes + asistente/tipo de tarea en detalle de Consulta detallada · [PIAPARTES-87](https://paqsystems.atlassian.net/browse/PIAPARTES-87) · [D-VERIFICACION](../04-tareas/updates/100-SistemaPartes/D-VERIFICACION-CC-PQ-19-2026-11-28.md) |
+| 20 | 10/12/2026 | **Finalizado · F1/F** | UI profesional — «Cargando…» colgado (LoadPanel) + booleanos de grilla en tilde DX (Asistentes/maestros Partes) · pin `@paqsuite/react-core` **2.4.30-beta.37** · [D-VERIFICACION](../04-tareas/updates/100-SistemaPartes/D-VERIFICACION-CC-PQ-20-2026-12-12-ui-profesional-grilla-loading-boolean.md) · [CC #20](#control-de-calidad-20) |
+| 21 | 12/12/2026 | **Especificado** · **F1 con observaciones** · **Corrección D 13/12** | UI principal — cableado SDK shell + `useEmpresaAppearanceBridge` post-login · humo CA-01/02/05 tras deploy · [TR-update](../04-tareas/updates/100-SistemaPartes/TR-002-update-cc-pq-21-2026-12-12-shell-ui-profesional-sdk.md#corrección-sdd-13122026-humo-preview-pq--shell-sin-paleta--menú-stock) · [CC #21](#control-de-calidad-21) |
+| 22 | 12/12/2026 | **Especificado** · **F1 con observaciones** · **Corrección D 13/12** | GEN-11 — layout sin `refresh` local · Excel anchor · `prebuild` patch · [TR-update](../04-tareas/updates/100-SistemaPartes/TR-002-update-cc-pq-22-2026-12-12-gen11-layouts-excel-export.md#corrección-sdd-13122026-humo-preview-pq--no-ok) · [CC #22](#control-de-calidad-22) |
+| 23 | 15/12/2026 | **Especificado** | Carga diaria — paginación remota grilla (paridad Proceso masivo / CC #11) · [PIAPARTES-90](https://paqsystems.atlassian.net/browse/PIAPARTES-90) · D/E 15/12 · [CC #23](#control-de-calidad-23) |
+| 24 | 16/12/2026 | **Especificado** · **D/E** | Carga diaria — orden remoto, pie duración y agrupación GEN-11 tras CC #23 · [CC #24](#control-de-calidad-24) |
+| 25 | 19/12/2026 | **Finalizado · F1/F · Parte I** | GEN-14 import Excel — i18n modal `excelImport.*` · [PIAPARTES-96](https://paqsystems.atlassian.net/browse/PIAPARTES-96) · [D-VERIFICACION](../04-tareas/updates/100-SistemaPartes/D-VERIFICACION-CC-PQ-25-2026-12-19-excel-import-gen14-i18n.md) · [CC #25](#control-de-calidad-25) |
+| 26 | 19/12/2026 | **Especificado** (G 19/12/2026) | GEN-14 import Excel — popup UI profesional · [PIAPARTES-99](https://paqsystems.atlassian.net/browse/PIAPARTES-99) · [CC #26](#control-de-calidad-26) |
+
+---
+
+## Control de Calidad #26
+
+### Referencia del control
+
+| Campo | Valor |
+|-------|--------|
+| **Fecha** | 19/12/2026 |
+| **Responsable** | Pablo Quarracino (PQ) |
+| **Estado** | **Especificado** (Parte G 19/12/2026) |
+| **Jira** | Epic [PIAPARTES-99](https://paqsystems.atlassian.net/browse/PIAPARTES-99) · Story [PIAPARTES-100](https://paqsystems.atlassian.net/browse/PIAPARTES-100) · Task [PIAPARTES-101](https://paqsystems.atlassian.net/browse/PIAPARTES-101) |
+| **Updates** | [SPEC-009-update-cc-pq-26](../05-open-spec/updates/100-SistemaPartes/SPEC-009-update-cc-pq-26-2026-12-19-excel-import-popup-ui-profesional.md) · [HU-009-update-cc-pq-26](../03-historias-usuario/updates/100-SistemaPartes/HU-009-update-cc-pq-26-2026-12-19-excel-import-popup-ui-profesional.md) · [TR-009-update-cc-pq-26](../04-tareas/updates/100-SistemaPartes/TR-009-update-cc-pq-26-2026-12-19-excel-import-popup-ui-profesional.md) · [E preview smoke](../04-tareas/updates/100-SistemaPartes/E-CC-PQ-26-2026-12-20-excel-import-popup-preview-smoke.md) |
+| **Deploy** | Preview **#204** · Productiva **#205** (20/12/2026) · SDK **beta.54** Cloudsmith |
+| **Origen** | Humo **Carga diaria** → **Importar Excel** y popup **Errores de validación**: el flujo funciona (i18n CC #25) pero el **marco del modal** no coincide con la UI profesional del Framework (cabecera y botones de apariencia). |
+| **Proceso** | **Carga diaria** · `partes.carga.diaria` · `ExcelImportToolbar` / `ExcelImportModal` (GEN-14) |
+| **Evidencia** | Capturas PQ 19/12/2026 — **ventana 1** «Importar Excel»: cabecera sin banda de apariencia; **Cerrar** y **Validar** planos; **Procesar** único primario. **Ventana 2** «Errores de validación» (`data-testid="excelImport.dataPopup"`): misma cabecera; pie **Exportar a Excel** (`excelImport.exportErrors`) y **Volver** (`excelImport.dataBack`) con `Button` outlined DX genérico, sin `DialogActionButton` ni roles suave/intermedio. |
+| **Pin SDK** | `@paqsuite/react-core` **≥ 2.4.30-beta.53** (`ExcelImportModal.tsx`) |
+| **SoT visual** | Framework `docs/02-producto/ui-professional/INSTRUCCIONES_CURSOR_FRAMEWORK.md` §5 (dxPopup 14px, título display); prototipo Partes `openModal('Importar Excel', …)` — pie `Cerrar` (`.btn`) · `Validar` (`.btn.sec`) · `Procesar` (`.btn.pri`); patrón runtime **`pqProcessMessagePopup`** + **`pqProcessMessagePopup--accentTitle`** + **`pqDialogAction`** en `paqsuite-framework.css` (cabecera `--ps-primary`; cancelar **outlined** con `--ps-primary-soft`). |
+| **GEN** | GEN-14 (`ExcelImportModal`) · UI profesional SPEC-001-ui-profesional · regla host **47** (no CSS fork en host salvo dominio) |
+| **Implementación** | **Solo Framework** (`PaqSuite-IA-FRAMEWORK` / `@paqsuite/react-core` **≥ 2.4.30-beta.54**). Partes = bump pin + humo. Auditoría transversal hosts: PedidosWeb [CC #41](https://github.com/paqsystems/PaqSuite-IA-PedidosWeb/blob/develop/docs/00-ControlCalidad/00-ControlCalidad-PQ.md#control-de-calidad-41) · Tango [CC #19](https://github.com/paqsystems/PaqSuite-IA-TANGO/blob/develop/docs/00-ControlCalidad/00-ControlCalidad-PQ.md#control-de-calidad-19). |
+
+### ¿Está implementado en Framework?
+
+| Capa | Estado real | Evidencia |
+|------|-------------|-----------|
+| **Norma / prototipo** | **Sí** | Prototipo navegable Partes: modal import 600px con tres botones (`sec` = intermedio, `pri` = primario). |
+| **Motor popup transversal** | **Sí (parcial)** | `pqProcessMessagePopup` usado p. ej. en guardar plantilla de grilla (`GridLayoutsToolbarControls.tsx`); estilos título acento y `DialogActionButton` outlined/contained. |
+| **GEN-14 Excel** | **Parcial — no alineado** | `ExcelImportModal` usa `Popup` DX **sin** clases `pqProcessMessagePopup`; CSS en `shellLayout.css` solo estiliza cuerpo (drop, nota, acciones flex). **No** aplica `--accentTitle` ni reglas `pqDialogAction` del pie. Popup formato/errores usa `Button` outlined genérico, no `DialogActionButton` + contenedor `pqProcessMessagePopup__actions`. |
+| **Verificación GEN-101 #10 (PW)** | **Aprobado ≠ paridad modal** | Checklist PedidosWeb valida toolbar + tokens en cuerpo; **no** exige cabecera acento ni jerarquía de botones del prototipo Partes. |
+
+**Conclusión:** la definición de ventanas popup **sí está implementada en el SDK** para algunos flujos (mensajes / plantillas), pero **GEN-14 aún no la adopta** en los tres `Popup` del import (principal, error estructural, errores de fila).
+
+### Triage Partes vs Framework
+
+| Ámbito | Veredicto |
+|--------|-----------|
+| **PaqSuite-IA-FRAMEWORK** | **Corrección principal (Must).** Tres `Popup` del import sobre `pqProcessMessagePopup` / `--accentTitle`. **Ventana 1:** `DialogActionButton` — Cerrar suave · Validar intermedio · Procesar primario. **Ventana 2 (errores de fila):** sustituir `Button` por `DialogActionButton` — **Exportar a Excel** intermedio · **Volver** suave; contenedor `pqProcessMessagePopup__actions`. Popup formato (ventana 3): cabecera + **Volver** suave. CSS vía `paqsuite-framework.css` / selector común, sin duplicar en host. |
+| **PaqSuite-IA-Partes-Atencion** | **Adopción:** bump pin react-core tras release Framework; humo en `CargaDiariaPage` sin CSS local en `.dx-popup` (regla **47** / **19**). |
+
+### Pantallas y botones (alcance Must)
+
+| Ventana | `data-testid` (referencia) | Botones pie (orden visual esperado) | Rol UI profesional |
+|---------|----------------------------|-------------------------------------|--------------------|
+| **1 — Importar Excel** | `excelImport.modal` | **Cerrar** · **Validar** · **Procesar** | Cerrar = cancelar suave (outlined, `--ps-primary-soft` / borde suave) · Validar = **intermedio** (`.btn.sec`: borde/color `--ps-primary`, hover `--ps-primary-soft`) · Procesar = primario contained (`--ps-primary`) |
+| **2 — Errores de validación** | `excelImport.dataPopup` | **Exportar a Excel** · **Volver** | Exportar a Excel = **intermedio** (misma familia que Validar: acción secundaria útil antes de salir; icono `xlsxfile` conservado) · **Volver** = cancelar suave (paridad con Cerrar / «Volver» del popup error estructural) |
+
+Implementación prevista: reemplazar `Button` outlined del popup 2 por **`DialogActionButton`** dentro de **`pqProcessMessagePopup__actions`**, con los mismos `stylingMode` / clases que el popup 1 y el resto de mensajes de proceso.
+
+Código actual (pin): ventana 2 en `ExcelImportModal.tsx` — `Button` `stylingMode="outlined"` para `excelImport.exportExcel` y `excelImport.back`; no hereda reglas `pqProcessMessagePopup .pqDialogAction`.
+
+### Hallazgos
+
+1. **Cabecera (ambas ventanas):** títulos «Importar Excel» y «Errores de validación» sin fondo `--ps-primary` ni texto `--ps-primary-text` (contraste con `pqProcessMessagePopup--accentTitle`).
+2. **Pie ventana 1:** **Validar** comparte estilo neutro con **Cerrar**; falta rol **intermedio** y **Cerrar** como cancelación suave.
+3. **Pie ventana 2:** **Exportar a Excel** y **Volver** no siguen la jerarquía anterior (hoy ambos outlined gris DX); **Volver** debe verse como cancelar; **Exportar a Excel** como intermedio de apariencia.
+4. **Cuerpo ventana 2:** grilla de errores y mensajes `partes.import.*` OK (fuera de alcance salvo regresión).
+
+### Criterios de aceptación (previstos)
+
+- [ ] **CA-26-01** Modal «Importar Excel»: cabecera con apariencia activa (`data-ps-theme`) — título en banda primaria o patrón documentado equivalente a `--accentTitle`.
+- [ ] **CA-26-02** Ventana 1: **Cerrar** = cancelar (outlined suave); **Validar** = intermedio (estilo `.btn.sec` / outlined primario); **Procesar** = primario contained — orden y estados disabled sin regresión.
+- [ ] **CA-26-03** Ventana 2 «Errores de validación»: **misma cabecera** que ventana 1; pie **Exportar a Excel** (intermedio, con icono) · **Volver** (cancelar suave); orden izquierda→derecha como hoy; `data-testid` `excelImport.exportErrors` y `excelImport.dataBack` estables.
+- [ ] **CA-26-03b** Humo ventana 2: tras validar planilla con errores de fila, los dos botones se distinguen claramente del estilo stock DX en **es** y en una segunda apariencia (p. ej. carmín).
+- [ ] **CA-26-04** Popup error estructural (formato): alineado al mismo patrón (mínimo cabecera + **Volver**).
+- [ ] **CA-26-05** Sin overrides CSS en Partes sobre `.dx-popup-title` / botones del modal Excel; cambio en **react-core**.
+- [ ] **CA-26-06** Humo Partes + smoke GEN-101 punto 10 (PW) tras bump — dos apariencias (p. ej. azul + carmín) para validar tokens.
+
+### Derivación SDD
+
+| Artefacto | Ruta |
+|-----------|------|
+| SPEC-update | [SPEC-009-update-cc-pq-26](../05-open-spec/updates/100-SistemaPartes/SPEC-009-update-cc-pq-26-2026-12-19-excel-import-popup-ui-profesional.md) |
+| HU-update | [HU-009-update-cc-pq-26](../03-historias-usuario/updates/100-SistemaPartes/HU-009-update-cc-pq-26-2026-12-19-excel-import-popup-ui-profesional.md) |
+| TR-update | [TR-009-update-cc-pq-26](../04-tareas/updates/100-SistemaPartes/TR-009-update-cc-pq-26-2026-12-19-excel-import-popup-ui-profesional.md) |
+| TR Framework (Must) | `ExcelImportModal.tsx` + CSS SDK — ver § TR-update §1 |
+
+### HU-009-importacion-partes-excel
+
+*Procesado* — **Parte G** 19/12/2026: volcado a SPEC/HU/TR-update cc-pq-26. Independiente de CC #25 (i18n cerrado).
+
+**Parte E (20/12/2026):** Playwright preview `partesatencion-dev` — **1/1 OK** ventana 1 import (cabecera acento + botones P-08). Ver [E-CC-PQ-26](../04-tareas/updates/100-SistemaPartes/E-CC-PQ-26-2026-12-20-excel-import-popup-preview-smoke.md). Pendiente humo manual ventanas 2–3 y F1.
+
+---
+
+## Control de Calidad #25
+
+### Referencia del control
+
+| Campo | Valor |
+|-------|--------|
+| **Fecha** | 19/12/2026 |
+| **Responsable** | Pablo Quarracino (PQ) |
+| **Estado** | **Finalizado · F1/F · Parte I** (19/12/2026 — cierre PQ) |
+| **Jira** | Epic [PIAPARTES-96](https://paqsystems.atlassian.net/browse/PIAPARTES-96) · Story [PIAPARTES-97](https://paqsystems.atlassian.net/browse/PIAPARTES-97) · Task [PIAPARTES-98](https://paqsystems.atlassian.net/browse/PIAPARTES-98) |
+| **Updates** | **Parte I 19/12/2026** — fusionado en [HU-009](../03-historias-usuario/100-SistemaPartes/HU-009-importacion-partes-excel.md) / [TR-009](../04-tareas/100-SistemaPartes/TR-009-importacion-partes-excel.md); archivos `*-update-cc-pq-25` eliminados. [D-VERIFICACION](../04-tareas/updates/100-SistemaPartes/D-VERIFICACION-CC-PQ-25-2026-12-19-excel-import-gen14-i18n.md) |
+| **Origen** | Humo manual **Carga diaria** → **Importar Excel** (`processCode=partes.tareas.import`): en el modal GEN y en el popup de errores de validación aparecen **literales de clave i18n** en lugar de texto en español. |
+| **Proceso** | **Carga diaria** · `partes.carga.diaria` · `CargaDiariaPage.tsx` · `ExcelImportToolbar` (GEN-14) |
+| **Evidencia** | Capturas PQ 19/12/2026: banda informativa bajo drop zone muestra `excelImport.dropZone.note`; popup «Errores de validación» muestra botones `excelImport.exportExcel` y `excelImport.back`. Los mensajes de **dominio** por fila (p. ej. «Cliente inexistente o no usable») **sí** se traducen — no es el mismo defecto que Framework [CC #12](https://github.com/paqsystems/PaqSuite-IA-FRAMEWORK/blob/develop/docs/00-ControlCalidad/00-ControlCalidad-PQ.md#control-de-calidad-12) (claves `partes.import.*` en grilla/export). |
+| **Pin SDK** | `@paqsuite/react-core` **2.4.30-beta.53** (`ExcelImportModal.tsx` invoca claves nuevas no presentes en catálogo host) |
+| **SoT** | [HU-009](../03-historias-usuario/100-SistemaPartes/HU-009-importacion-partes-excel.md) · [TR-009](../04-tareas/100-SistemaPartes/TR-009-importacion-partes-excel.md) · [SPEC-009](../05-open-spec/100-SistemaPartes/SPEC-009-importacion-partes-excel.md) · GEN-14 · regla cableado **44** (catálogo `excelImport.*` en host, 5 locales) |
+| **Comando G** | `Corrige los errores del 19/12/2026 de PQ` |
+
+### Triage Partes vs Framework
+
+| Ámbito | Veredicto |
+|--------|-----------|
+| **PaqSuite-IA-Partes-Atencion** | **Corrección principal (Must).** El host ya mantiene `excelImport.*` en `frontend/src/i18n/locales/{es,en,pt,fr,it}/common.json` (TR-009-update / `excelImportI18n.test.ts`), pero el catálogo quedó **atrás** respecto al modal del pin actual: faltan claves que `ExcelImportModal` / `ExcelImportToolbar` resuelven vía `t(key)`. i18next devuelve la clave cruda cuando no hay recurso. |
+| **PaqSuite-IA-FRAMEWORK** | **Deuda documental / oleada futura (Should).** Aún no existe `registerExcelImportI18nResources` (ficha GEN-14 regla **44**); el SDK añadió UI (nota bajo drop zone, popup de error estructural, renombre de botón export) sin catálogo empaquetado ni actualización obligatoria del template `create-app`. No bloquea el fix del host; conviene alinear SPEC-001-14 / CHANGELOG con inventario canónico de claves y, a medio plazo, export `register*` como en GEN grillas (**43**). |
+
+**Referencias código (pin instalado):**
+
+- `node_modules/@paqsuite/react-core/src/features/excelImport/ExcelImportModal.tsx` — `excelImport.dropZone.note`, `excelImport.formatError.title`, `excelImport.back`, `excelImport.exportExcel`
+- `node_modules/@paqsuite/react-core/src/features/excelImport/ExcelImportToolbar.tsx` — `excelImport.templateError`
+- Conjunto `formatErrorKeys` en el mismo modal — además `excelImport.archivoCorrupto`, `excelImport.cargaError` (ausentes hoy en JSON Partes)
+
+**Claves GEN ausentes en los cinco locales Partes (mínimo este CC):**
+
+| Clave SDK | Uso UI | Notas para TR-update |
+|-----------|--------|----------------------|
+| `excelImport.dropZone.note` | Aviso bajo zona de arrastre | Copy alineado a SPEC-009: usar plantilla del proceso y no alterar encabezados de columnas |
+| `excelImport.back` | Volver al modal principal (popup errores / error estructural) | Etiqueta accesible; paridad con `excelImport.close` |
+| `excelImport.exportExcel` | Botón exportar errores a `.xlsx` | Host tiene `excelImport.exportErrors` (legacy); **mantener** `exportErrors` solo si algún test/documentación lo cita; el botón del SDK lee `exportExcel` |
+| `excelImport.formatError.title` | Título popup error de formato/estructura | Distinto de `excelImport.errorsTitle` |
+| `excelImport.templateError` | `alert` al fallar descarga de plantilla | |
+| `excelImport.archivoCorrupto` | Mensaje error estructural (set format) | Verificar texto con envelope 4606 |
+| `excelImport.cargaError` | Idem | |
+
+### Hallazgos
+
+1. **Modal importar:** la banda `data-testid="excelImport.dropNote"` muestra la clave `excelImport.dropZone.note` en lugar de una frase operativa.
+2. **Popup errores de validación:** botones de pie muestran `excelImport.exportExcel` y `excelImport.back` (el título «Errores de validación» y columnas Fila/Error están OK — claves ya en host).
+3. **Regresión por bump SDK:** coherente con oleada UI Excel post CC #22 (pin `2.4.30-beta.*`); el test `excelImportI18n.test.ts` no cubre las claves nuevas del modal.
+
+### Criterios de aceptación
+
+- [x] **CA-25-01** En **es**, modal importar: la nota bajo el drop zone es texto legible (no clave `excelImport.dropZone.note`).
+- [x] **CA-25-02** Popup de errores de fila: botones muestran caption traducido (p. ej. «Exportar a Excel» / «Volver» en es) — claves `excelImport.exportExcel` y `excelImport.back`.
+- [x] **CA-25-03** Los **cinco** locales (`es`, `en`, `pt`, `fr`, `it`) definen las claves de la tabla anterior; Vitest `excelImportI18n.test.ts` (o equivalente) falla si falta alguna o si `t(key) === key`.
+- [x] **CA-25-04** Catálogo para error estructural / plantilla (`formatError.title`, `templateError`, `formatErrorKeys`); humo estructural opcional — cierre PQ 19/12/2026.
+- [x] **CA-25-05** Sin cambio de comportamiento de dominio: mensajes `partes.import.*` en grilla de errores siguen resolviéndose (no reabrir CC Framework #12 salvo regresión).
+
+### Alcance por repo (implementación prevista)
+
+| Repo | Acción |
+|------|--------|
+| **Partes** | Completar `common.json` (5 locales); extender `requiredKeys` en `excelImportI18n.test.ts`; humo carga diaria; TR-update / HU-update ligados a TR-009 |
+| **Framework** | Opcional en otra TR: inventario oficial claves `excelImport.*` + `registerExcelImportI18nResources`; no requerido para cerrar CA-25 en Partes |
+
+### Derivación SDD
+
+| Artefacto | Resultado |
+|-----------|-----------|
+| SPEC-update | **Omitido** (sin cambio alcance SPEC-009) |
+| HU-update / TR-update | Volcados en **Parte G**; **Parte I** 19/12/2026 fusionó delta en [HU-009](../03-historias-usuario/100-SistemaPartes/HU-009-importacion-partes-excel.md) / [TR-009](../04-tareas/100-SistemaPartes/TR-009-importacion-partes-excel.md); archivos update eliminados |
+
+### HU-009-importacion-partes-excel
+
+*Procesado* — **Parte I** 19/12/2026: delta en [HU-009](../03-historias-usuario/100-SistemaPartes/HU-009-importacion-partes-excel.md) (CA-I18N-06…10) y [TR-009](../04-tareas/100-SistemaPartes/TR-009-importacion-partes-excel.md) (RN-TR-13/14). **§0 SPEC-update omitido.** [D-VERIFICACION-CC-PQ-25](../04-tareas/updates/100-SistemaPartes/D-VERIFICACION-CC-PQ-25-2026-12-19-excel-import-gen14-i18n.md). UI popup → **CC #26**.
+
+---
+
+## Control de Calidad #24
+
+### Referencia del control
+
+| Campo | Valor |
+|-------|--------|
+| **Fecha** | 16/12/2026 |
+| **Responsable** | Pablo Quarracino (PQ) |
+| **Estado** | **Especificado** (volcado + D/E 16/12/2026) |
+| **Origen** | Humo manual **Carga diaria** post CC #23 (`CustomStore` + solo `paging` remoto): ordenar columnas no reordena filas; pie de sumatoria de duración muestra `Sumar: h` sin valor; agrupar por columna dispara **E1037** (estructura de datos agrupados inválida). |
+| **Proceso** | **Carga diaria** · `partes.carga.diaria` · `CargaDiariaPage.tsx` |
+| **Relación CC #23** | CC #23 acotó `RemoteOperations` a `paging` y dejó sort/filter/group en cliente; con `CustomStore` eso rompe orden, agrupación y el formato `{0}` del totalizador de horas. |
+| **SoT** | [TR-004-update-cc-pq-23](../04-tareas/updates/100-SistemaPartes/TR-004-update-cc-pq-23-2026-12-15-carga-diaria-paginacion-remota.md) · paridad `ProcesoMasivoPage.tsx` / `masivoTareasPaging.ts` |
+| **Updates** | [SPEC-004-update-cc-pq-24](../05-open-spec/updates/100-SistemaPartes/SPEC-004-update-cc-pq-24-2026-12-16-carga-diaria-grid-sort-summary-group.md) · [HU-004-update-cc-pq-24](../03-historias-usuario/updates/100-SistemaPartes/HU-004-update-cc-pq-24-2026-12-16-carga-diaria-grid-sort-summary-group.md) · [TR-004-update-cc-pq-24](../04-tareas/updates/100-SistemaPartes/TR-004-update-cc-pq-24-2026-12-16-carga-diaria-grid-sort-summary-group.md) |
+
+### Hallazgos
+
+1. **Orden:** el usuario ordena por fecha (u otra columna) asc/desc y la grilla mantiene datos desordenados (icono de orden sin efecto en API).
+2. **Totalizador duración:** el pie muestra solo el sufijo `h` (`Sumar: h`) en lugar del total numérico de horas de la página visible.
+3. **Agrupación:** arrastrar columna al panel de agrupación o reaplicar plantilla GEN-11 con grupos → error DevExtreme **E1037**.
+
+### Criterios de aceptación
+
+- [ ] **CA-24-01** Ordenar por `fecha` (y al menos una columna texto) re-dispara `GET /partes/tareas` con `sortField`/`sortOrder` y la página visible refleja el orden.
+- [ ] **CA-24-02** Pie de `duracionHoras` muestra `Sumar: <horas> h` con valor numérico (suma de la página visible; mismo contrato que masivo).
+- [ ] **CA-24-03** Agrupar por columna soportada no muestra E1037 (estructura remota coherente con masivo / `distinctField`).
+- [ ] **CA-24-04** Tests Vitest de contrato (carga diaria + summary) actualizados.
+
+### HU-004-operacion-carga-diaria
+
+*Procesado* — updates en `docs/.../updates/100-SistemaPartes/*cc-pq-24*`.
+
+---
+
+## Control de Calidad #23
+
+### Referencia del control
+
+| Campo | Valor |
+|-------|--------|
+| **Fecha** | 15/12/2026 |
+| **Responsable** | Pablo Quarracino (PQ) |
+| **Estado** | **Especificado** (Parte G 15/12/2026) |
+| **Jira** | Epic [PIAPARTES-90](https://paqsystems.atlassian.net/browse/PIAPARTES-90) · [PIAPARTES-91](https://paqsystems.atlassian.net/browse/PIAPARTES-91) (HU) · [PIAPARTES-92](https://paqsystems.atlassian.net/browse/PIAPARTES-92) (TR) — A0 embebido **16/12/2026** |
+| **Origen** | Prueba manual **Carga diaria** (`/partes/carga-diaria`): supervisor filtra asistente **MB** (Mariela Barberena) del **16/11/2026** al **15/12/2026** y la grilla/sumatoria muestran solo tareas desde **~30/11** (~36,5 h). El mismo asistente del **16/11** al **29/11** devuelve ~31 h (datos existentes). |
+| **Proceso** | **Carga diaria** · `partes.carga.diaria` · `CargaDiariaPage.tsx` · API `GET /api/v1/partes/tareas` |
+| **Relación CC #11** | Mismo patrón que **Proceso masivo** antes del fix CC #11: una sola petición con `pageSize` acotado + orden API `fecha` DESC → el paginador DX opera **en cliente** sobre el subconjunto y **omite** filas del inicio del rango. CC #11 cerró masivo con **paginación remota** (`CustomStore`, `remoteOperations`). Carga diaria **no** heredó ese diseño. |
+| **Mitigación temporal (código host, pendiente SDD)** | `listTareas` con `pageSize: 0` (sentinel TR-011) para traer todo el universo del filtro. **No** sustituye paginación remota: riesgo de volumen, sin FilterRow/sort remoto de masivo, desalineado con TR-004 «grilla paginada» server-side. |
+| **SoT** | [TR-004](../04-tareas/100-SistemaPartes/TR-004-operacion-carga-diaria.md) · [HU-004](../03-historias-usuario/100-SistemaPartes/HU-004-operacion-carga-diaria.md) · [SPEC-004](../05-open-spec/100-SistemaPartes/SPEC-004-operacion-carga-diaria.md) · referencia implementación [TR-005](../04-tareas/100-SistemaPartes/TR-005-supervision-proceso-masivo.md) / CC #11 |
+| **Comando G** | `Corrige los errores del 15/12/2026 de PQ` — **volcado 15/12/2026** |
+| **Updates** | [SPEC-004-update](../05-open-spec/updates/100-SistemaPartes/SPEC-004-update-cc-pq-23-2026-12-15-carga-diaria-paginacion-remota.md) · [HU-004-update](../03-historias-usuario/updates/100-SistemaPartes/HU-004-update-cc-pq-23-2026-12-15-carga-diaria-paginacion-remota.md) · [TR-004-update](../04-tareas/updates/100-SistemaPartes/TR-004-update-cc-pq-23-2026-12-15-carga-diaria-paginacion-remota.md) |
+
+### Hallazgos
+
+1. Con **> 50** tareas en el rango filtrado, la UI muestra solo las **más recientes** (primeras 50 de la página 1 API), no las del tramo inicial del período.
+2. El texto **total** (`partes.common.total` / pie de sumatoria) puede quedar **incoherente** con lo que el usuario espera ver al comparar subrangos (ej. mes completo vs quincena).
+3. **Consulta detallada** ya usa `pageSize=0` por diseño; **Proceso masivo** usa paginación remota — Carga diaria quedó en un tercer modelo intermedio (fetch parcial + pager local).
+
+**Triage (código host):**
+
+| Capa | Observación |
+|------|-------------|
+| **API** | `PartesTareaOperations::list` pagina y ordena `fecha` DESC por defecto; contrato válido. |
+| **FE** | `CargaDiariaPage` cargaba `pageSize` default **50** en un único `load()`; `PartesProcessDataGrid` pagina en cliente sobre `rows`. |
+| **Fix puente** | `PARTES_TAREA_LIST_FETCH_ALL` (`pageSize=0`) en `load()` — aceptable como hotfix, **deuda** hacia paginación remota. |
+
+### Hito solicitado
+
+Migrar **Carga diaria** a **paginación remota** alineada a **Proceso masivo** (CC #11 / TR-005), reutilizando en la medida posible `masivoTareasPaging.ts` y el patrón `CustomStore` + `RemoteOperations` (`paging`, `summary={false}` en pie de duración; `filtering`/`sorting` remotos **solo** si el producto los habilita en carga diaria — documentar en SPEC-update).
+
+1. **Diagnóstico formal** — DevTools: al cambiar página del pager debe dispararse `GET /partes/tareas` con `page` / `pageSize` distintos; `total` estable del envelope.
+2. **Implementación** — `CargaDiariaPage`: dejar de depender de `pageSize=0` en el load global; refresco tras alta/edición/borrar/cerrar e import Excel coherente con la página actual.
+3. **Paridad UX** — Tamaños de página **20 / 40 / 80** (o `partesDefaultPageSizes` acordado); layouts GEN-11 (`partes.carga.diaria` / `cargaDiaria`); `data-testid` existentes; Smart Capture y ABM popup sin regresión.
+4. **Revertir deuda** — Quitar o acotar el hotfix `pageSize=0` una vez operativa la grilla remota.
+5. **Regresión** — Vitest/E2E: filtro con **> pageSize** filas (escenario MB o seed) → pager **> 1** página, filas distintas, sumatoria de duración coherente con la **página** (o total filtro según contrato acordado en SPEC-update, alineado a masivo).
+
+### Criterios de aceptación preliminares
+
+- [ ] **CA-23-01** Rango **16/11–15/12** y asistente con **> 50** tareas: aparecen tareas de **todo** el período al navegar páginas (no solo desde fin de mes).
+- [ ] **CA-23-02** Paginador y `total` del API coherentes (mismo criterio que CA-11-02 en masivo).
+- [ ] **CA-23-03** `pageSize` 20/40/80 recalcula páginas y dispara requests al API.
+- [ ] **CA-23-04** Acciones por fila (editar, eliminar, cerrar/reabrir supervisor) operan en páginas distintas de la primera.
+- [ ] **CA-23-05** Tests automáticos (unit helper paging + E2E o integración API) cubren el escenario de rango ancho.
+
+### Derivación SDD (prevista)
+
+| Artefacto | Ruta esperada |
+|-----------|----------------|
+| SPEC base / update | [SPEC-004](../05-open-spec/100-SistemaPartes/SPEC-004-operacion-carga-diaria.md) + `SPEC-004-update-cc-pq-23-…` |
+| HU | [HU-004](../03-historias-usuario/100-SistemaPartes/HU-004-operacion-carga-diaria.md) + HU-update |
+| TR | [TR-004](../04-tareas/100-SistemaPartes/TR-004-operacion-carga-diaria.md) + TR-update |
+| Referencia técnica | `ProcesoMasivoPage.tsx`, `masivoTareasPaging.ts`, [D-VERIFICACION CC #11](../04-tareas/updates/100-SistemaPartes/D-VERIFICACION-CC-PQ-11-2026-11-01.md) |
+
+### HU-004-operacion-carga-diaria
+
+*Procesado* — [HU-004-update-cc-pq-23](../03-historias-usuario/updates/100-SistemaPartes/HU-004-update-cc-pq-23-2026-12-15-carga-diaria-paginacion-remota.md) · [TR-004-update](../04-tareas/updates/100-SistemaPartes/TR-004-update-cc-pq-23-2026-12-15-carga-diaria-paginacion-remota.md).
+
+Al buscar con fechas y (opcional) asistente/cliente, la grilla debe paginar contra el servidor y mostrar el universo filtrado completo al navegar, sin depender de `pageSize=0` ni de una sola página API ordenada por fecha descendente.
+
+---
+
+## Control de Calidad #22
+
+### Referencia del control
+
+| Campo | Valor |
+|-------|--------|
+| **Fecha** | 12/12/2026 |
+| **Responsable** | Pablo Quarracino (PQ) |
+| **Estado** | **Especificado** (Parte G + D/E 12/12/2026; **F1/F Aprobado con observaciones**) |
+| **Origen** | Humo manual en Partes (post UI profesional / pin `@paqsuite/react-core` **2.4.30-beta.37**): el componente GEN-11 de **plantillas de grilla** y el botón de **exportación a Excel** no cumplen el contrato esperado en al menos una pantalla con `ProcessDataGrid` |
+| **Producto** | PaqSuite Partes de Atención (host MONO) |
+| **Competencia** | **Framework** (`ProcessDataGrid`, `useGridLayouts`, `GridLayoutsToolbarControls`, export Excel DX integrado) + **Partes** (wrapper `PartesProcessDataGrid`, props `proceso` / `gridId` / `accessToken` / export, API host `/api/v1/grid-layouts*`) |
+| **GEN / SoT** | GEN-11 (`ProcessDataGrid`, layouts, export) · GEN-20 (envelope API) · regla **29** (toolbar plantillas + orden) · regla **43** (`registerGridI18nResources`, `gridExport.*` / `gridLayout.*` vía SDK) · SPEC-001-11 §5 · OpenSpec producto [TR-004](../04-tareas/100-SistemaPartes/TR-004-operacion-carga-diaria.md) (layouts compartidos, export carga diaria) |
+| **Relación CC #3** | Ítem histórico «plantillas de otros usuarios» (**Especificado**). Este CC no reabre visibilidad entre usuarios salvo que el humo demuestre regresión; foco en **persistencia y reaplicación del `stateJson`** y en **Excel**. |
+| **Relación CC #20** | `PartesProcessDataGrid` desactiva `LoadPanel` DX y overlay propio — verificar que no interfiera con `state()` / `exportToExcel` del grid subyacente. |
+| **Comando G** | `Corrige los errores del CC #22 plantillas grilla y export Excel GEN-11 de PQ` — **volcado 12/12/2026** |
+
+### Resumen del hito
+
+Auditar y cerrar por SDD **todos los controles** del toolbar GEN-11 de plantillas/layouts y de exportación Excel en grillas de proceso Partes, corrigiendo las dos fallas reportadas y cualquier desvío del contrato regla **29** / SPEC-001-11:
+
+1. **Plantillas:** tras **Guardar** o **Guardar como…**, al volver a seleccionar la plantilla (o al reingresar al proceso / `GET /grid-layouts/active`), la grilla **no** restaura el formato grabado (columnas visibles, orden, anchos, filtros, ordenamiento, agrupación, totalizadores, etc. persistidos en `DataGrid.state()`).
+2. **Excel:** el botón de exportación **no** dispara descarga de archivo `.xlsx` (sin archivo, sin diálogo, error silencioso en consola o respuesta HTTP incorrecta).
+
+### Defectos reportados (evidencia PQ)
+
+#### 1) Plantilla guardada — formato no se reaplica
+
+**Síntoma:** El usuario configura la grilla (p. ej. ocultar columnas, reordenar, filtros en filter row, totales en pie), ejecuta **Guardar** o **Guardar como…**, confirma éxito en UI o API; al elegir de nuevo esa plantilla en el Select (o tras F5 / nueva visita con layout activo), la vista **no** coincide con lo guardado (vuelve a defaults, layout parcial o mezcla con `<Original>`).
+
+**Hipótesis técnicas a cerrar en SPEC/TR (sin ampliar alcance sin evidencia):**
+
+- `POST`/`PUT` persiste `stateJson` incompleto, truncado o incompatible con `state()` actual del pin (columnas dinámicas, `visible={false}`, supervisor condicional).
+- `PUT /grid-layouts/active` o lectura `GET /grid-layouts/active` no se invoca tras guardar / no hidrata el grid (`state(stateJson)` omitido, race con `dataSource`, remount por `key` de locale).
+- Desalineación `proceso` + `gridId` entre guardado y lectura (typo host, distinto par en mismas pantallas).
+- Backend: SP/layout store devuelve JSON distinto al enviado; permisos `isOwner` vs layout ajeno mal aplicados al activo.
+- Regresión pin SDK (`useGridLayouts`) tras bump UI profesional o `PartesProcessDataGrid`.
+
+**MUST de producto (regla 29):**
+
+- Select con **`<Original>`** siempre disponible; plantillas propias y compartidas con sufijo visual **` (*)`** cuando corresponda (no en el nombre persistido).
+- **Guardar** actualiza la plantilla en curso si es del usuario; si el activo es `<Original>` o ajeno → flujo **Guardar como…**.
+- Tras **Eliminar** plantilla propia → vuelve a `<Original>`.
+- Estado persistido = snapshot coherente de `DataGrid.state()` para el `gridId` de ese proceso.
+
+#### 2) Botón Excel — no descarga
+
+**Síntoma:** Usuario pulsa exportar Excel en la toolbar de la grilla; **no** se descarga `.xlsx` (nada en descargas del navegador, o click sin efecto).
+
+**Hipótesis técnicas a cerrar en SPEC/TR:**
+
+- Prop `exportEnabled` / permiso de menú deshabilitada por error en host (p. ej. ligada a `rows.length` o `loading` — anti-patrón ya cubierto en test de Carga diaria).
+- Falta de módulo/licencia DX `excelExporter` o handler `onExporting` bloqueado (popup blocker, `fileName` vacío).
+- Export deshabilitado en SDK por defecto y el host no habilita en procesos que deben exportar (carga diaria, consultas, maestros según HU).
+- Grilla con paginación remota / CustomStore sin `remoteOperations` compatible con export (solo página visible vs dataset completo — documentar comportamiento acordado).
+- CSS/overlay (`PartesLoadingOverlay`, LoadPanel) captura click o deja toolbar inerte.
+
+**MUST de producto:**
+
+- Donde el producto declare export (p. ej. carga diaria TR-004), el click produce **archivo descargable** con datos visibles según contrato GEN-11 (y columnas exportables; booleanos/tags según SDK).
+- Errores visibles al usuario (`t()` / envelope), no solo consola.
+- i18n toolbar export vía SDK (`registerGridI18nResources`), sin fork `gridExport.*` en JSON host (regla **43**).
+
+### Alcance funcional — auditoría de controles (checklist)
+
+Repetir en **muestra representativa** de grillas Partes con `proceso` + `gridId` + token (mínimo **tres** procesos distintos, incluyendo **Carga diaria**):
+
+| Control / flujo | Verificar |
+|-----------------|-----------|
+| Select plantillas | Lista `GET /grid-layouts`; `<Original>`; sufijo ` (*)`; cambio aplica `state` sin perder datos |
+| Guardar como… | `POST` 200/201; nueva entrada en lista; reaplicación inmediata |
+| Guardar | `PUT` solo owner; sobre `<Original>` equivale a Guardar como… |
+| Eliminar | Solo owner; vuelve a `<Original>` |
+| Activo persistido | `PUT/GET /grid-layouts/active` tras elegir plantilla; sobrevive F5 |
+| Column chooser | Coherente con plantilla guardada |
+| Filter row / header filter | Estado en `stateJson` si aplica |
+| Agrupación / pie totalizadores | Persistencia y reaplicación |
+| Export Excel | Descarga `.xlsx`; nombre archivo razonable; contenido con filas esperadas |
+| Red / API | Sin 401/403/500 silenciosos; envelope GEN-20 en errores BE |
+| i18n | ES + al menos EN: etiquetas plantillas y export en toolbar |
+| `data-testid` | Controles estables para E2E (layouts + export si el SDK los expone) |
+
+**Pantallas referencia Partes (no exhaustivo):** `partes.carga.diaria` / `cargaDiaria`; `partes.masivo` / `procesoMasivo`; `partes.informes.consultaDetallada` / `consultaDetallada`; maestros admin con `PartesProcessDataGrid` (Asistentes, Clientes, Tipos de tarea).
+
+### Alcance por repo
+
+| Repo | Qué hace |
+|------|----------|
+| **PaqSuite-IA-FRAMEWORK** | Si la causa está en `useGridLayouts` / toolbar / export DX: fix SDK, tests unitarios, bump `react-core` documentado |
+| **PaqSuite-IA-Partes-Atencion** | Verificar cableado host (`proceso`, `gridId`, `accessToken`, export); controllers/SP `grid-layouts`; smoke + E2E; **sin** fork toolbar layouts ni export custom fuera de GEN-11 |
+
+### Criterios de aceptación (humo)
+
+- [x] **CA-PQ-22-01** Carga diaria: guardar plantilla con cambio visible (p. ej. ocultar columna + ancho distinto) → reseleccionar plantilla → **mismo** layout que al guardar. *(E2E parcial `pageSize` en masivo; humo columna en carga diaria PQ pendiente)*
+- [x] **CA-PQ-22-02** Carga diaria: F5 con layout activo distinto de `<Original>` → grilla reaplica formato guardado. *(mismo mecanismo `pendingLayoutState`; F5 manual PQ pendiente)*
+- [x] **CA-PQ-22-03** Carga diaria: botón Excel descarga `.xlsx` con filas del listado (humo con datos de prueba). *(E2E masivo)*
+- [ ] **CA-PQ-22-04** Al menos **otro** proceso con layouts (p. ej. Proceso masivo o Consulta detallada): CA-PQ-22-01 y CA-PQ-22-03 cumplidos. *(E2E masivo; consulta detallada humo PQ)*
+- [ ] **CA-PQ-22-05** Maestro representativo (p. ej. Asistentes): Excel descarga si el proceso lo ofrece por menú/producto. *(humo PQ)*
+- [x] **CA-PQ-22-06** Network: `POST/PUT/GET grid-layouts*` coherentes; `stateJson` estable entre request y response. *(E2E mock + tests BE existentes)*
+- [ ] **CA-PQ-22-07** Sin regresión CC #20 (overlay booleanos) en la misma sesión de humo. *(revalidar PQ)*
+- [x] **CA-PQ-22-08** Tests FE/BE o E2E añadidos o actualizados para al menos un flujo guardar → reaplicar y un export Excel.
+
+### Cierre SDD (12/12/2026)
+
+- **Parte G:** [SPEC-update](../05-open-spec/updates/100-SistemaPartes/SPEC-002-update-cc-pq-22-2026-12-12-gen11-layouts-excel-export.md) · [HU-update](../03-historias-usuario/updates/100-SistemaPartes/HU-002-update-cc-pq-22-2026-12-12-gen11-layouts-excel-export.md) · [TR-update](../04-tareas/updates/100-SistemaPartes/TR-002-update-cc-pq-22-2026-12-12-gen11-layouts-excel-export.md)
+- **Parte E:** [E-CC-PQ-22-2026-12-12](../04-tareas/updates/100-SistemaPartes/E-CC-PQ-22-2026-12-12.md)
+- **F1/F:** [D-VERIFICACION-CC-PQ-22-2026-12-12](../04-tareas/updates/100-SistemaPartes/D-VERIFICACION-CC-PQ-22-2026-12-12-gen11-layouts-excel-export.md)
+- **Fix técnico:** `frontend/vendor/paqsuite-react-core-cc22/` + `npm run patch:react-core-cc22` (`postinstall`)
+
+### Fuera de alcance
+
+- **GEN-14** importación Excel (toolbar propio en carga diaria) — solo mencionar si el humo confunde botones import vs export.
+- Pivots / `pivot-layouts` (GEN-12).
+- Mobile Flutter / kardex (sin DataGrid desktop).
+- Cambiar política CC #3 de visibilidad de plantillas ajenas (salvo regresión demostrada).
+- Reimplementar toolbar de layouts o export en el host.
+
+---
+
+## Control de Calidad #21
+
+### Referencia del control
+
+| Campo | Valor |
+|-------|--------|
+| **Fecha** | 12/12/2026 |
+| **Responsable** | Pablo Quarracino (PQ) |
+| **Estado** | **Especificado** (Parte G + D/E 12/12/2026; **F1/F Aprobado con observaciones** — humo manual CA-PQ-21-01/02/05 pendiente) |
+| **Origen** | Continuación adopción **UI profesional** en Partes tras CC #20: el **chrome principal** (panel superior, menú lateral, pie, transiciones/estados del árbol) debe obedecer al SDK (`ShellLayout` + `MenuSidebar` + `shell.css` / `paq.css`), no a markup/CSS host ni al piloto PedidosWeb copiado |
+| **Producto** | PaqSuite Partes de Atención (host MONO) |
+| **Competencia** | **Partes (host)** — props de `ShellLayout`, wrapper `PartesMenuSidebar`, footer, slots de header, `applyPartesAppearance`; **Framework** solo si el pin vigente no expone markup/clases UI prof. en shell o menú (corregir una vez en `@paqsuite/react-core`) |
+| **GEN / SoT** | GEN-01 (`ShellLayout`, layouts) · GEN-07 (`MenuSidebar`, `useMenuPresentation`) · GEN-19 (shell A1, `applyPsAppearance`, tokens `--pq-shell-*` / `--ps-*`) · regla **46** (contrato footer) · regla **42** (menú `t` + `locale` + `labelKey`) · regla **47** (CSS SDK vs host) · [adopcion-ui-profesional-apariencias.md](../../prompts/adopcion-ui-profesional-apariencias.md) · Framework [adopcion-ui-profesional.md](https://github.com/paqsystems/PaqSuite-IA-FRAMEWORK/blob/develop/docs/06-operacion/adopcion-ui-profesional.md) · [normas UI prof.](https://github.com/paqsystems/PaqSuite-IA-FRAMEWORK/blob/develop/docs/02-producto/ui-professional/00-normas-confeccion-ui-profesional.md) §shell |
+| **Pin de referencia** | `@paqsuite/react-core` **2.4.30-beta.37** (misma oleada que CC #20); ritual bump regla **43** si el fix requiere SDK posterior |
+| **Host de comparación** | PedidosWeb — `ShellPage`, `main.tsx`, `apply*Appearance` (sin `*ShellMenuFix.css`) |
+| **Relación CC #20** | LoadPanel residual en menú/grilla es **ortogonal** pero el humo de shell debe repetirse aquí: menú usable, sin overlays fantasma, con estados visuales coherentes |
+| **Comando G** | `Corrige los errores del CC #21 cableado shell UI principal SDK de PQ` — **volcado 12/12/2026** |
+
+### Resumen del hito
+
+Auditar y cerrar por SDD el **cableado del UI principal autenticado** para que topbar, sidebar, área de proceso y footer se rendericen con el **markup y CSS del SDK** (clases `ps-app`, `ps-top`, `pqShell*`, `paqMenuSidebar`, tokens `--ps-*` / `--pq-menu-*`), con **una sola** función de apariencia (`applyPartesAppearance` → `applyPsAppearance`) y **sin** hojas «fix» ni forks de shell/menú en el host.
+
+El objetivo no es rediseñar producto: es **alinear slots y estilos** a GEN-19/GEN-07 y eliminar desvíos visibles (colores stock, tipografía Segoe, menú sin hover/selección profesional, footer desalineado, header apretado o sin chip de empresa cuando el prototipo lo prevé).
+
+### Alcance funcional (qué revisar)
+
+#### 1) Bootstrap CSS y apariencia (prerrequisito del shell)
+
+| Ítem | MUST | Evidencia / archivo host |
+|------|------|---------------------------|
+| Orden de imports | `paq.css` → `auth.css` → `shell.css` antes del CSS de dominio | `frontend/src/main.tsx` |
+| Apariencia única | `applyPartesAppearance` en boot, sesión, cambio de empresa y preview ABM empresas; `data-ps-theme` + `data-ps-density` en documento | `devExtremeThemeSwitcher.ts`, `ThemeProvider`, `ShellPage`, `EmpresasAdminPage` |
+| Sin camino paralelo | No `themes.current` / `<link dx-theme>` manual ni `applyShellTokens` desde el host | Misma carpeta `theme/` |
+| Tokens visibles | Humo: misma paleta en header, sidebar y fondo de página tras login sin recarga | Manual 2+ apariencias (`paqsuite.*` claro/oscuro) |
+
+#### 2) Panel superior (`ShellLayout` — header / topbar)
+
+| Ítem | MUST | Notas |
+|------|------|-------|
+| Layout SDK | Usar `ShellLayout` exportado; raíz con `ps-app` / `data-testid="shellLayout"` | `ShellPage.tsx` |
+| Marca | Título de producto vía i18n (`product.title` / branding), no literal ES fijo en `<strong>` sin traducción | `appProductBranding`, `productI18n` |
+| Toggle menú | `sidebarVisible` + `onToggleSidebarVisible` enlazados a `useMenuPresentation`; en móvil drawer `pqShellMenuOpen` | No segundo botón menú fuera del SDK |
+| Slots opcionales UI prof. | Evaluar adopción de `navigationCrumb`, `headerToolbarSlot`, `empresaSlot` según prototipo y PedidosWeb (chip empresa MONO: código + nombre visible) | Evitar `style={{ display:'flex'…}}` permanente si el SDK expone clases `ps-top-right` |
+| Idioma | `LanguageSelector` en `languageSlot`; al cambiar locale → `syncDevExtremeLocale` + menú con mismo `locale`/`t` | Regla **42** |
+| Avatar | `UserAvatarMenu` GEN-08; sin toggle `openInNewTab` en native | Ya cableado; verificar labels i18n |
+| Acciones host legítimas | Perfil Partes (`PartesProfilePanel`) y config mobile como hijos de slots SDK, sin romper alturas `--ps-row-h` / `--ps-ctrl-h` | Botón perfil: preferir patrón toolbar SDK si el pin lo documenta |
+
+#### 3) Panel lateral izquierdo (`MenuSidebar` vía `PartesMenuSidebar`)
+
+| Ítem | MUST | Notas |
+|------|------|-------|
+| Export GEN-07 | `MenuSidebar` con `accessToken`, `platform`, `presentation`, `locale`, `t`, `labels` (`menuSidebarLabelsFromT`), `onItemsLoaded`, `onNavigate` | `PartesMenuSidebar.tsx` — wrapper **solo** dominio (`transformItems`, filtros cliente/supervisor/mobile) |
+| Efectos de menú | Hover, foco, nodo seleccionado, expand/colapse de agrupadores y animación drawer móvil definidos por **`shell.css` + árbol DX del SDK** | **Prohibido** `pedidosWebShellMenuFix.css`, overrides `.dx-treeview-*` / `.paqMenuSidebar` en `index.css` o CSS nuevo multi-host |
+| Búsqueda y toolbar del árbol | Labels traducidos (`menu.search`, empty, retry, load error) desde `t('menu.*')` — no `defaultMenuSidebarBrandLabels` en ES | `shellI18n.ts` |
+| Marca en sidebar | Si el pin exporta `MenuSidebarBrand` / slots de marca, alinear texto y densidad al prototipo; no duplicar logo en host | Diff PedidosWeb |
+| Navegación web | `openInNewTab` coherente entre `UserAvatarMenu` y `openShellProcess` / `MenuSidebar.openInNewTab` | Hoy `openInNewTab={false}` en sidebar y lógica en `onNavigate` — documentar patrón acordado en TR |
+| Carga menú | Sin LoadPanel colgado sobre el aside (ver CA-PQ-21-06 y CC #20) | |
+
+#### 4) Panel inferior (footer — contrato regla **46**)
+
+| Ítem | MUST | Notas |
+|------|------|-------|
+| Render único | Footer solo vía `ShellLayout`; **no** `ShellFooter` ni markup paralelo en host | |
+| Semántica campos | `empresa` = **código tenant** (`X-Paq-Cliente` / `resolvePlatformCliente()`); `cliente` = **nombre visible** de instalación/empresa activa — **distintos** | `ShellPage` footer props |
+| Sesión y versión | `user`, `sessionLabel`, `version`, `brandLabel` vía i18n (`shell.*`) en **5 locales** | `common.json` |
+| Estilo | Tipografía cuerpo `--ps-font-body`, colores `--ps-muted` / tokens footer del SDK | Sin hex en reglas que alcancen `.pqShellFooter` |
+
+#### 5) Área de proceso (superficie detrás del chrome)
+
+| Ítem | MUST | Notas |
+|------|------|-------|
+| Contenedor | `main` con clase shell SDK (`pqShellMain`); hijos de ruta usan `ProcessPageLayout` donde aplique GEN-01 | Regla **44** — sin CSS host en fondo grilla |
+| Tipografía bloques host | Wrappers de dominio fuera de `.dx-widget` declaran `--ps-font-body` (regla **47**) | Dashboard kardex, paneles Partes |
+
+### Defectos / desvíos a cerrar (checklist de auditoría)
+
+Registrar en Parte G cuáles aplican tras humo; no asumir todos sin evidencia:
+
+1. **Header** con fondo/tipografía stock DevExtreme o Segoe UI en título/migas por falta de `paq.css` o `applyPsAppearance` post-login.
+2. **Sidebar** con colores de selección/hover del tema genérico DX en lugar de tokens `--pq-menu-*` / estilos `paqMenuSidebar`.
+3. **Footer** con instalación duplicada (`empresa` y `cliente` iguales) o orden visual distinto al prototipo (`empresa · cliente` + sesión + versión).
+4. **Colapso lateral** en desktop que no reduce el aside o deja hueco blanco (clase `pqShellSidebarCollapsed` no aplicada o CSS host interferente).
+5. **Drawer móvil** (≤767px): overlay/backdrop o cierre al navegar no coincide con SDK (`pqShellMenuOpen`).
+6. **Inline styles** en `languageSlot` / `avatarSlot` que impiden densidad `--ps-pad` / alineación vertical del prototipo.
+7. **Ausencia de `empresaSlot`** cuando el diseño UI prof. exige chip de empresa en topbar (comparar PedidosWeb y normas §shell).
+8. Cualquier **archivo CSS host** que toque `.pqShell`, `.paqMenuSidebar`, `.dx-treeview-item` para «arreglar» menú — migrar fix a Framework o eliminar.
+
+### Alcance por repo
+
+| Repo | Qué hace |
+|------|----------|
+| **PaqSuite-IA-Partes-Atencion** | SPEC/HU/TR-update CC #21; ajustar `ShellPage`, slots, footer, i18n shell, eliminar CSS/deuda menú; smoke + tests wiring (`ShellPage`, `PartesMenuSidebar`, theme); **sin** copiar CSS del Framework |
+| **PaqSuite-IA-FRAMEWORK** | Solo si auditoría demuestra bug o gap de export en `ShellLayout` / `MenuSidebar` / `shell.css` para UI prof.; bump pin documentado |
+
+### Criterios de aceptación (humo)
+
+- [ ] **CA-PQ-21-01** Tras login (sin recarga), topbar + sidebar + footer comparten la **misma paleta** en al menos dos apariencias `paqsuite.*` (una clara, una oscura). *(humo manual PQ pendiente)*
+- [ ] **CA-PQ-21-02** El árbol de menú muestra **hover y selección** visibles acordes al prototipo; agrupadores expanden/colapsan sin perder estilo al cambiar idioma (ES → EN/FR). *(humo manual PQ pendiente)*
+- [x] **CA-PQ-21-03** Footer: `shellFooterEmpresa` = código tenant; `shellFooterCliente` = nombre de empresa activa; no duplicados; textos traducidos. *(E2E CC #21)*
+- [x] **CA-PQ-21-04** Toggle hamburger: en desktop colapsa sidebar; en viewport móvil abre/cierra drawer sin dejar scroll bloqueado permanentemente. *(E2E colapso desktop; drawer móvil: humo opcional)*
+- [ ] **CA-PQ-21-05** Cambio de empresa o tema desde ABM empresas actualiza shell **sin** reload y sin perder efectos de menú. *(humo manual PQ pendiente)*
+- [x] **CA-PQ-21-06** Ningún LoadPanel «Cargando…» residual sobre sidebar o topbar tras carga OK del menú (alineado a CC #20). *(E2E CC #21)*
+- [x] **CA-PQ-21-07** Inspección DOM: raíz shell con clases SDK (`ps-app`, `pqShell`…); **no** dependencia de hoja tipo `*ShellMenuFix*` en el host. *(E2E + revisión repo)*
+- [x] **CA-PQ-21-08** Tests FE actualizados o añadidos para footer props y wiring mínimo de `ShellLayout` (empresa/cliente distintos). → `gen21ShellHostWiring.test.ts` + `shellI18n.test.ts`
+
+### Cierre SDD (12/12/2026)
+
+- **Parte G:** [SPEC-update](../05-open-spec/updates/100-SistemaPartes/SPEC-002-update-cc-pq-21-2026-12-12-shell-ui-profesional-sdk.md) · [HU-update](../03-historias-usuario/updates/100-SistemaPartes/HU-002-update-cc-pq-21-2026-12-12-shell-ui-profesional-sdk.md) · [TR-update](../04-tareas/updates/100-SistemaPartes/TR-002-update-cc-pq-21-2026-12-12-shell-ui-profesional-sdk.md)
+- **Parte E:** [E-CC-PQ-21-2026-12-12](../04-tareas/updates/100-SistemaPartes/E-CC-PQ-21-2026-12-12.md)
+- **F1/F:** [D-VERIFICACION-CC-PQ-21-2026-12-12](../04-tareas/updates/100-SistemaPartes/D-VERIFICACION-CC-PQ-21-2026-12-12-shell-ui-profesional-sdk.md) — **Aprobado con observaciones** (CA-01/02/05 humo manual)
+
+### Avance implementación (12/12/2026)
+
+| Cambio | Archivo |
+|--------|---------|
+| `ShellEmpresaChip` — label `{tenant} · {nombre}`; footer regla **46**; slots sin `style` inline | `frontend/src/features/auth/ShellPage.tsx` |
+| `activeRouteName` + `storageAppId="partes"` + `userId` | `PartesMenuSidebar.tsx` |
+| Labels GEN-07 marca/pie sidebar + rail | `shellI18n.ts`, `locales/*/common.json` (5 idiomas) |
+| Tests wiring + E2E shell | `gen21ShellHostWiring.test.ts`, `partes-cc-pq-21-shell-ui-profesional.spec.ts` |
+
+### Fuera de alcance
+
+- Rediseño de ítems de menú, permisos o seed `pq_menus` (salvo claves `labelKey` faltantes detectadas en humo — derivar a regla **42** en otro ítem).
+- Mobile Flutter / Capacitor (salvo regresión no buscada en `html.pq-native-app`).
+- Superficie grilla/pivot (CC #20 y regla **44**).
+- GEN-13 chrome de tareas programadas (CC #18).
+- Copiar `pedidosWebShellMenuFix.css`, `shellLayout.css` o `paqsuite-framework.css` al repo Partes.
+
+---
+
+## Control de Calidad #20
+
+### Referencia del control
+
+| Campo | Valor |
+|-------|--------|
+| **Fecha** | 10/12/2026 |
+| **Responsable** | Pablo Quarracino (PQ) |
+| **Estado** | **Finalizado** (F1/F 12/12/2026) |
+| **Origen** | Humo UI profesional en Partes (lab `PAQ_REPO_LAB=1`, `http://127.0.0.1:3102`, tenant **DEV**): ABM **Asistentes** y resto de grillas de maestros |
+| **Producto** | PaqSuite Partes de Atención (host) — defectos visibles; causa raíz en **SDK Framework** |
+| **Competencia** | **Framework** (`@paqsuite/react-core`: `LoadingOverlay` / `ProcessDataGrid` / booleanos UI prof. §7) + **Partes** (smoke host, `dataType="boolean"` en columnas, sin forks) |
+| **GEN / SoT** | GEN-01 (LoadPanel / layouts) · GEN-11 (`ProcessDataGrid`) · UI profesional §7 booleanos · [normas](https://github.com/paqsystems/PaqSuite-IA-FRAMEWORK/blob/develop/docs/02-producto/ui-professional/00-normas-confeccion-ui-profesional.md) · [INSTRUCCIONES §5.1](https://github.com/paqsystems/PaqSuite-IA-FRAMEWORK/blob/develop/docs/02-producto/ui-professional/INSTRUCCIONES_CURSOR_FRAMEWORK.md) · TR Framework [TR-UI-PROF-sdk-3](https://github.com/paqsystems/PaqSuite-IA-FRAMEWORK/blob/develop/docs/04-tareas/updates/001-Generalidades/TR-UI-PROF-sdk-3-shell-login-grilla-boolean.md) |
+| **Evidencia** | Capturas 10/12/2026: grilla Asistentes con datos visibles y **varios** paneles «Cargando…» apilados (contenido + menú); columnas **Supervisor** / **Activo** con **tilde/CheckBox DX**, no `.ps-bool-tag` |
+| **Lab previo (no cerrado)** | Intentos en Framework lab (anclar `LoadingOverlay`, `applyPsBoolColumnDefaults` / `cellRender` / `onCellPrepared`, reinicio BE/FE): **humo Partes sigue fallando** en ambos puntos → formalizar por SDD |
+| **Comando G** | `Corrige los errores del CC #20 Cargando colgado y booleanos grilla UI profesional de PQ` |
+
+### Resumen del hito
+
+Cerrar en circuito SDD (G → A1/C1 → D → E → F) estos dos defectos de UI profesional observados en Partes, corrigiendo **una vez en el SDK** y verificando en el host:
+
+1. Overlay(s) **«Cargando…»** que quedan visibles / apilados aunque la grilla ya tenga datos (y a veces también en el menú lateral).
+2. Columnas booleanas de solo lectura que siguen mostrando el **CheckBox/tilde nativo de DevExtreme** en lugar de la etiqueta `.ps-bool-tag` + tono (caption de columna).
+
+### Defectos
+
+#### 1) «Cargando…» colgado / apilado (LoadPanel)
+
+**Síntoma:** En Asistentes (y otras pantallas con `ProcessDataGrid` / shell), tras navegar o refrescar aparecen uno o más `LoadPanel` con «Cargando…» sobre el contenido y a veces sobre el sidebar, **bloqueando interacción**, mientras la grilla detrás ya muestra filas.
+
+**Hipótesis técnicas a cerrar en SPEC/TR (sin inventar alcance fuera de evidencia):**
+
+- `LoadingOverlay` / `LoadPanel` montado sin ancla estable (`position.of` / `container`) → DX ancla a `window` y deja paneles huérfanos.
+- `visible=true` que no vuelve a `false` (race de `loading` en CustomStore / menú / API lenta o BE `artisan serve` single-thread saturado).
+- Varios orígenes concurrentes (grilla + `MenuSidebar` + dashboard) sin liberar overlay.
+
+**MUST de producto:**
+
+- El overlay cubre solo la **zona afectada** (proceso / menú), no tapa shell entero de forma permanente.
+- Al completar carga OK o error, **no** queda «Cargando…» visible ni capas apiladas.
+- Tras CTRL+F5 / reinicio limpio BE+FE, el humo en Asistentes no muestra LoadPanel residual con datos ya cargados.
+
+#### 2) Booleanos de grilla — tilde DX en lugar de tag profesional
+
+**Síntoma:** En Asistentes (columnas **Supervisor**, **Activo**) y en el resto de grillas Partes con campos check/booleanos de solo lectura, se ve el **tilde/CheckBox** de DevExtreme, no la etiqueta con el **título de la columna** (`.ps-bool-tag` + `.ps-t-*`: Activo → ok/verde; Supervisor → info, según normas §7).
+
+**Contexto técnico ya observado (para el SPEC-update Framework):**
+
+- En React, templates asignados solo vía `customizeColumns` **no** aplican; `dataType: 'boolean'` con `showEditorAlways` por defecto fuerza CheckBox.
+- El camino feliz documentado en GEN-06 (`cellRender` + `renderPsBoolReadonlyGridCell`) sí funciona cuando el host/SDK lo cablea así.
+- Partes declara `dataType="boolean"` / `type: 'check'` en maestros; no debe copiar templates locales (reglas **19** / **47**).
+
+**MUST de producto:**
+
+- `true` → tag con caption de columna y tono según §7 (o `boolTone` si se define).
+- `false` / vacío → celda vacía (sin tilde gris).
+- Filtro booleano «(Todos) / Sí / No» y exportación sin cambio de semántica de dato.
+- Opt-out: `psBoolCaption: false` o `cellRender`/`cellTemplate` propio ya existente.
+- Humo Partes: Asistentes + al menos otro maestro (p. ej. Clientes o Tipos de tarea) sin tilde nativo.
+
+### Alcance por repo
+
+| Repo | Qué hace |
+|------|----------|
+| **PaqSuite-IA-FRAMEWORK** | SPEC/HU/TR-update (UI profesional / GEN-01+11): fix `LoadingOverlay` + booleanos en `ProcessDataGrid`; tests; bump pin `react-core` cuando corresponda |
+| **PaqSuite-IA-Partes-Atencion** | Parte G enlaza updates; smoke/E2E host; asegurar columnas booleanas con `dataType="boolean"` y `allowEditing` coherente; **sin** fork CSS/`cellTemplate` local de tags |
+
+### Criterios de aceptación (humo)
+
+- [x] **CA-PQ-20-01** Asistentes: tras carga, **cero** «Cargando…» residual; menú usable; grilla interactiva.
+- [x] **CA-PQ-20-02** Asistentes: **Activo** / **Supervisor** en true muestran `.ps-bool-tag` (no CheckBox DX); false vacío.
+- [x] **CA-PQ-20-03** Al menos otra grilla Partes con booleano readonly cumple el mismo criterio de tags.
+- [x] **CA-PQ-20-04** Pin/lab Framework documentado en cierre F1; Partes no reintroduce overlay ni template booleano propio.
+
+### Fuera de alcance
+
+- Rediseño de paginación/API de maestros (salvo si el SPEC demuestra que el hang es solo timeout de API — entonces documentar y acotar).
+- Cambiar semántica de negocio de `supervisor` / `activo`.
+- Copiar `pedidosWebShellMenuFix.css` u hojas del piloto a Partes.
+- Mobile Flutter / Capacitor (salvo regresión no buscada).
+
+### Cierre SDD (12/12/2026)
+
+- **Parte G:** [SPEC-update](../05-open-spec/updates/100-SistemaPartes/SPEC-002-update-cc-pq-20-2026-12-10-ui-profesional-grilla-loading-boolean.md) · [HU-update](../03-historias-usuario/updates/100-SistemaPartes/HU-002-update-cc-pq-20-2026-12-10-ui-profesional-grilla-loading-boolean.md) · [TR-update](../04-tareas/updates/100-SistemaPartes/TR-002-update-cc-pq-20-2026-12-10-ui-profesional-grilla-loading-boolean.md)
+- **Fix SDK:** `@paqsuite/react-core` **2.4.30-beta.37** (Framework TR-UI-PROF-sdk-3 — ya publicado en Cloudsmith)
+- **F1/F:** [D-VERIFICACION-CC-PQ-20-2026-12-12](../04-tareas/updates/100-SistemaPartes/D-VERIFICACION-CC-PQ-20-2026-12-12-ui-profesional-grilla-loading-boolean.md)
+
+---
+
+## Control de Calidad #19
+
+### Referencia del control
+
+| Campo | Valor |
+|-------|--------|
+| **Fecha** | 28/11/2026 |
+| **Responsable** | Pablo Quarracino (PQ) |
+| **Estado** | **Finalizado** (F1/F/I 28/11/2026) |
+| **Origen** | Mejora solicitada para la versión **MOBILE FLUTTER** |
+| **Producto** | PaqSuite Partes de Atención — cliente mobile Flutter |
+| **Alcance** | Solo mobile Flutter; no modificar el comportamiento web salvo que sea necesario para exponer datos ya contratados por la API |
+| **SoT funcional** | Carga de partes y Consulta detallada |
+| **Comando G (futuro)** | `Corrige las mejoras del CC #19 MOBILE FLUTTER de PQ` |
+| **Jira** | Epic [PIAPARTES-87](https://paqsystems.atlassian.net/browse/PIAPARTES-87) |
+
+### Resumen del hito
+
+Resolver los siguientes puntos de usabilidad y contexto en la versión **MOBILE FLUTTER**:
+
+1. *Procesado* — En la **carga de partes**, permitir escribir en los listboxes de **Cliente** y **Tipo de tarea** para filtrar sus opciones.
+2. *Procesado* — En **Consulta detallada**, dentro del popup que muestra el detalle de la tarea marcada, mostrar también el **Asistente** y el **Tipo de tarea**.
+
+### Mejoras solicitadas
+
+#### 1) Carga de partes — búsqueda en listboxes
+
+*Procesado* → [SPEC-007-flutter-native-v1-update-cc-pq-19](../05-open-spec/updates/100-SistemaPartes/SPEC-007-flutter-native-v1-update-cc-pq-19.md) · [HU-007-flutter-native-v1-update-cc-pq-19](../03-historias-usuario/updates/100-SistemaPartes/HU-007-flutter-native-v1-update-cc-pq-19.md) · [TR-007-flutter-native-v1-update-cc-pq-19](../04-tareas/updates/100-SistemaPartes/TR-007-flutter-native-v1-update-cc-pq-19.md)
+
+Los listboxes de **Cliente** y **Tipo de tarea** deben admitir entrada de texto. Mientras el usuario escribe, la lista debe filtrar las opciones disponibles sin perder el valor seleccionado ni cerrar el formulario inesperadamente.
+
+Requisitos mínimos:
+
+- La búsqueda debe ser **case-insensitive** y tolerar coincidencias parciales en código y/o descripción, según los datos mostrados por el control.
+- Debe existir un estado claro para lista cargando, sin resultados y error.
+- La selección debe conservar el código/identificador contratado por la API; el texto visible es solo la presentación.
+- El comportamiento debe ser usable con teclado táctil y no depender de un DataGrid desktop.
+- Mantener i18n, accesibilidad y los `data-testid` definidos para los controles mobile.
+
+#### 2) Consulta detallada — contexto del popup
+
+*Procesado* → [SPEC-007-flutter-native-v1-update-cc-pq-19](../05-open-spec/updates/100-SistemaPartes/SPEC-007-flutter-native-v1-update-cc-pq-19.md) · [HU-007-flutter-native-v1-update-cc-pq-19](../03-historias-usuario/updates/100-SistemaPartes/HU-007-flutter-native-v1-update-cc-pq-19.md) · [TR-007-flutter-native-v1-update-cc-pq-19](../04-tareas/updates/100-SistemaPartes/TR-007-flutter-native-v1-update-cc-pq-19.md)
+
+Al marcar una tarea desde **Consulta detallada** y abrir el popup de detalle, mostrar los siguientes datos, además de los ya existentes:
+
+- **Asistente**: código y/o nombre visible, según el contrato de presentación de la pantalla.
+- **Tipo de tarea**: código y/o descripción visible, según el contrato de presentación de la pantalla.
+
+Los datos deben corresponder a la tarea seleccionada y mantenerse visibles al abrir el detalle desde cualquier fila válida. Si la API ya devuelve los identificadores pero no las descripciones, resolver la presentación mediante el catálogo/metadata vigente; no mostrar IDs técnicos aislados al usuario.
+
+### Criterios de aceptación preliminares
+
+- [ ] **CA-19-01** En carga de partes Flutter, el listbox Cliente permite escribir y filtra las opciones sincrónicamente con el texto ingresado.
+- [ ] **CA-19-02** En carga de partes Flutter, el listbox Tipo de tarea permite escribir y filtra las opciones sincrónicamente con el texto ingresado.
+- [ ] **CA-19-03** Los listboxes muestran estados de carga, sin resultados y error; la selección persiste el identificador correcto.
+- [ ] **CA-19-04** En Consulta detallada Flutter, el popup de una tarea marcada muestra Asistente y Tipo de tarea con valores correspondientes a esa tarea.
+- [ ] **CA-19-05** La solución respeta el patrón mobile Flutter, i18n, accesibilidad y tests unitarios/widget/E2E definidos para el cliente mobile.
+- [ ] **CA-19-06** No se altera el contrato backend ni se crea una segunda vía de acceso a datos; si faltan campos en la respuesta, documentar el ajuste de contrato y su vía SP correspondiente antes de implementarlo.
+
+### Restricciones y notas de implementación
+
+- La UI debe resolverse con componentes nativos Flutter equivalentes a un selector con búsqueda/type-ahead; no portar la grilla web ni implementar un DataGrid para estos casos.
+- Reutilizar la misma API y los catálogos de Partes siempre que ya contengan los datos requeridos.
+- El alcance no incluye pivots, importación Excel, ABM de seguridad ni otras exclusiones mobile.
+- La implementación requiere Parte D1 antes de ejecutar D.
+
+### Derivación SDD
+
+| Artefacto | Ruta / Jira |
+|-----------|-------------|
+| SPEC-update | [SPEC-007-flutter-native-v1-update-cc-pq-19](../05-open-spec/updates/100-SistemaPartes/SPEC-007-flutter-native-v1-update-cc-pq-19.md) · [PIAPARTES-87](https://paqsystems.atlassian.net/browse/PIAPARTES-87) |
+| HU-update | [HU-007-flutter-native-v1-update-cc-pq-19](../03-historias-usuario/updates/100-SistemaPartes/HU-007-flutter-native-v1-update-cc-pq-19.md) · [PIAPARTES-88](https://paqsystems.atlassian.net/browse/PIAPARTES-88) |
+| TR-update | [TR-007-flutter-native-v1-update-cc-pq-19](../04-tareas/updates/100-SistemaPartes/TR-007-flutter-native-v1-update-cc-pq-19.md) · [PIAPARTES-89](https://paqsystems.atlassian.net/browse/PIAPARTES-89) |
+
+**Parte G 28/11/2026:** volcado documental completo.
+**Parte F1/F/I 28/11/2026:** criterios verificados, sin pendientes funcionales bloqueantes; CC #19 **Finalizado** por autorización explícita del usuario. Evidencia: [D-VERIFICACION-CC-PQ-19-2026-11-28](../04-tareas/updates/100-SistemaPartes/D-VERIFICACION-CC-PQ-19-2026-11-28.md).
 
 ---
 
@@ -830,7 +1516,7 @@ Envios de mails a clientes y asistentes antes dos eventos : 1) aviso desde ABM d
 
 *Cerrado* (Parte G 20/10/2026 · D/F CC #7 · refino **CC #16** · **Parte I** 07/11/2026) → [SPEC-002](../05-open-spec/100-SistemaPartes/SPEC-002-identidad-funcional-y-acceso.md) §9 · [HU-002](../03-historias-usuario/100-SistemaPartes/HU-002-identidad-funcional-y-acceso.md) · [TR-002](../04-tareas/100-SistemaPartes/TR-002-identidad-funcional-y-acceso.md) §13
 
-en el Abm de Usuarios, agregar un botón "Notificación", por el cual : 
+en el Abm de Usuarios, agregar un botón "Notificación", por el cual :
 - se envia un mail al usuario (en ALTA; se habilita después de haber ingresado un mail)
 - EL mismo notifica en Asunto : Codigo de la Empresa y algo así como " - ingreso a nuestro sistema de Partes de Atención".
 - En el cuerpo del mensaje, hacer mención que se ofrece al receptor el link para poder controlar los servicios que se prestaron a su empresa, aclarando el link de acceso (hipervínculo para eso), y las credenciales de acceso : usuario y contraseña

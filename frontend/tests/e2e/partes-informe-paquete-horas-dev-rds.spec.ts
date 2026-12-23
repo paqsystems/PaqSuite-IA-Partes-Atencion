@@ -11,6 +11,7 @@ const fechaDesde = process.env.PW_DEV_FECHA_DESDE ?? '2026-10-01'
 const fechaHasta = process.env.PW_DEV_FECHA_HASTA ?? '2026-10-31'
 
 test('RDS dev: supervisor 4D oct-2026 muestra saldo y filas en grilla', async ({ page, request }) => {
+  test.skip(process.env.PW_DEV_RDS !== '1', 'Smoke RDS opcional: PW_DEV_RDS=1 + datos cliente 4D')
   test.setTimeout(120_000)
 
   const tenant = process.env.PW_TENANT ?? 'DEV'
