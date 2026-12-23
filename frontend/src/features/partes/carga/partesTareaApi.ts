@@ -92,6 +92,7 @@ export function appendTareaListParams(params: URLSearchParams, query: TareaListQ
 }
 
 export function resolveTareaListPageSize(pageSize: number | undefined): number {
+  // 0 = todas las filas del filtro (TR-011); no usar `??` solo en call sites — 0 es válido.
   return pageSize === undefined ? 50 : pageSize
 }
 

@@ -12,7 +12,7 @@ import {
   type SmartCaptureThreadMessage,
 } from '@paqsuite/react-core'
 import type { ExcelImportCompletePayload } from '@paqsuite/react-core'
-import { Column } from 'devextreme-react/data-grid'
+import { Column, Paging, Pager } from 'devextreme-react/data-grid'
 import Button from 'devextreme-react/button'
 import DateBox from 'devextreme-react/date-box'
 import SelectBox from 'devextreme-react/select-box'
@@ -57,7 +57,7 @@ import { FormErrorModal } from '../../../shared/ui/FormErrorModal'
 import { isDxUserEvent, normalizeCatalogItems } from './catalogItems'
 import { usePartesEstadoCerradoOptions } from '../partesFiltroEstado'
 import { usePartesTareaGridCaptions } from '../partesTareaGridI18n'
-import { PARTES_CARGA_FULL_PERIOD_COLUMNS } from '../shared/partesCargaFullPeriodGrid'
+import { usePartesDuracionHorasSummaryItemsForRemoteGrid } from '../partesGridSummary'
 import { buildPartesTareaFiltrosFields } from '../filters/partesTareaFilterFields'
 
 type CargaDiariaGridRow = PartesTareaItem & {
@@ -116,7 +116,6 @@ export function CargaDiariaPage() {
   }
   const [rows, setRows] = useState<CargaDiariaGridRow[]>([])
   const [loading, setLoading] = useState(true)
-  const [total, setTotal] = useState(0)
   const [listError, setListError] = useState<string | null>(null)
   const [formError, setFormError] = useState<string | null>(null)
   const [tramo, setTramo] = useState(15)
@@ -200,6 +199,8 @@ export function CargaDiariaPage() {
   }
 
   const tramoOptions = useMemo(() => buildTramoHhMmOptions(tramo), [tramo])
+  const periodMinutosSumRef = useRef(0)
+  const duracionSummaryItems = usePartesDuracionHorasSummaryItemsForRemoteGrid(periodMinutosSumRef)
 
   function mapGridRows(items: PartesTareaItem[]): CargaDiariaGridRow[] {
     return items.map((item) => ({
@@ -236,8 +237,12 @@ export function CargaDiariaPage() {
         pageSize: PARTES_TAREA_LIST_FETCH_ALL,
       })
       if (result.kind === 'ok') {
-        setRows(mapGridRows(result.envelope.resultado.items ?? []))
-        setTotal(result.envelope.resultado.total ?? 0)
+        const mapped = mapGridRows(result.envelope.resultado.items ?? [])
+        periodMinutosSumRef.current = mapped.reduce(
+          (acc, row) => acc + row.duracionMinutos,
+          0,
+        )
+        setRows(mapped)
       } else if (result.kind === 'envelopeError') {
         setListError(resolveAuthMessage(result.envelope.respuesta))
       }
@@ -515,12 +520,10 @@ export function CargaDiariaPage() {
           allowCreate
           createHint={gridCaptions.nuevaTarea}
           createTestId="partesCargaAdd"
-          fullPeriodTotals={{
-            columns: [...PARTES_CARGA_FULL_PERIOD_COLUMNS],
-            recordCount: total,
-            recordNoun: t('partes.grid.recordNounTareas'),
-          }}
+          defaultTotalItems={duracionSummaryItems}
         >
+          <Paging defaultPageSize={20} />
+          <Pager visible showPageSizeSelector />
           <Column dataField="fecha" caption={gridCaptions.fecha} dataType="date" />
           {esSupervisor ? <Column dataField="usuarioCode" caption={gridCaptions.asistente} /> : null}
           <Column dataField="clienteNombre" caption={gridCaptions.cliente} />
