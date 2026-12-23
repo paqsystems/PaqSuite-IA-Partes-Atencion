@@ -47,6 +47,7 @@ Alinear Partes MONO al **mismo camino feliz** que PedidosWeb oleada 071: una fun
 | G | Limpieza CSS host: inventario grep (`hex`, `.dx-datagrid-rowsview`, `shellAppearanceBridge`, `applyShellTokens` en host); retirar conflictivos |
 | H | Doc `docs/06-operacion/adopcion-ui-profesional-partes.md` |
 | I | Smoke F1 subset: 3 apariencias, login, ABM preview, 1 grilla, footer regla **46** |
+| J | Selector empresas post-login (presentación) | **GEN-05** — diferido a oleada **O1′** | [SPEC-update O1′](../updates/100-SistemaPartes/SPEC-UI-PROF-partes-oleada-01-selector-empresas-update.md) · humo **4.5** |
 
 ### 3.2 Fuera de alcance (oleadas posteriores)
 

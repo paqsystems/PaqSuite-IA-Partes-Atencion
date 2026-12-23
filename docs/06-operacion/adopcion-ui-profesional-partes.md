@@ -18,7 +18,7 @@ SoT operativo transversal: Framework [adopcion-ui-profesional.md](https://github
 | Runtime `applyPsAppearance` vía `applyPartesAppearance` | Hecho (O1 D) |
 | Tema sesión desde `pq_empresa` (`paqsuite.*`) | Hecho — login/`me` + `resolveSessionThemeKey` |
 | `syncPsShellBridgeTokens` en shell | Hecho — `ShellPage` |
-| Pin `@paqsuite/react-core` **2.4.30-beta.53** | Hecho (GEN-101 filtros/cabecera; publicado `js-react-core-v2.4.30-beta.53`) |
+| Pin `@paqsuite/react-core` **2.4.30-beta.54** | Hecho (O1′ D 2026-12-21; SDK-3 selector) |
 | Pin `paqsuite/laravel-core` **1.3.18-beta.49** | Hecho (O1 D) |
 | Verificación GEN-101 host | [GEN-101-ui-profesional-partes-verificacion.md](../02-producto/GEN-101-ui-profesional-partes-verificacion.md) |
 
@@ -28,7 +28,7 @@ SoT operativo transversal: Framework [adopcion-ui-profesional.md](https://github
 
 | Paquete | Pin objetivo |
 |---------|----------------|
-| `@paqsuite/react-core` | **2.4.30-beta.53** (objetivo doc ≥ beta.51) |
+| `@paqsuite/react-core` | **2.4.30-beta.54** (O1′ GEN-05 / SDK-3) |
 | `paqsuite/laravel-core` | **1.3.18-beta.49** |
 | `paqsuite/laravel-core` | Alineado ritual bump producto (`docs/01-arquitectura/ritual-bump-sdk.md`) |
 
@@ -133,3 +133,21 @@ O1 cerrada en **D** (runtime). O2: sección anterior + verificación host fila *
 Framework: [adopcion-gen-11-process-datagrid-refresh.md](https://github.com/paqsystems/PaqSuite-IA-FRAMEWORK/blob/develop/docs/06-operacion/adopcion-gen-11-process-datagrid-refresh.md).
 
 TR: [TR O3 update](../04-tareas/updates/100-SistemaPartes/TR-UI-PROF-partes-oleada-03-grillas-maestros-update.md) · D1 [plan](../04-tareas/updates/100-SistemaPartes/TR-UI-PROF-partes-oleada-03-grillas-maestros-update-D1-plan.md).
+
+---
+
+## Oleada O1′ — selector post-login (GEN-05 / 4.5)
+
+| Paso | Acción |
+|------|--------|
+| Pin | `@paqsuite/react-core` **≥ 2.4.30-beta.54** (SDK-3 **T-S3-01b** `EmpresaSelectorPage` UI profesional) |
+| FE | `SelectEmpresaPage` → `EmpresaSelectorPage` SDK sin wrapper `authPage`; `resolveSelectEmpresaLocale()`; i18n `company.selector.title` / `hint` (5 locales) |
+| Post-select | Conservar `changeActiveEmpresa` → `applyPartesAppearance` → `syncPsShellBridgeTokens` |
+| Anti-fork | Sin CSS host selector; `rg "authPage|pqAuthEmpresaSelector" frontend/src` |
+| Tests | `cd frontend` → `npm run test:run -- selectEmpresa` |
+| Humo **4.5** | Usuario lab **N>1** empresas (`/select-empresa` tras login); ≥2 temas `paqsuite.*`; idioma FR en título |
+| Lab N>1 | Si MONO prod tiene una sola empresa: asignar segunda empresa al usuario de prueba vía ABM empresas/seguridad o SQL documentado en el entorno — anotar tenant/usuario en esta sección al validar F1 |
+
+Framework: GEN-101 §4.5 · [TR-UI-PROF-sdk-3](https://github.com/paqsystems/PaqSuite-IA-FRAMEWORK/blob/develop/docs/04-tareas/updates/001-Generalidades/TR-UI-PROF-sdk-3-shell-login-grilla-boolean.md).
+
+TR host: [TR O1′ update](../04-tareas/updates/100-SistemaPartes/TR-UI-PROF-partes-oleada-01-selector-empresas-update.md) · [D1](../04-tareas/updates/100-SistemaPartes/TR-UI-PROF-partes-oleada-01-selector-empresas-update-D1-plan.md).

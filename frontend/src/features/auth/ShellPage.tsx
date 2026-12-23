@@ -39,6 +39,7 @@ import { PartesMobileMenu } from '../partes/PartesMobileMenu'
 import { PartesMobileConfigHost } from '../partes/mobile/PartesMobileConfigHost'
 import { LlmPreferencesModalHost } from '../llmCredentials/LlmPreferencesModalHost'
 import { resolveAuthMessage } from './authMessages'
+import { resolveSelectEmpresaLocale } from './selectEmpresaLocale'
 import { applyPartesAppearance } from '../../theme/applyPartesAppearance'
 import { getActiveEmpresaThemeFromSession } from '../../theme/devExtremeThemeSwitcher'
 import { resolveSessionThemeKey } from '../../theme/model/normalizeThemeKey'
@@ -502,10 +503,14 @@ export function SelectEmpresaPage() {
   const { t } = useTranslation()
   const session = getAuthSession()
   const navigate = useNavigate()
+  const locale = resolveSelectEmpresaLocale()
 
   return (
-    <main className="authPage" data-testid="shellSelectorPage">
+    <div data-testid="shellSelectorPage">
       <EmpresaSelectorPage
+        locale={locale}
+        title={t('company.selector.title')}
+        hint={t('company.selector.hint')}
         empresas={(session?.empresas ?? []).map((empresa) => ({
           id: empresa.id,
           nombreEmpresa: empresa.nombreEmpresa,
@@ -530,6 +535,6 @@ export function SelectEmpresaPage() {
         }}
         blockedMessage={t('shell.blockedNoCompany')}
       />
-    </main>
+    </div>
   )
 }

@@ -85,7 +85,8 @@ Este archivo **no sustituye** SPEC, HU ni TR: es la **entrada** del circuito de 
 | **Responsable** | Pablo Quarracino (PQ) |
 | **Estado** | **Especificado** (Parte G 19/12/2026) |
 | **Jira** | Epic [PIAPARTES-99](https://paqsystems.atlassian.net/browse/PIAPARTES-99) · Story [PIAPARTES-100](https://paqsystems.atlassian.net/browse/PIAPARTES-100) · Task [PIAPARTES-101](https://paqsystems.atlassian.net/browse/PIAPARTES-101) |
-| **Updates** | [SPEC-009-update-cc-pq-26](../05-open-spec/updates/100-SistemaPartes/SPEC-009-update-cc-pq-26-2026-12-19-excel-import-popup-ui-profesional.md) · [HU-009-update-cc-pq-26](../03-historias-usuario/updates/100-SistemaPartes/HU-009-update-cc-pq-26-2026-12-19-excel-import-popup-ui-profesional.md) · [TR-009-update-cc-pq-26](../04-tareas/updates/100-SistemaPartes/TR-009-update-cc-pq-26-2026-12-19-excel-import-popup-ui-profesional.md) |
+| **Updates** | [SPEC-009-update-cc-pq-26](../05-open-spec/updates/100-SistemaPartes/SPEC-009-update-cc-pq-26-2026-12-19-excel-import-popup-ui-profesional.md) · [HU-009-update-cc-pq-26](../03-historias-usuario/updates/100-SistemaPartes/HU-009-update-cc-pq-26-2026-12-19-excel-import-popup-ui-profesional.md) · [TR-009-update-cc-pq-26](../04-tareas/updates/100-SistemaPartes/TR-009-update-cc-pq-26-2026-12-19-excel-import-popup-ui-profesional.md) · [E preview smoke](../04-tareas/updates/100-SistemaPartes/E-CC-PQ-26-2026-12-20-excel-import-popup-preview-smoke.md) |
+| **Deploy** | Preview **#204** · Productiva **#205** (20/12/2026) · SDK **beta.54** Cloudsmith |
 | **Origen** | Humo **Carga diaria** → **Importar Excel** y popup **Errores de validación**: el flujo funciona (i18n CC #25) pero el **marco del modal** no coincide con la UI profesional del Framework (cabecera y botones de apariencia). |
 | **Proceso** | **Carga diaria** · `partes.carga.diaria` · `ExcelImportToolbar` / `ExcelImportModal` (GEN-14) |
 | **Evidencia** | Capturas PQ 19/12/2026 — **ventana 1** «Importar Excel»: cabecera sin banda de apariencia; **Cerrar** y **Validar** planos; **Procesar** único primario. **Ventana 2** «Errores de validación» (`data-testid="excelImport.dataPopup"`): misma cabecera; pie **Exportar a Excel** (`excelImport.exportErrors`) y **Volver** (`excelImport.dataBack`) con `Button` outlined DX genérico, sin `DialogActionButton` ni roles suave/intermedio. |
@@ -151,7 +152,9 @@ Código actual (pin): ventana 2 en `ExcelImportModal.tsx` — `Button` `stylingM
 
 ### HU-009-importacion-partes-excel
 
-*Procesado* — **Parte G** 19/12/2026: volcado a SPEC/HU/TR-update cc-pq-26. Independiente de CC #25 (i18n cerrado). Siguiente paso SDD: **D** (Framework primero, luego bump Partes).
+*Procesado* — **Parte G** 19/12/2026: volcado a SPEC/HU/TR-update cc-pq-26. Independiente de CC #25 (i18n cerrado).
+
+**Parte E (20/12/2026):** Playwright preview `partesatencion-dev` — **1/1 OK** ventana 1 import (cabecera acento + botones P-08). Ver [E-CC-PQ-26](../04-tareas/updates/100-SistemaPartes/E-CC-PQ-26-2026-12-20-excel-import-popup-preview-smoke.md). Pendiente humo manual ventanas 2–3 y F1.
 
 ---
 
