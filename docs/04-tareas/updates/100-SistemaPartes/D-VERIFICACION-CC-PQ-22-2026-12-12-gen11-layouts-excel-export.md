@@ -4,7 +4,8 @@
 |-------|-------|
 | Origen | [CC #22](../../../00-ControlCalidad/00-ControlCalidad-PQ.md#control-de-calidad-22) |
 | Parte E | [E-CC-PQ-22-2026-12-12](./E-CC-PQ-22-2026-12-12.md) |
-| Veredicto | **Aprobado con observaciones** — 12/12/2026 · **Re-verificación D (fix 13/12/2026)** pendiente humo PQ tras deploy |
+| Veredicto F1/F | **Aprobado** — 23/12/2026 (re-verificación post pin **beta.56** + humo prod carga diaria PQ) |
+| Veredicto anterior | Aprobado con observaciones — 12/12/2026 |
 
 ## Resultados
 
@@ -14,7 +15,8 @@
 | CA-PQ-22-03 | **OK (E2E parcial)** | Clic Excel sin error consola; nombre archivo en Vitest |
 | CA-PQ-22-06 | **OK** | Mock envelope `stateJson` en E2E |
 | CA-PQ-22-08 | **OK** | Spec dedicado |
-| CA-PQ-22-04/05/07 | **Humo PQ pendiente** | Carga diaria + consulta + maestros |
+| CA-PQ-22-04/05/07 | **Observaciones residuales** | Carga diaria **OK** prod 23/12 (export + período); consulta/maestros en oleada futura |
+| CA-PQ-22-01/02/03 (carga) | **OK prod** | MB 100 filas + Excel período; layouts sin regresión reportada |
 
 ## Deploy
 

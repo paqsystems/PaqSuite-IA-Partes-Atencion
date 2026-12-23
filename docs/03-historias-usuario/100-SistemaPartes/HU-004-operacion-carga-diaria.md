@@ -11,8 +11,8 @@ Jira: PIAPARTES-18
 | Título | Operación / carga diaria de tareas |
 | Épica / carpeta | `100-SistemaPartes` |
 | Clasificación | MUST-HAVE |
-| Estado | En Control Calidad |
-| Última actualización | 2026-09-16 |
+| Estado | Finalizado |
+| Última actualización | 2026-12-23 |
 | SPEC origen | [SPEC-004-operacion-carga-diaria](../../05-open-spec/100-SistemaPartes/SPEC-004-operacion-carga-diaria.md) |
 | TR relacionada(s) | [TR-004-operacion-carga-diaria](../../04-tareas/100-SistemaPartes/TR-004-operacion-carga-diaria.md) |
 
@@ -55,7 +55,7 @@ El valor central del módulo es registrar dedicación con baja fricción sobre `
 - Pantalla web de carga diaria: DataGrid de trabajo + filtros previos obligatorios.
 - Insertar, editar y eliminar registros según rol y estado `cerrado`.
 - Campos de negocio: `fecha`, `cliente_id`, `tipo_tarea_id`, `duracion_minutos`, `observacion`, `sin_cargo`, `presencial`, `usuario_id`, `cerrado`.
-- Validaciones: no grabar si falta cualquier obligatorio (`fecha`, `cliente_id`, `tipo_tarea_id`, `duracion_minutos`, `observacion`, `usuario_id`); duración entera > 0, **múltiplo del tramo** (`PQ_PARAMETROS_GRAL`, default **15**), máximo 1440; UI duración = **selector de tramos en `hh:mm`**; grilla: Cliente/Tipo = **descripción**, columnas **Sin cargo** / **Presencial**, duración visible **`hh:mm` y en horas decimales** (`minutos/60`) con sumatoria en decimales; **export Excel GEN** de la grilla; **plantillas GEN-11 compartidas** (ver y aplicar las de otros; sin parámetro opt-in); listado con **paginación DevExtreme**; cliente/tipo usables; tipo ∈ universo del cliente (SPEC-003 §4.7). Al cambiar cliente con tipo fuera de universo → **limpiar** tipo. `sin_cargo` / `presencial` default `0` (false). Alta: SelectBox Tipo de tarea inicia con el registro `is_default = 1`.
+- Validaciones: no grabar si falta cualquier obligatorio (`fecha`, `cliente_id`, `tipo_tarea_id`, `duracion_minutos`, `observacion`, `usuario_id`); duración entera > 0, **múltiplo del tramo** (`PQ_PARAMETROS_GRAL`, default **15**), máximo 1440; UI duración = **selector de tramos en `hh:mm`**; grilla: Cliente/Tipo = **descripción**, columnas **Sin cargo** / **Presencial**, duración visible **`hh:mm` y en horas decimales** (`minutos/60`) con pie **Sumar** del **período** filtrado; **export Excel GEN** del período cargado; **plantillas GEN-11 compartidas** (ver y aplicar las de otros; sin parámetro opt-in); listado con **una** petición `pageSize=0` y **paginación DevExtreme local** (20/40/80); cliente/tipo usables; tipo ∈ universo del cliente (SPEC-003 §4.7). Al cambiar cliente con tipo fuera de universo → **limpiar** tipo. `sin_cargo` / `presencial` default `0` (false). Alta: SelectBox Tipo de tarea inicia con el registro `is_default = 1`.
 - Delimitación de filas visibles según `tipoFuncional` / `esSupervisor` (SPEC-002).
 - Columna Asistente: fija para asistente no supervisor; editable para supervisor con selector de asistentes usables.
 - Advertencia confirmable (no bloqueo) ante fecha futura.
@@ -268,3 +268,4 @@ Feature: Carga diaria de tareas Partes
 | 2026-08-01 | Parte I: fusionado HU-004-update (CC-PQ #1, 31/07) en esta HU; update eliminado. Estado → Finalizado. |
 | 2026-09-15 | Parte G CC-PQ #3 (09/08/2026): decimal, Excel, layouts GEN-11, tipo default. |
 | 2026-09-16 | Parte I: fusionado HU-004-update (CC-PQ #3, 09/08) en esta HU; update eliminado. Estado → Finalizado. |
+| 2026-12-23 | Parte I CC-PQ #23: CA período completo + pie Sumar; [D-VERIFICACION](../04-tareas/updates/100-SistemaPartes/D-VERIFICACION-CC-PQ-23-2026-12-23-carga-diaria-periodo-completo.md). |

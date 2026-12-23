@@ -4,7 +4,7 @@
 
 | Campo | Valor |
 |-------|--------|
-| Estado | **Pendiente de Revisión** (D+E 16/12/2026) |
+| Estado | **Finalizado** (23/12/2026 — absorbido CC #23) |
 | HU base | [HU-004-operacion-carga-diaria](../../100-SistemaPartes/HU-004-operacion-carga-diaria.md) |
 | SPEC | [SPEC-004-update-cc-pq-24](../../../05-open-spec/updates/100-SistemaPartes/SPEC-004-update-cc-pq-24-2026-12-16-carga-diaria-grid-sort-summary-group.md) |
 | TR | [TR-004-update-cc-pq-24](../../../04-tareas/updates/100-SistemaPartes/TR-004-update-cc-pq-24-2026-12-16-carga-diaria-grid-sort-summary-group.md) |

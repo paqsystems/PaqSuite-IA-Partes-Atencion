@@ -6,7 +6,7 @@ Jira: [PIAPARTES-92](https://paqsystems.atlassian.net/browse/PIAPARTES-92)
 
 | Campo | Valor |
 |-------|-------|
-| Estado | **Pendiente de Revisión** (D+E **15/12/2026**) |
+| Estado | **Finalizado** (F1/F/I 23/12/2026 — cierre con `pageSize=0` + pie Sumar; ver [D-VERIFICACION](./D-VERIFICACION-CC-PQ-23-2026-12-23-carga-diaria-periodo-completo.md); deuda paginación remota) |
 | TR base | [TR-004-operacion-carga-diaria](../../100-SistemaPartes/TR-004-operacion-carga-diaria.md) |
 | HU | [HU-004-update-cc-pq-23](../../../03-historias-usuario/updates/100-SistemaPartes/HU-004-update-cc-pq-23-2026-12-15-carga-diaria-paginacion-remota.md) |
 | SPEC | [SPEC-004-update-cc-pq-23](../../../05-open-spec/updates/100-SistemaPartes/SPEC-004-update-cc-pq-23-2026-12-15-carga-diaria-paginacion-remota.md) |

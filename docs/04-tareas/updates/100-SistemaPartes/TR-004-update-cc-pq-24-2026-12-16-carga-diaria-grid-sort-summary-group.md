@@ -4,7 +4,7 @@
 
 | Campo | Valor |
 |-------|--------|
-| Estado | **Pendiente de Revisión** (D+E 16/12/2026) |
+| Estado | **Finalizado** (23/12/2026 — absorbido CC #23; sin implementar; [D-VERIFICACION](./D-VERIFICACION-CC-PQ-24-2026-12-23-absorbido-cc23.md)) |
 | TR base | [TR-004-operacion-carga-diaria](../../100-SistemaPartes/TR-004-operacion-carga-diaria.md) |
 | Origen | [CC #24](../../../00-ControlCalidad/00-ControlCalidad-PQ.md#control-de-calidad-24) |
 
