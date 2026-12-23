@@ -12,7 +12,7 @@ import {
   type SmartCaptureThreadMessage,
 } from '@paqsuite/react-core'
 import type { ExcelImportCompletePayload } from '@paqsuite/react-core'
-import { Column, Paging, Pager } from 'devextreme-react/data-grid'
+import { Column } from 'devextreme-react/data-grid'
 import Button from 'devextreme-react/button'
 import DateBox from 'devextreme-react/date-box'
 import SelectBox from 'devextreme-react/select-box'
@@ -33,6 +33,7 @@ import {
   deleteTarea,
   fetchDuracionTramo,
   listTareas,
+  PARTES_TAREA_LIST_FETCH_ALL,
   saveTarea,
   setTareaCerrado,
   type PartesTareaItem,
@@ -56,9 +57,7 @@ import { FormErrorModal } from '../../../shared/ui/FormErrorModal'
 import { isDxUserEvent, normalizeCatalogItems } from './catalogItems'
 import { usePartesEstadoCerradoOptions } from '../partesFiltroEstado'
 import { usePartesTareaGridCaptions } from '../partesTareaGridI18n'
-import {
-  usePartesDuracionHorasSummaryItems,
-} from '../partesGridSummary'
+import { PARTES_CARGA_FULL_PERIOD_COLUMNS } from '../shared/partesCargaFullPeriodGrid'
 import { buildPartesTareaFiltrosFields } from '../filters/partesTareaFilterFields'
 
 type CargaDiariaGridRow = PartesTareaItem & {
@@ -202,8 +201,6 @@ export function CargaDiariaPage() {
 
   const tramoOptions = useMemo(() => buildTramoHhMmOptions(tramo), [tramo])
 
-  const duracionSummaryItems = usePartesDuracionHorasSummaryItems()
-
   function mapGridRows(items: PartesTareaItem[]): CargaDiariaGridRow[] {
     return items.map((item) => ({
       ...item,
@@ -235,6 +232,8 @@ export function CargaDiariaPage() {
         clienteId,
         usuarioId: esSupervisor ? usuarioId : null,
         estadoCerrado: estado,
+        page: 1,
+        pageSize: PARTES_TAREA_LIST_FETCH_ALL,
       })
       if (result.kind === 'ok') {
         setRows(mapGridRows(result.envelope.resultado.items ?? []))
@@ -516,10 +515,12 @@ export function CargaDiariaPage() {
           allowCreate
           createHint={gridCaptions.nuevaTarea}
           createTestId="partesCargaAdd"
-          defaultTotalItems={duracionSummaryItems}
+          fullPeriodTotals={{
+            columns: [...PARTES_CARGA_FULL_PERIOD_COLUMNS],
+            recordCount: total,
+            recordNoun: t('partes.grid.recordNounTareas'),
+          }}
         >
-          <Paging defaultPageSize={20} />
-          <Pager visible showPageSizeSelector />
           <Column dataField="fecha" caption={gridCaptions.fecha} dataType="date" />
           {esSupervisor ? <Column dataField="usuarioCode" caption={gridCaptions.asistente} /> : null}
           <Column dataField="clienteNombre" caption={gridCaptions.cliente} />
@@ -562,7 +563,6 @@ export function CargaDiariaPage() {
             ]}
           />
         </ProcessDataGrid>
-        <div style={{ marginTop: 8, opacity: 0.7 }}>{t('partes.common.total', { count: total })}</div>
       </div>
 
       <Popup
