@@ -4,7 +4,7 @@
 
 | Campo | Valor |
 |-------|-------|
-| Estado | **Especificado** (12/12/2026) |
+| Estado | **Finalizado** (F1/F 23/12/2026) |
 | SPEC | [SPEC-002-update-cc-pq-22](../../../05-open-spec/updates/100-SistemaPartes/SPEC-002-update-cc-pq-22-2026-12-12-gen11-layouts-excel-export.md) |
 | TR | [TR-002-update-cc-pq-22](../../../04-tareas/updates/100-SistemaPartes/TR-002-update-cc-pq-22-2026-12-12-gen11-layouts-excel-export.md) |
 

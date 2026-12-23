@@ -4,7 +4,7 @@
 
 | Campo | Valor |
 |-------|-------|
-| Estado | **Especificado** (12/12/2026) |
+| Estado | **Finalizado** (F1/F 23/12/2026) |
 | Origen | CC #21 · 12/12/2026 |
 | SPEC | [SPEC-002-update-cc-pq-21](../../../05-open-spec/updates/100-SistemaPartes/SPEC-002-update-cc-pq-21-2026-12-12-shell-ui-profesional-sdk.md) |
 | TR | [TR-002-update-cc-pq-21](../../../04-tareas/updates/100-SistemaPartes/TR-002-update-cc-pq-21-2026-12-12-shell-ui-profesional-sdk.md) |

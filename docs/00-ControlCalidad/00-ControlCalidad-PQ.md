@@ -66,10 +66,10 @@ Este archivo **no sustituye** SPEC, HU ni TR: es la **entrada** del circuito de 
 | 18 | 15/11/2026 | **Pendiente** | Alineación GEN-13 (chrome `ProcessPageLayout` + i18n SDK) — auditoría cableado vs Partes referencia operativa · [CC #18](#control-de-calidad-18) |
 | 19 | 28/11/2026 | **Finalizado · F1/F/I** | **MOBILE FLUTTER** — filtros de escritura en listboxes de carga de partes + asistente/tipo de tarea en detalle de Consulta detallada · [PIAPARTES-87](https://paqsystems.atlassian.net/browse/PIAPARTES-87) · [D-VERIFICACION](../04-tareas/updates/100-SistemaPartes/D-VERIFICACION-CC-PQ-19-2026-11-28.md) |
 | 20 | 10/12/2026 | **Finalizado · F1/F** | UI profesional — «Cargando…» colgado (LoadPanel) + booleanos de grilla en tilde DX (Asistentes/maestros Partes) · pin `@paqsuite/react-core` **2.4.30-beta.37** · [D-VERIFICACION](../04-tareas/updates/100-SistemaPartes/D-VERIFICACION-CC-PQ-20-2026-12-12-ui-profesional-grilla-loading-boolean.md) · [CC #20](#control-de-calidad-20) |
-| 21 | 12/12/2026 | **Especificado** · **F1 con observaciones** · **Corrección D 13/12** | UI principal — cableado SDK shell + `useEmpresaAppearanceBridge` post-login · humo CA-01/02/05 tras deploy · [TR-update](../04-tareas/updates/100-SistemaPartes/TR-002-update-cc-pq-21-2026-12-12-shell-ui-profesional-sdk.md#corrección-sdd-13122026-humo-preview-pq--shell-sin-paleta--menú-stock) · [CC #21](#control-de-calidad-21) |
-| 22 | 12/12/2026 | **Especificado** · **F1 con observaciones** · **Corrección D 13/12** | GEN-11 — layout sin `refresh` local · Excel anchor · `prebuild` patch · [TR-update](../04-tareas/updates/100-SistemaPartes/TR-002-update-cc-pq-22-2026-12-12-gen11-layouts-excel-export.md#corrección-sdd-13122026-humo-preview-pq--no-ok) · [CC #22](#control-de-calidad-22) |
-| 23 | 15/12/2026 | **Especificado** | Carga diaria — paginación remota grilla (paridad Proceso masivo / CC #11) · [PIAPARTES-90](https://paqsystems.atlassian.net/browse/PIAPARTES-90) · D/E 15/12 · [CC #23](#control-de-calidad-23) |
-| 24 | 16/12/2026 | **Especificado** · **D/E** | Carga diaria — orden remoto, pie duración y agrupación GEN-11 tras CC #23 · [CC #24](#control-de-calidad-24) |
+| 21 | 12/12/2026 | **Finalizado · F1/F** (obs. residuales) | UI principal — cableado SDK shell + `useEmpresaAppearanceBridge` post-login · [D-VERIFICACION](../04-tareas/updates/100-SistemaPartes/D-VERIFICACION-CC-PQ-21-2026-12-12-shell-ui-profesional-sdk.md) · [CC #21](#control-de-calidad-21) |
+| 22 | 12/12/2026 | **Finalizado · F1/F · Parte I doc.** | GEN-11 — layouts + Excel · pin **beta.56** · prod carga diaria OK 23/12 · [D-VERIFICACION](../04-tareas/updates/100-SistemaPartes/D-VERIFICACION-CC-PQ-22-2026-12-12-gen11-layouts-excel-export.md) · [CC #22](#control-de-calidad-22) |
+| 23 | 15/12/2026 | **Finalizado · F1/F · Parte I** | Carga diaria — período completo (`pageSize=0`) + pie **Sumar** único · prod PR #212/#213 · [PIAPARTES-90](https://paqsystems.atlassian.net/browse/PIAPARTES-90) · [D-VERIFICACION](../04-tareas/updates/100-SistemaPartes/D-VERIFICACION-CC-PQ-23-2026-12-23-carga-diaria-periodo-completo.md) · [CC #23](#control-de-calidad-23) |
+| 24 | 16/12/2026 | **Finalizado · F1/F** (absorbido) | Sort/group remoto — **no implementado**; absorbido por cierre CC #23 local · [D-VERIFICACION](../04-tareas/updates/100-SistemaPartes/D-VERIFICACION-CC-PQ-24-2026-12-23-absorbido-cc23.md) · [CC #24](#control-de-calidad-24) |
 | 25 | 19/12/2026 | **Finalizado · F1/F · Parte I** | GEN-14 import Excel — i18n modal `excelImport.*` · [PIAPARTES-96](https://paqsystems.atlassian.net/browse/PIAPARTES-96) · [D-VERIFICACION](../04-tareas/updates/100-SistemaPartes/D-VERIFICACION-CC-PQ-25-2026-12-19-excel-import-gen14-i18n.md) · [CC #25](#control-de-calidad-25) |
 | 26 | 19/12/2026 | **Especificado** (G 19/12/2026) | GEN-14 import Excel — popup UI profesional · [PIAPARTES-99](https://paqsystems.atlassian.net/browse/PIAPARTES-99) · [CC #26](#control-de-calidad-26) |
 
@@ -243,7 +243,7 @@ Código actual (pin): ventana 2 en `ExcelImportModal.tsx` — `Button` `stylingM
 |-------|--------|
 | **Fecha** | 16/12/2026 |
 | **Responsable** | Pablo Quarracino (PQ) |
-| **Estado** | **Especificado** (volcado + D/E 16/12/2026) |
+| **Estado** | **Finalizado · F1/F/I** (23/12/2026 — absorbido por cierre CC #23) |
 | **Origen** | Humo manual **Carga diaria** post CC #23 (`CustomStore` + solo `paging` remoto): ordenar columnas no reordena filas; pie de sumatoria de duración muestra `Sumar: h` sin valor; agrupar por columna dispara **E1037** (estructura de datos agrupados inválida). |
 | **Proceso** | **Carga diaria** · `partes.carga.diaria` · `CargaDiariaPage.tsx` |
 | **Relación CC #23** | CC #23 acotó `RemoteOperations` a `paging` y dejó sort/filter/group en cliente; con `CustomStore` eso rompe orden, agrupación y el formato `{0}` del totalizador de horas. |
@@ -258,14 +258,14 @@ Código actual (pin): ventana 2 en `ExcelImportModal.tsx` — `Button` `stylingM
 
 ### Criterios de aceptación
 
-- [ ] **CA-24-01** Ordenar por `fecha` (y al menos una columna texto) re-dispara `GET /partes/tareas` con `sortField`/`sortOrder` y la página visible refleja el orden.
-- [ ] **CA-24-02** Pie de `duracionHoras` muestra `Sumar: <horas> h` con valor numérico (suma de la página visible; mismo contrato que masivo).
-- [ ] **CA-24-03** Agrupar por columna soportada no muestra E1037 (estructura remota coherente con masivo / `distinctField`).
-- [ ] **CA-24-04** Tests Vitest de contrato (carga diaria + summary) actualizados.
+- [x] **CA-24-01** — **N/A** (no se desplegó CustomStore remoto; cierre CC #23 con dataset local).
+- [x] **CA-24-02** — **OK** vía CC #23 (pie **Sumar** período, prod 23/12/2026).
+- [x] **CA-24-03** — **N/A** (agrupación en cliente con dataset completo).
+- [x] **CA-24-04** — **OK** (`cargaDiariaGridExport.test.ts`, `partesTareaApi.pageSize.test.ts`).
 
 ### HU-004-operacion-carga-diaria
 
-*Procesado* — updates en `docs/.../updates/100-SistemaPartes/*cc-pq-24*`.
+*Procesado* — **Parte I CC #23** 23/12/2026 en [HU-004](../03-historias-usuario/100-SistemaPartes/HU-004-operacion-carga-diaria.md) / [TR-004](../04-tareas/100-SistemaPartes/TR-004-operacion-carga-diaria.md). Updates cc-pq-24 **Finalizado** sin implementación — [D-VERIFICACION CC #24](../04-tareas/updates/100-SistemaPartes/D-VERIFICACION-CC-PQ-24-2026-12-23-absorbido-cc23.md).
 
 ---
 
@@ -277,12 +277,12 @@ Código actual (pin): ventana 2 en `ExcelImportModal.tsx` — `Button` `stylingM
 |-------|--------|
 | **Fecha** | 15/12/2026 |
 | **Responsable** | Pablo Quarracino (PQ) |
-| **Estado** | **Especificado** (Parte G 15/12/2026) |
+| **Estado** | **Finalizado · F1/F/I** (23/12/2026) |
 | **Jira** | Epic [PIAPARTES-90](https://paqsystems.atlassian.net/browse/PIAPARTES-90) · [PIAPARTES-91](https://paqsystems.atlassian.net/browse/PIAPARTES-91) (HU) · [PIAPARTES-92](https://paqsystems.atlassian.net/browse/PIAPARTES-92) (TR) — A0 embebido **16/12/2026** |
 | **Origen** | Prueba manual **Carga diaria** (`/partes/carga-diaria`): supervisor filtra asistente **MB** (Mariela Barberena) del **16/11/2026** al **15/12/2026** y la grilla/sumatoria muestran solo tareas desde **~30/11** (~36,5 h). El mismo asistente del **16/11** al **29/11** devuelve ~31 h (datos existentes). |
 | **Proceso** | **Carga diaria** · `partes.carga.diaria` · `CargaDiariaPage.tsx` · API `GET /api/v1/partes/tareas` |
 | **Relación CC #11** | Mismo patrón que **Proceso masivo** antes del fix CC #11: una sola petición con `pageSize` acotado + orden API `fecha` DESC → el paginador DX opera **en cliente** sobre el subconjunto y **omite** filas del inicio del rango. CC #11 cerró masivo con **paginación remota** (`CustomStore`, `remoteOperations`). Carga diaria **no** heredó ese diseño. |
-| **Mitigación temporal (código host, pendiente SDD)** | `listTareas` con `pageSize: 0` (sentinel TR-011) para traer todo el universo del filtro. **No** sustituye paginación remota: riesgo de volumen, sin FilterRow/sort remoto de masivo, desalineado con TR-004 «grilla paginada» server-side. |
+| **Cierre productivo 23/12/2026** | `pageSize=0` + paginación local + pie **Sumar** período (PR #212/#213). **Deuda:** paginación remota del TR-update original diferida. [D-VERIFICACION](../04-tareas/updates/100-SistemaPartes/D-VERIFICACION-CC-PQ-23-2026-12-23-carga-diaria-periodo-completo.md) |
 | **SoT** | [TR-004](../04-tareas/100-SistemaPartes/TR-004-operacion-carga-diaria.md) · [HU-004](../03-historias-usuario/100-SistemaPartes/HU-004-operacion-carga-diaria.md) · [SPEC-004](../05-open-spec/100-SistemaPartes/SPEC-004-operacion-carga-diaria.md) · referencia implementación [TR-005](../04-tareas/100-SistemaPartes/TR-005-supervision-proceso-masivo.md) / CC #11 |
 | **Comando G** | `Corrige los errores del 15/12/2026 de PQ` — **volcado 15/12/2026** |
 | **Updates** | [SPEC-004-update](../05-open-spec/updates/100-SistemaPartes/SPEC-004-update-cc-pq-23-2026-12-15-carga-diaria-paginacion-remota.md) · [HU-004-update](../03-historias-usuario/updates/100-SistemaPartes/HU-004-update-cc-pq-23-2026-12-15-carga-diaria-paginacion-remota.md) · [TR-004-update](../04-tareas/updates/100-SistemaPartes/TR-004-update-cc-pq-23-2026-12-15-carga-diaria-paginacion-remota.md) |
@@ -313,11 +313,11 @@ Migrar **Carga diaria** a **paginación remota** alineada a **Proceso masivo** (
 
 ### Criterios de aceptación preliminares
 
-- [ ] **CA-23-01** Rango **16/11–15/12** y asistente con **> 50** tareas: aparecen tareas de **todo** el período al navegar páginas (no solo desde fin de mes).
-- [ ] **CA-23-02** Paginador y `total` del API coherentes (mismo criterio que CA-11-02 en masivo).
-- [ ] **CA-23-03** `pageSize` 20/40/80 recalcula páginas y dispara requests al API.
-- [ ] **CA-23-04** Acciones por fila (editar, eliminar, cerrar/reabrir supervisor) operan en páginas distintas de la primera.
-- [ ] **CA-23-05** Tests automáticos (unit helper paging + E2E o integración API) cubren el escenario de rango ancho.
+- [x] **CA-23-01** Rango **16/11–15/12** y asistente MB: **100** tareas del filtro (humo prod PQ 23/12/2026).
+- [x] **CA-23-02** Pie **Sumar** coherente con período (~70,25 h); red `pageSize=0`.
+- [ ] **CA-23-03** `pageSize` 20/40/80 **en servidor** — **deuda** (paginación local en cierre).
+- [x] **CA-23-04** Acciones en páginas > 1 (dataset en memoria).
+- [x] **CA-23-05** Vitest `cargaDiariaGridExport`, `partesTareaApi.pageSize`.
 
 ### Derivación SDD (prevista)
 
@@ -330,9 +330,7 @@ Migrar **Carga diaria** a **paginación remota** alineada a **Proceso masivo** (
 
 ### HU-004-operacion-carga-diaria
 
-*Procesado* — [HU-004-update-cc-pq-23](../03-historias-usuario/updates/100-SistemaPartes/HU-004-update-cc-pq-23-2026-12-15-carga-diaria-paginacion-remota.md) · [TR-004-update](../04-tareas/updates/100-SistemaPartes/TR-004-update-cc-pq-23-2026-12-15-carga-diaria-paginacion-remota.md).
-
-Al buscar con fechas y (opcional) asistente/cliente, la grilla debe paginar contra el servidor y mostrar el universo filtrado completo al navegar, sin depender de `pageSize=0` ni de una sola página API ordenada por fecha descendente.
+*Procesado* — **Parte I** 23/12/2026: delta CC #23 en [HU-004](../03-historias-usuario/100-SistemaPartes/HU-004-operacion-carga-diaria.md) / [TR-004](../04-tareas/100-SistemaPartes/TR-004-operacion-carga-diaria.md). Updates cc-pq-23 **Finalizado**. El síntoma «solo 50 filas del fin del rango» quedó cerrado con **`pageSize=0`** y paginación local; el objetivo original de paginación remota queda como **deuda** documentada en TR-004 historial.
 
 ---
 
@@ -344,7 +342,7 @@ Al buscar con fechas y (opcional) asistente/cliente, la grilla debe paginar cont
 |-------|--------|
 | **Fecha** | 12/12/2026 |
 | **Responsable** | Pablo Quarracino (PQ) |
-| **Estado** | **Especificado** (Parte G + D/E 12/12/2026; **F1/F Aprobado con observaciones**) |
+| **Estado** | **Finalizado · F1/F/I** (23/12/2026) |
 | **Origen** | Humo manual en Partes (post UI profesional / pin `@paqsuite/react-core` **2.4.30-beta.37**): el componente GEN-11 de **plantillas de grilla** y el botón de **exportación a Excel** no cumplen el contrato esperado en al menos una pantalla con `ProcessDataGrid` |
 | **Producto** | PaqSuite Partes de Atención (host MONO) |
 | **Competencia** | **Framework** (`ProcessDataGrid`, `useGridLayouts`, `GridLayoutsToolbarControls`, export Excel DX integrado) + **Partes** (wrapper `PartesProcessDataGrid`, props `proceso` / `gridId` / `accessToken` / export, API host `/api/v1/grid-layouts*`) |
@@ -463,7 +461,7 @@ Repetir en **muestra representativa** de grillas Partes con `proceso` + `gridId`
 |-------|--------|
 | **Fecha** | 12/12/2026 |
 | **Responsable** | Pablo Quarracino (PQ) |
-| **Estado** | **Especificado** (Parte G + D/E 12/12/2026; **F1/F Aprobado con observaciones** — humo manual CA-PQ-21-01/02/05 pendiente) |
+| **Estado** | **Finalizado · F1/F** (23/12/2026 — observaciones CA-01/02/05 residuales) |
 | **Origen** | Continuación adopción **UI profesional** en Partes tras CC #20: el **chrome principal** (panel superior, menú lateral, pie, transiciones/estados del árbol) debe obedecer al SDK (`ShellLayout` + `MenuSidebar` + `shell.css` / `paq.css`), no a markup/CSS host ni al piloto PedidosWeb copiado |
 | **Producto** | PaqSuite Partes de Atención (host MONO) |
 | **Competencia** | **Partes (host)** — props de `ShellLayout`, wrapper `PartesMenuSidebar`, footer, slots de header, `applyPartesAppearance`; **Framework** solo si el pin vigente no expone markup/clases UI prof. en shell o menú (corregir una vez en `@paqsuite/react-core`) |
