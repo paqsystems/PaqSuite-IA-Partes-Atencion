@@ -246,6 +246,7 @@
   "partes.common.muestra": "Sample",
   "partes.common.minutos": "Minutes",
   "partes.grid.summary.hoursSuffix": "h",
+  "partes.grid.recordNounTareas": "tasks",
   "partes.common.hint.cerrarReabrir": "Close/Reopen",
   "partes.masivo.title": "Bulk process",
   "partes.masivo.selectAllFiltered": "Select all in filter",
