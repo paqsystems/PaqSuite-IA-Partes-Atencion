@@ -4,7 +4,7 @@
 
 | Campo | Valor |
 |-------|-------|
-| Estado | **Pendiente de Revisión** (D/E 12/12/2026) |
+| Estado | **Finalizado** (F1/F 23/12/2026 — [D-VERIFICACION](./D-VERIFICACION-CC-PQ-22-2026-12-12-gen11-layouts-excel-export.md)) |
 | Adoptar GEN-11. UI = `ProcessDataGrid` + `/grid-layouts*`. No reimplementar toolbar en host. |
 
 ## Corrección SDD 13/12/2026 (humo preview PQ — no OK)

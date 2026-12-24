@@ -12,8 +12,8 @@ Jira: PIAPARTES-32
 | **Roles** | Asistente / Supervisor (`resultado.partes`); **no** cliente |
 | **Dependencias** | [TR-001](./TR-001-modelo-datos-modulo.md) (`row_version`), [TR-002](./TR-002-identidad-funcional-y-acceso.md), [TR-003](./TR-003-maestros-y-catalogos.md) (catálogos / universo tipos) |
 | **Clasificación** | HU COMPLEJA |
-| **Estado** | En Control Calidad |
-| **Última actualización** | 2026-09-16 |
+| **Estado** | Finalizado |
+| **Última actualización** | 2026-12-23 |
 
 **Origen:** [HU-004](../../03-historias-usuario/100-SistemaPartes/HU-004-operacion-carga-diaria.md)  
 **Referencia SPEC:** [SPEC-004](../../05-open-spec/100-SistemaPartes/SPEC-004-operacion-carga-diaria.md)
@@ -32,6 +32,7 @@ Jira: PIAPARTES-32
 - Atajo texto mínimo a proceso masivo (SPEC-005) **sin** pasar filtros (solo UI link; sin lógica masiva aquí).
 - **(CC-PQ #1, 31/07)** `pq_sp_partes_tarea_list` filtra `es_tarea = 1`; `pq_sp_partes_tarea_upsert` fuerza `es_tarea = 1` siempre.
 - **(CC-PQ #3, 09/08)** Columna visible `duracionHoras`/`duracionDecimal` (number `minutos/60`) además de `hh:mm`; `canExport` GEN en carga diaria; listado `GET /api/v1/grid-layouts` compartido + `isOwner`; tipo default en alta (`isDefault`).
+- **(CC-PQ #23, 15/12, cierre 23/12)** Listado con `pageSize=0` (sentinel `PARTES_TAREA_LIST_FETCH_ALL`) para **todo** el universo del filtro; paginación DevExtreme **local** (20/40/80); pie **un solo** totalizador **Sumar** con horas del período (`defaultTotalItems` / `usePartesDuracionHorasSummaryItemsForRemoteGrid`); export Excel sobre dataset cargado. **Deuda:** paginación remota paridad masivo (TR-update cc-pq-23 original) diferida.
 
 ### Out of scope
 - Masivo (TR-005); consultas/dashboard; mobile kardex; IA (TR-010); import Excel (SPEC-009); ABM maestros.
@@ -61,6 +62,9 @@ Jira: PIAPARTES-32
 | AC-CC3-02 | `canExport={true}` (o eq. ProcessDataGrid); Excel con campo decimal numérico |
 | AC-CC3-03 | Feature: usuario B crea layout; usuario A `GET /grid-layouts` lo ve (`isOwner: false`); PUT/DELETE B → 403/3003 |
 | AC-CC3-04 | Vitest/E2E: `openCreate` deja `tipoTareaId` = default; SelectBox `value` coincidente; API catálogo expone `isDefault` |
+| AC-CC23-01 | Filtro con **> 50** filas (escenario MB 16/11–15/12): todas las tareas del rango accesibles al paginar en cliente; red `pageSize=0` |
+| AC-CC23-02 | Pie **Sumar** muestra total de horas del **período** filtrado (no doble total página/período GEN-11) |
+| AC-CC23-03 | Vitest contrato `PARTES_TAREA_LIST_FETCH_ALL` + `resolveTareaListPageSize(0)` |
 
 ### Gherkin
 HU-004 + escenario 409 y tramo param ≠15 si se cambia seed en test.
@@ -79,6 +83,9 @@ R-OP-01…12.
 | RN-TR-04 | `rowVersion` en JSON = string hex del `rowversion` SQL Server (opaco). |
 | RN-TR-05 | Fecha futura: API **acepta** si body `confirmarFechaFutura=true`; si fecha > hoy y flag ausente/false → 422 `partes.tarea.fechaFuturaConfirmacion` (UI muestra warn y reenvía con flag). |
 | RN-TR-06 | Deny `tipoFuncional=cliente`; asistente no supervisor no puede `esSupervisor` actions setCerrado. |
+| RN-TR-CC23-01 | Carga diaria: `listTareas` con `pageSize=0` trae el universo del filtro; `resolveTareaListPageSize` no sustituye `0` por default 50. |
+| RN-TR-CC23-02 | Paginador DX opera sobre `rows` en memoria; tamaños 20/40/80. |
+| RN-TR-CC23-03 | Totalizador pie duración: suma período vía ref actualizado en `load()`; sin `fullPeriodTotals` en carga diaria. |
 
 ---
 
@@ -135,7 +142,7 @@ Documentar paths + 403/409/422 + `resultado.partes` no aplica aquí.
 | Ruta | `/partes/carga-diaria` |
 | Menú | Partes → Carga diaria (asistente + supervisor; no cliente) |
 | Filtros | Fechas (default hoy), cliente opcional, asistente (solo supervisor), estado cerrado (default todas) |
-| Grid | DX ProcessDataGrid paginado; Cliente/Tipo = descripción; Sin cargo/Presencial visibles; duración celda `hh:mm` + columna decimal number (`minutos/60`, precision 2) con sumatoria; `canExport` GEN; códigos/minutos ocultos por defecto (chooser); filas `cerrado` read-only; layouts GEN-11 compartidos (`partes.carga.diaria` / `cargaDiaria`) |
+| Grid | DX ProcessDataGrid: fetch listado `pageSize=0` + paginación local; Cliente/Tipo = descripción; Sin cargo/Presencial visibles; duración celda `hh:mm` + columna decimal number (`minutos/60`, precision 2) con sumatoria **período** en pie; `canExport` GEN (período cargado); códigos/minutos ocultos por defecto (chooser); filas `cerrado` read-only; layouts GEN-11 compartidos (`partes.carga.diaria` / `cargaDiaria`) |
 | Layouts | `GridLayoutsController::index` lista todas las plantillas del par `proceso`+`gridId`; DTO `isOwner`; PUT/DELETE solo owner |
 | Duración | SelectBox de tramos etiquetados `hh:mm` (`value` = minutos); valida múltiplo del tramo |
 | Alta | Defaults bits false; preseleccionar tipo `is_default` (genéricos al abrir; revalidar al elegir cliente) |
@@ -244,3 +251,4 @@ Jira: PIAPARTES-32
 | 2026-09-15 | Parte D CC-PQ #3: columnas hh:mm + decimal, `exportEnabled`, layouts compartidos + `isOwner`, tipo default. |
 | 2026-09-16 | Parte I: fusionado TR-004-update (CC-PQ #3, 09/08) en esta TR; update eliminado. Estado → Finalizado. |
 | 09/11/2026 | `GET /partes/tareas`: query `sortField`/`sortOrder`, `distinctField`, `eq` (HeaderFilter) + contains CC #13. Consumidor: proceso masivo (TR-005). |
+| 23/12/2026 | **Parte I CC-PQ #23:** período completo (`pageSize=0`), pie Sumar único, prod PR #212/#213; [D-VERIFICACION-CC-PQ-23](../updates/100-SistemaPartes/D-VERIFICACION-CC-PQ-23-2026-12-23-carga-diaria-periodo-completo.md). Updates `*-cc-pq-23` → **Finalizado** (sin borrar; deuda paginación remota documentada). |

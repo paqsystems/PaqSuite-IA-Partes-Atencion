@@ -6,7 +6,7 @@ Jira: [PIAPARTES-91](https://paqsystems.atlassian.net/browse/PIAPARTES-91)
 
 | Campo | Valor |
 |-------|-------|
-| Estado | **Pendiente de Revisión** (D+E **15/12/2026**) |
+| Estado | **Finalizado** (F1/F/I 23/12/2026 — ver D-VERIFICACION CC #23) |
 | HU base | [HU-004-operacion-carga-diaria](../../100-SistemaPartes/HU-004-operacion-carga-diaria.md) |
 | SPEC | [SPEC-004-update-cc-pq-23](../../../05-open-spec/updates/100-SistemaPartes/SPEC-004-update-cc-pq-23-2026-12-15-carga-diaria-paginacion-remota.md) |
 | TR | [TR-004-update-cc-pq-23](../../../04-tareas/updates/100-SistemaPartes/TR-004-update-cc-pq-23-2026-12-15-carga-diaria-paginacion-remota.md) |

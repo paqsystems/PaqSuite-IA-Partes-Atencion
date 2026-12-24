@@ -4,7 +4,7 @@
 
 | Campo | Valor |
 |-------|-------|
-| Estado | **Pendiente de Revisión** (D/E 12/12/2026) |
+| Estado | **Finalizado** (F1/F 23/12/2026 — [D-VERIFICACION](./D-VERIFICACION-CC-PQ-21-2026-12-12-shell-ui-profesional-sdk.md)) |
 | HU | [HU-002-update-cc-pq-21](../../../03-historias-usuario/updates/100-SistemaPartes/HU-002-update-cc-pq-21-2026-12-12-shell-ui-profesional-sdk.md) |
 | SPEC | [SPEC-002-update-cc-pq-21](../../../05-open-spec/updates/100-SistemaPartes/SPEC-002-update-cc-pq-21-2026-12-12-shell-ui-profesional-sdk.md) |
 
